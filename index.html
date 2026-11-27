@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- Trava Exclusiva de PC (Garante que o Mobile fique 100% intocado) -->
+<!-- Identificação de Desktop vs Mobile -->
 <script>
     if (!/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
         document.documentElement.classList.add('is-desktop');
@@ -12,19 +12,21 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./logo.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./logo.png">
 
-<!-- Links para o PWA (Instalação no Celular e PC - CACHE BUSTER MÁXIMO) -->
-<link rel="manifest" href="./manifest.json?v=16">
+<!-- Links para o PWA (Instalação no Celular e PC) -->
+<link rel="manifest" href="./manifest.json?v=17">
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" href="./logo.png">
 
-<!-- METADADOS PARA WHATSAPP E REDES SOCIAIS (OPEN GRAPH) -->
+<!-- METADADOS E VIEWPORT (viewport-fit=cover ativa safe-area no iPhone) -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 
-<!-- TAGS DE NOME PARA INSTALAÇÃO (O SEGREDO DO IOS E ANDROID) -->
+<!-- TAGS DE NOME PARA INSTALAÇÃO -->
 <title>Cifrou</title>
 <meta name="application-name" content="Cifrou">
 <meta name="apple-mobile-web-app-title" content="Cifrou">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 
 <meta name="description" content="O aplicativo definitivo para músicos. Crie, organize e imprima seus repertórios com transposição inteligente e PDFs padrão estúdio.">
 
@@ -35,7 +37,7 @@
 <meta property="og:url" content="./">
 <meta property="og:type" content="website">
 
-<!-- Biblioteca Geradora de PDF (Para contornar o bloqueio da Apple no iOS) -->
+<!-- Biblioteca Geradora de PDF (Para contornar o bloqueio da Apple no iOS PWA) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
 <!-- Registro do Service Worker -->
@@ -53,41 +55,45 @@
 <style>
   :root { --primary: #0284c7; --bg: #f8fafc; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+      width: 100%;
+      overflow-x: hidden;
+  }
   body { 
-      font-family: system-ui, sans-serif; background: #e2e8f0; color: #1e293b; padding: 20px; 
-      -webkit-text-size-adjust: none; text-size-adjust: none; 
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e2e8f0; color: #1e293b; padding: 20px; 
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
   }
   
   .no-print {
-    width: 100%; margin: 0 auto 20px auto; background: white; padding: 20px; border-radius: 8px;
+    width: 100%; max-width: 1440px; margin: 0 auto 20px auto; background: white; padding: 20px; border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
   }
   
   /* =======================================================
-     CABEÇALHO INTELIGENTE: PC (LINHA ÚNICA) VS MOBILE (GRID 2x2)
+     CABEÇALHO INTELIGENTE: PC VS TABLET/MOBILE
      ======================================================= */
   .header-actions { 
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
       margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; 
   }
   
-  .app-logo-area { display: flex; align-items: center; gap: 8px; user-select: none; height: 38px; }
+  .app-logo-area { display: flex; align-items: center; gap: 8px; user-select: none; height: 38px; flex-shrink: 0; }
   .app-logo-area img { width: 36px; height: 36px; border-radius: 8px; box-shadow: 0 3px 6px rgba(2, 132, 199, 0.2); }
   .app-logo-area h1 { font-size: 1.4rem; margin: 0; font-family: system-ui, -apple-system, sans-serif; letter-spacing: -0.5px; display: flex; align-items: center; line-height: 1; }
 
-  /* Correção do Nome do Repertório */
   .project-name-container {
       background: white; border: 1px solid #cbd5e1; box-shadow: inset 0 1px 2px rgba(0,0,0,0.05); 
       justify-content: flex-start; cursor: text;
   }
-  .project-name-container span { font-size: 14px; margin-right: 6px; display: flex; align-items: center; }
+  .project-name-container span { font-size: 14px; margin-right: 6px; display: flex; align-items: center; flex-shrink: 0; }
   .project-name-container input {
       -webkit-appearance: none; appearance: none; border: none; outline: none;
-      font-size: 14px; font-weight: bold; color: #0f172a; width: 100%; min-width: 120px;
-      background: transparent; margin: 0; padding: 0; display: flex; align-items: center;
+      font-size: 14px; font-weight: bold; color: #0f172a; width: 100%; min-width: 110px;
+      background: transparent; margin: 0; padding: 0;
   }
 
-  /* Padronização de botões do cabeçalho */
   button, .btn-label { padding: 10px 16px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; transition: 0.2s; font-size: 14px; text-align: center; }
 
   .header-btn {
@@ -102,51 +108,64 @@
   .btn-success { background: #16a34a; color: white; }
   .btn-success:hover { background: #15803d; }
   .btn-warning { background: #d97706; color: white; }
-  .btn-danger { background: #dc2626; color: white; padding: 6px 10px; font-size: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;}
+  .btn-warning:hover { background: #b45309; }
+  .btn-danger { background: #dc2626; color: white; padding: 6px 10px; font-size: 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+  .btn-danger:hover { background: #b91c1c; }
 
-  /* Seletor de Cores (Dropdown Nativo) */
   .theme-selector-container { 
-      border: 1px solid #cbd5e1; background: white; gap: 8px; cursor: pointer; 
-      flex-wrap: nowrap; /* Impede que o botão infle no celular */
-      height: 38px; /* Trava na mesma altura exata dos outros botões */
-      padding: 0 12px; /* Zera o espaçamento vertical interno */
+      border: 1px solid #cbd5e1; background: white; gap: 6px; cursor: pointer; 
+      flex-wrap: nowrap;
+      height: 38px;
+      padding: 0 10px;
   }
-  .theme-selector-label { font-size: 14px; font-weight: 900; color: #475569; }
+  .theme-selector-label { font-size: 13px; font-weight: 800; color: #475569; white-space: nowrap; }
 
-  /* 💻 LAYOUT PARA PC (Linha única contínua) */
-  @media (min-width: 1051px) {
+  /* PC Tela Larga: linha única */
+  @media (min-width: 1240px) {
       .header-actions { flex-wrap: nowrap; justify-content: flex-start; }
-      .app-logo-area { margin-right: auto; flex-shrink: 0;}
-      .header-btn { white-space: nowrap; flex-shrink: 0;}
-      .theme-selector-container { flex-wrap: nowrap; }
+      .app-logo-area { margin-right: auto; }
+      .header-btn { white-space: nowrap; flex-shrink: 0; }
+      .project-name-container { max-width: 220px; }
   }
 
-  /* 📱 LAYOUT PARA IPAD & IPHONE & ANDROID (Grid perfeito 2x2 com Fonte Original) */
+  /* Notebook médio (1051px - 1239px): quebra elegante sem estourar lateral */
+  @media (min-width: 1051px) and (max-width: 1239px) {
+      .header-actions { flex-wrap: wrap; justify-content: center; }
+      .header-btn { white-space: nowrap; }
+  }
+
+  /* Tablet / Celular (iOS e Android): Grid 2x2 */
   @media (max-width: 1050px) {
       .header-actions {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 12px;
+          gap: 10px;
       }
       .app-logo-area { justify-content: flex-start; width: 100%; }
       .header-btn { width: 100%; white-space: normal; padding: 8px; }
       .project-name-container { width: 100%; }
-      #btn-modo-palco { grid-column: span 2; padding: 12px; font-size: 16px; } /* Faz o botão ocupar a linha toda */
+      #btn-modo-palco { grid-column: span 2; padding: 12px; font-size: 16px; }
   }
   /* ======================================================= */
   
   .songs-container { display: flex; gap: 20px; }
-  .sidebar-wrapper { width: 320px; display: flex; flex-direction: column; gap: 12px; }
-  .song-list-sidebar { background: #f1f5f9; border-radius: 8px; padding: 10px; border: 1px solid #cbd5e1; height: 550px; overflow-y: auto; width: 100%; }
-  .editor-panel { flex: 1; display: flex; flex-direction: column; gap: 15px; }
+  .sidebar-wrapper { width: 320px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+  .song-list-sidebar { background: #f1f5f9; border-radius: 8px; padding: 10px; border: 1px solid #cbd5e1; height: 550px; overflow-y: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+  .editor-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 15px; }
   
   @media (max-width: 850px) {
     body { padding: 10px; }
+    .no-print { padding: 14px; }
     .songs-container { flex-direction: column; }
     .sidebar-wrapper { width: 100%; }
-    .song-list-sidebar { height: 280px; } 
+    .song-list-sidebar { height: 260px; } 
     .grid { grid-template-columns: 1fr !important; }
     .form-group { grid-column: span 1 !important; }
+    /* Evita auto-zoom indesejado no Safari iOS ao tocar nos campos */
+    .form-group input, .form-group select, .form-group textarea,
+    #i-search, #i-sort, .project-name-container input {
+        font-size: 16px !important;
+    }
   }
   
   .song-item { 
@@ -158,79 +177,111 @@
   .song-item:active { cursor: grabbing; }
   .song-item:hover { border-color: #0284c7; }
   .song-item.active { border-left: 4px solid #0284c7; background: #e0f2fe; }
-  .song-item-title { font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
+  .song-item.drag-over { border-top: 3px solid #0284c7; }
+  .song-item-title { font-weight: bold; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding-right: 8px; }
   
   .drag-handle { 
       color: #94a3b8; font-size: 18px; cursor: grab; 
-      padding: 10px 15px 10px 0; margin: -10px 0; touch-action: none; 
+      padding: 10px 12px 10px 0; margin: -10px 0; touch-action: none; flex-shrink: 0;
   }
   
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .form-group label { font-size: 12px; font-weight: bold; color: #64748b; text-transform: uppercase; }
-  .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px;}
+  .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; width: 100%; background: white; color: #0f172a; }
   
   .transpose-controls { display: flex; align-items: center; gap: 6px; }
-  .transpose-val { font-weight: bold; font-size: 16px; width: 30px; text-align: center; color: #0284c7; }
+  .transpose-val { font-weight: bold; font-size: 16px; width: 34px; text-align: center; color: #0284c7; flex-shrink: 0; }
+  .btn-transpose {
+      background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1;
+      padding: 8px 14px; border-radius: 6px; font-size: 16px; font-weight: bold;
+      cursor: pointer; line-height: 1; min-width: 38px;
+  }
+  .btn-transpose:hover { background: #cbd5e1; }
   
-  .text-areas textarea { width: 100%; height: 400px; font-family: monospace; font-size: 14px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 4px; white-space: pre; resize: vertical; }
+  .text-areas textarea { width: 100%; height: 400px; font-family: 'Roboto Mono', monospace; font-size: 14px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 4px; white-space: pre; resize: vertical; overflow-x: auto; }
   
   #yt-player-container iframe { border-radius: 8px; margin-top: 8px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
   
-  .preview-section { margin-top: 30px; width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; }
+  /* =======================================================
+     PRÉ-VISUALIZAÇÃO A4 UNIFICADA (794px x 1122px)
+     ======================================================= */
+  .preview-section { margin-top: 25px; width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-bottom: 30px; }
   .preview-title { text-align: center; color: #475569; margin-bottom: 15px; font-size: 1.2rem; font-weight: bold; text-transform: uppercase; }
-  .a4-wrapper { width: 210mm; display: flex; flex-direction: column; align-items: center; gap: 30px; padding-bottom: 40px; position: relative; }
+  
+  .a4-wrapper { 
+      width: 794px; 
+      display: flex; flex-direction: column; align-items: flex-start; gap: 30px; position: relative;
+      margin: 0 auto;
+  }
   
   .a4-page {
-    background: white; width: 210mm !important; min-width: 210mm !important; 
-    height: 297mm !important; min-height: 297mm !important; max-height: 297mm !important; 
-    padding: 20px !important; box-shadow: 0 10px 20px rgba(0,0,0,0.15); color: black; position: relative;
+    background: white; 
+    width: 794px !important; min-width: 794px !important; max-width: 794px !important; 
+    height: 1122px !important; min-height: 1122px !important; max-height: 1122px !important; 
+    padding: 22px 24px !important; box-shadow: 0 10px 20px rgba(0,0,0,0.15); color: black; position: relative;
     box-sizing: border-box !important; overflow: hidden !important; display: flex; flex-direction: column; 
-    flex-shrink: 0 !important; transition: background-color 0.3s, color 0.3s; margin: 0 auto;
+    flex-shrink: 0 !important; transition: background-color 0.3s, color 0.3s; margin: 0;
+    transform-origin: top left;
   }
   
   @media screen {
-      .hidden-preview { position: absolute !important; left: -9999px !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+      .hidden-preview { position: absolute !important; left: -9999px !important; top: 0 !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
   }
   
   .a4-content-area { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
   .doc-title { font-size: 22pt !important; font-weight: 800; text-transform: uppercase; line-height: 1.1; color: #000; word-wrap: break-word; white-space: normal; margin: 0; }
   
-  /* CORREÇÃO DO ESPAÇAMENTO ARTISTA/TOM */
   .meta-left { font-size: 13pt !important; font-weight: 600; color: #475569; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; row-gap: 4px; }
+  .tone-badge { background: #e0f2fe; color: #0369a1; padding: 1px 6px; border-radius: 4px; font-weight: 700; }
   
-  .badge { color: white !important; text-decoration: none; font-size: 9pt; font-weight: bold; padding: 4px 8px; border-radius: 4px; display: inline-block !important; }
+  .badge { color: white !important; text-decoration: none; font-size: 9pt; font-weight: bold; padding: 4px 8px; border-radius: 4px; display: inline-block !important; white-space: nowrap; }
   .badge.video { background: #dc2626 !important; }
   .badge.cifra { background: #d97706 !important; }
 
-  .doc-body { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden; } 
-  .cifra-content { font-family: 'Roboto Mono', monospace; font-size: 10pt; line-height: 1.2; white-space: pre; color: #000000; overflow: visible; -webkit-text-size-adjust: none; text-size-adjust: none; width: 100%; }
-  hr.divider { border: 0; border-top: 2px solid #000000; margin: 12px 0; width: 100%; }
-  .split-block { display: flex; width: 100%; gap: 15px; margin-bottom: 2px; }
-  .split-col { flex: 1; }
+  .doc-body { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding-bottom: 14px; overflow: hidden; } 
   
-  /* CORREÇÃO DA LINHA PRETA DAS COLUNAS (SPLIT-COL-DIVIDER) */
-  .split-col-divider { 
-      width: 1px; 
-      border-left: 2px solid #000000; 
-      margin: 0 15px; 
-      flex-shrink: 0; 
-      height: auto; /* Garante que a altura acompanhe o flex pai */
-      align-self: stretch; /* Estica a linha preta até o final da coluna mais alta */
+  .cifra-content { 
+      font-family: 'Roboto Mono', monospace; font-size: 10pt; line-height: 1.22; 
+      white-space: pre; color: #000000; overflow: visible; 
+      -webkit-text-size-adjust: none; text-size-adjust: none; 
+      font-variant-ligatures: none; font-feature-settings: "liga" 0;
+      width: 100%; 
   }
-
-  /* Trava de colunas exclusiva para PC (não afeta Mobile) */
-  html.is-desktop .split-col {
-      flex: 1 1 0 !important;
-      min-width: 0 !important;
-      max-width: 50% !important;
+  
+  hr.divider { border: 0; border-top: 2px solid #000000; margin: 10px 0; width: 100%; }
+  
+  /* CORREÇÃO DEFINITIVA DAS 2 COLUNAS PARA TODAS AS PLATAFORMAS (PC, ANDROID, IOS E IMPRESSÃO) */
+  .split-block { 
+      display: flex; 
+      flex-direction: row;
+      align-items: stretch;
+      width: 100%; 
+      gap: 0; 
+      margin-bottom: 2px; 
+  }
+  .split-col { 
+      flex: 1 1 0% !important; 
+      min-width: 0 !important; 
+      width: calc(50% - 13px) !important;
+      max-width: calc(50% - 13px) !important;
+      overflow: visible;
+      box-sizing: border-box;
+  }
+  .split-col-divider { 
+      width: 0px; 
+      border-left: 2px solid #000000; 
+      margin: 0 12px; 
+      flex-shrink: 0; 
+      height: auto; 
+      align-self: stretch; 
   }
 
   /* Efeito visual indicando que os acordes são clicáveis */
-  .chord { cursor: pointer; transition: 0.2s; position: relative; border-radius: 4px; padding: 0 2px; margin: 0 -2px;}
+  .chord { cursor: pointer; transition: 0.2s; position: relative; border-radius: 4px; padding: 0 2px; margin: 0 -2px; }
   .chord:hover { background: rgba(128,128,128,0.2); text-decoration: underline; }
   
-  /* ESTILOS DO MODO ESCURO GERAL */
+  /* ESTILOS DO MODO ESCURO DA FOLHA / PALCO */
   .brand-text-setlist { color: #0f172a; font-weight: 800; }
   .dark-mode .a4-page { background-color: #121212; color: #e2e8f0; }
   .dark-mode .brand-text-setlist { color: #f8fafc; } 
@@ -241,13 +292,6 @@
   .dark-mode .cifra-content { color: #e2e8f0; }
   .dark-mode hr.divider { border-top-color: #334155; }
   .dark-mode .split-col-divider { border-left-color: #334155; }
-  
-  .dark-mode .project-name-container { background: #1e293b; border-color: #334155; }
-  .dark-mode .project-name-container input { color: #f8fafc; }
-  .dark-mode .theme-selector-container { background: #1e293b; border-color: #334155; }
-  .dark-mode .theme-selector-label { color: #94a3b8; }
-  .dark-mode #chord-theme-selector { color: #f8fafc; }
-  .dark-mode #chord-theme-selector option { background: #1e293b; color: #f8fafc; }
 
   /* TEMA DAS CIFRAS */
   body.theme-orange .chord { color: #d97706 !important; font-weight: bold !important; }
@@ -258,35 +302,51 @@
   body.theme-red .dark-mode .chord { color: #f87171 !important; font-weight: bold !important; }
 
   /* ESTILOS DE COPYRIGHT */
-  .app-footer { text-align: center; padding: 15px 0; margin-top: 10px; color: #64748b; font-size: 13px; font-weight: 500; }
-  .dark-mode .app-footer { color: #94a3b8; }
+  .app-footer { text-align: center; padding: 15px 0 5px 0; margin-top: 10px; color: #64748b; font-size: 13px; font-weight: 500; }
   .doc-footer { position: absolute; bottom: 8px; left: 0; width: 100%; text-align: center; font-size: 7.5pt; color: #94a3b8; font-family: system-ui, sans-serif; font-weight: 600; }
   .dark-mode .doc-footer { color: #64748b !important; }
 
-  /* MODO IMPRESSÃO - CORRIGIDO PARA MARGEM MÁXIMA DA FOLHA A4 */
+  /* =======================================================
+     MODO IMPRESSÃO BLINDADO (EDGE, CHROME, FIREFOX, SAFARI, ANDROID)
+     ======================================================= */
   @media print {
     @page { size: A4 portrait; margin: 0 !important; padding: 0 !important; }
-    html, body { background: white !important; padding: 0 !important; margin: 0 !important; width: 210mm !important; height: auto !important; overflow: visible !important; display: block !important;}
-    .no-print, .preview-title { display: none !important; }
-    .preview-section { margin: 0 !important; padding: 0 !important; display: block !important;}
-    .a4-wrapper { gap: 0 !important; display: block !important; padding: 0 !important; margin: 0 !important; width: 210mm !important; transform: none !important; zoom: 1 !important; scale: 1 !important; }
+    html, body { 
+        background: white !important; padding: 0 !important; margin: 0 !important; 
+        width: 210mm !important; height: auto !important; 
+        overflow: visible !important; display: block !important; 
+    }
+    .no-print, .preview-title, #stage-mode-overlay, #chord-tooltip, .custom-alert-overlay { display: none !important; }
+    .preview-section { margin: 0 !important; padding: 0 !important; display: block !important; overflow: visible !important; width: 210mm !important; }
+    .a4-wrapper { 
+        gap: 0 !important; display: block !important; padding: 0 !important; margin: 0 !important; 
+        width: 210mm !important; height: auto !important; 
+        transform: none !important; zoom: 1 !important; scale: 1 !important; 
+    }
     
     .a4-page {
-        background: white !important; width: 210mm !important; height: 296mm !important; max-height: 296mm !important; 
-        padding: 20px !important; box-shadow: none !important; color: black !important; position: relative;
-        box-sizing: border-box !important; display: block !important; margin: 0 !important; 
-        page-break-after: always !important; page-break-inside: avoid !important; break-after: page !important;
-        break-inside: avoid !important; overflow: hidden !important; zoom: 1 !important; scale: 1 !important;
+        background: white !important; 
+        width: 210mm !important; min-width: 210mm !important; max-width: 210mm !important;
+        height: 295.5mm !important; min-height: 295.5mm !important; max-height: 295.5mm !important; 
+        padding: 22px 24px !important; box-shadow: none !important; color: black !important; 
+        position: relative !important; left: 0 !important; top: 0 !important;
+        visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+        box-sizing: border-box !important; display: flex !important; flex-direction: column !important; 
+        margin: 0 !important; 
+        page-break-after: always !important; page-break-inside: avoid !important; 
+        break-after: page !important; break-inside: avoid !important; 
+        overflow: hidden !important; zoom: 1 !important; scale: 1 !important; transform: none !important;
     }
-    .a4-page:last-child { page-break-after: avoid !important; break-after: avoid !important; }
-    .a4-content-area, .doc-body { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+    .a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+    .a4-content-area { display: flex !important; flex-direction: column !important; width: 100% !important; height: 100% !important; overflow: hidden !important; }
+    .doc-body { flex: 1 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; }
     .doc-header { display: flex !important; }
     
     .cifra-content, .brand-text-setlist { color: #000000 !important; }
     .doc-title { color: #000000 !important; }
     .meta-left, .meta-left .artist { color: #475569 !important; }
     .tone-badge { background: #e0f2fe !important; color: #0369a1 !important; }
-    .badge, .tone-badge, .split-col-divider, .a4-page { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+    .badge, .tone-badge, .split-col-divider, .a4-page, hr.divider { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
     .capo-text { color: #dc2626 !important; }
     .doc-footer { color: #94a3b8 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     
@@ -301,28 +361,29 @@
     .dark-mode .split-col-divider { border-left-color: #334155 !important; border-left: 2px solid #334155 !important; }
     .dark-mode .doc-footer { color: #64748b !important; }
 
-    body.theme-orange .chord { color: #d97706 !important; font-weight: bold !important;}
-    body.theme-orange .dark-mode .chord { color: #fbbf24 !important; font-weight: bold !important;}
-    body.theme-blue .chord { color: #0284c7 !important; font-weight: bold !important;}
-    body.theme-blue .dark-mode .chord { color: #38bdf8 !important; font-weight: bold !important;}
-    body.theme-red .chord { color: #dc2626 !important; font-weight: bold !important;}
-    body.theme-red .dark-mode .chord { color: #f87171 !important; font-weight: bold !important;}
+    body.theme-orange .chord { color: #d97706 !important; font-weight: bold !important; }
+    body.theme-orange .dark-mode .chord { color: #fbbf24 !important; font-weight: bold !important; }
+    body.theme-blue .chord { color: #0284c7 !important; font-weight: bold !important; }
+    body.theme-blue .dark-mode .chord { color: #38bdf8 !important; font-weight: bold !important; }
+    body.theme-red .chord { color: #dc2626 !important; font-weight: bold !important; }
+    body.theme-red .dark-mode .chord { color: #f87171 !important; font-weight: bold !important; }
   }
 
-  /* ESTILOS DO NOVO TOOLTIP (BALÃO) DE ACORDES E ZOOM DINÂMICO */
+  /* =======================================================
+     TOOLTIP (BALÃO) DE ACORDES - POSITION FIXED, SEMPRE NÍTIDO
+     ======================================================= */
   .chord-tooltip {
-      position: absolute;
+      position: fixed;
       z-index: 10000000; 
       background: #ffffff;
       border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      padding: 15px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+      padding: 14px 16px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.18s ease;
       border: 1px solid #cbd5e1;
       font-family: system-ui, sans-serif;
-      transform-origin: bottom center; /* Escala a partir da base do balão */
   }
   .chord-tooltip.show {
       opacity: 1;
@@ -330,7 +391,7 @@
   }
   .dark-mode.chord-tooltip {
       background: #1e1e1e;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.65);
       border-color: #334155;
       color: #f8fafc;
   }
@@ -338,7 +399,7 @@
       content: '';
       position: absolute;
       bottom: -8px;
-      left: 50%;
+      left: var(--arrow-left, 50%);
       transform: translateX(-50%);
       border-width: 8px 8px 0;
       border-style: solid;
@@ -348,9 +409,6 @@
   }
   .dark-mode.chord-tooltip::after {
       border-color: #1e1e1e transparent transparent transparent;
-  }
-  .chord-tooltip.inverted {
-      transform-origin: top center; /* Se inverter, escala a partir do topo */
   }
   .chord-tooltip.inverted::after {
       top: -8px;
@@ -362,34 +420,40 @@
       border-color: transparent transparent #1e1e1e transparent;
   }
 
-  /* Modais Normais (Dicas e Alertas) */
+  /* Modais (Dicas, Alertas, Confirmações e Prompt) */
   .custom-alert-overlay {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999999; 
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); z-index: 9999999; 
       display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      padding: 16px;
   }
   .custom-alert-overlay.show { opacity: 1; pointer-events: auto; }
   .custom-alert-box {
-      /* MODO CLARO PADRÃO */
-      background: #ffffff; color: #1e293b; padding: 20px 24px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); 
-      width: 85%; max-width: 450px; transform: scale(0.95); transition: transform 0.2s ease; display: flex; flex-direction: column; gap: 20px; font-family: system-ui, sans-serif;
+      background: #ffffff; color: #1e293b; padding: 20px 24px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); 
+      width: 100%; max-width: 450px; max-height: 90dvh; overflow-y: auto; transform: scale(0.95); transition: transform 0.2s ease; display: flex; flex-direction: column; gap: 18px; font-family: system-ui, sans-serif;
   }
-  /* MODO ESCURO */
-  .dark-mode .custom-alert-box { background: #1e1e1e; color: #f3f4f6; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .dark-mode .custom-alert-box { background: #1e1e1e; color: #f3f4f6; box-shadow: 0 10px 30px rgba(0,0,0,0.55); }
   .custom-alert-overlay.show .custom-alert-box { transform: scale(1); }
-  .custom-alert-content { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 500; line-height: 1.4; }
-  .custom-alert-btn, .custom-btn-cancel, .custom-btn-ok { background: transparent; border: none; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
-  .custom-alert-btn { align-self: flex-end; color: #0284c7; padding: 5px 10px; }
+  .custom-alert-content { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; font-weight: 500; line-height: 1.45; white-space: pre-line; }
+  .custom-alert-btn, .custom-btn-cancel, .custom-btn-ok { background: transparent; border: none; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; padding: 6px 10px; }
+  .custom-alert-btn { align-self: flex-end; color: #0284c7; }
   .dark-mode .custom-alert-btn { color: #38bdf8; }
-  .custom-confirm-btns { display: flex; gap: 15px; justify-content: flex-end; width: 100%; margin-top: 5px; }
+  .custom-confirm-btns { display: flex; gap: 12px; justify-content: flex-end; width: 100%; margin-top: 4px; }
   .custom-btn-cancel { color: #94a3b8; }
   .custom-btn-ok { color: #ef4444; }
+  .custom-btn-confirm-primary { color: #0284c7; background: transparent; border: none; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; padding: 6px 10px; }
+  .dark-mode .custom-btn-confirm-primary { color: #38bdf8; }
+  .custom-prompt-input {
+      width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; outline: none;
+      background: #f8fafc; color: #0f172a;
+  }
+  .dark-mode .custom-prompt-input { background: #0f172a; border-color: #475569; color: #f8fafc; }
 </style>
 </head>
 <body class="theme-orange">
 
 <div class="no-print">
   
-  <!-- CABEÇALHO FLUIDO: O ALINHAMENTO DO PC AO MOBILE -->
+  <!-- CABEÇALHO FLUIDO -->
   <div class="header-actions">
         
         <!-- LOGO OFICIAL -->
@@ -403,46 +467,44 @@
         <!-- NOME DO PROJETO -->
         <div class="project-name-container header-btn">
             <span>📝</span>
-            <input type="text" id="project-name" value="Meu Repertório" oninput="autoSaveToMemory()" title="Nome do Repertório">
+            <input type="text" id="project-name" value="Meu Repertório" oninput="autoSaveToMemory(true)" title="Nome do Repertório">
         </div>
         
         <!-- BOTÕES DO REPERTÓRIO -->
-        <button class="btn-primary header-btn" style="background:#475569;" onclick="novoProjeto()">📄 Novo</button>
+        <button type="button" class="btn-primary header-btn" style="background:#475569;" onclick="novoProjeto()">📄 Novo</button>
         <label for="file-upload" class="btn-primary header-btn" style="background:#334155;">📂 Abrir</label>
-        <input type="file" id="file-upload" accept=".json,application/json" style="display:none" onchange="loadProject(event)">
-        <button class="btn-primary header-btn" style="background:#0f766e;" onclick="exportarProjeto()">💾 Exportar</button>
-        <button class="btn-success header-btn" onclick="triggerPrint()" id="btn-pdf-print">🖨️ PDF</button>
+        <!-- accept amplo para não travar arquivos .json no Android / Samsung Internet -->
+        <input type="file" id="file-upload" accept=".json,application/json,text/plain,*/*" style="display:none" onchange="loadProject(event)">
+        <button type="button" class="btn-primary header-btn" style="background:#0f766e;" onclick="exportarProjeto()">💾 Exportar</button>
+        <button type="button" class="btn-success header-btn" onclick="triggerPrint()" id="btn-pdf-print">🖨️ PDF</button>
         
-        <!-- MODO CLARO/ESCURO COM FONTE PADRÃO 14px -->
-        <button class="btn-primary header-btn" style="background:#e2e8f0; color: #1e293b;" id="btn-dark-mode" onclick="toggleDarkMode()">Visualização em Modo Claro ☀️</button>
+        <!-- MODO CLARO/ESCURO -->
+        <button type="button" class="btn-primary header-btn" style="background:#e2e8f0; color: #1e293b;" id="btn-dark-mode" onclick="toggleDarkMode()">Visualização em Modo Claro ☀️</button>
         
-        <!-- SELETOR DE CORES: DROPDOWN COMO VOCÊ DESENHOU NO PAINT -->
+        <!-- SELETOR DE CORES -->
         <div class="theme-selector-container header-btn">
             <span class="theme-selector-label">Cor da Cifra:</span>
-            <select id="chord-theme-selector" onchange="changeChordTheme()" style="background: transparent; border: none; font-size: 18px; cursor: pointer; outline: none; padding: 0;">
+            <select id="chord-theme-selector" onchange="changeChordTheme()" aria-label="Cor da Cifra" style="background: transparent; border: none; font-size: 18px; cursor: pointer; outline: none; padding: 0;">
                 <option value="theme-orange">🟠</option>
                 <option value="theme-blue">🔵</option>
                 <option value="theme-red">🔴</option>
             </select>
         </div>
 
-        <!-- MODO PALCO COM EMOJIS ATUALIZADOS -->
-        <button class="btn-primary header-btn" id="btn-modo-palco" style="background:#8b5cf6;" onclick="abrirModoPalco()">🎸🎤 Modo Palco 🎹🥁</button>
+        <!-- MODO PALCO -->
+        <button type="button" class="btn-primary header-btn" id="btn-modo-palco" style="background:#8b5cf6;" onclick="abrirModoPalco()">🎸🎤 Modo Palco 🎹🥁</button>
   </div>
   
   <div class="songs-container">
     
     <div class="sidebar-wrapper">
-      <!-- BARRA DE FERRAMENTAS: BUSCA, ORDENAÇÃO, NOVA E DUPLICAR MÚSICA -->
       <div style="display: flex; flex-direction: column; gap: 8px;">
           
           <div style="display: flex; gap: 8px;">
-              <button class="btn-primary" style="flex: 1; padding: 10px; font-size: 14px;" onclick="addNewSong()">➕ Nova</button>
+              <button type="button" class="btn-primary" style="flex: 1; padding: 10px; font-size: 14px;" onclick="addNewSong()">➕ Nova</button>
+              <button type="button" class="btn-primary" style="flex: 1; padding: 10px; font-size: 14px; background: #64748b;" onclick="duplicateSong()" title="Duplicar música selecionada">📄 Duplicar</button>
               
-              <!-- NOVO BOTÃO DE DUPLICAR AQUI -->
-              <button class="btn-primary" style="flex: 1; padding: 10px; font-size: 14px; background: #64748b;" onclick="duplicateSong()" title="Duplicar música selecionada">📄 Duplicar</button>
-              
-              <select id="i-sort" onchange="sortSongs()" style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: white; cursor: pointer;">
+              <select id="i-sort" onchange="sortSongs()" aria-label="Ordenar músicas" style="flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: white; cursor: pointer;">
                   <option value="manual">↕️ Ordenar</option>
                   <option value="az-title">A-Z (Música)</option>
                   <option value="az-artist">A-Z (Artista)</option>
@@ -460,9 +522,8 @@
         <div class="form-group" style="grid-column: span 2;">
           <label>Link da Cifra (Cifra Club, Cifras.com.br, Banana Cifras)</label>
           <div style="display: flex; gap: 8px;">
-            <input type="text" id="i-cifra" placeholder="https://..." oninput="saveCurrentSong()" style="flex: 1;">
-            <!-- O NOME DA FUNÇÃO FOI CORRIGIDO ABAIXO: -->
-            <button class="btn-warning" style="border: none; border-radius: 6px; padding: 10px; font-weight: bold; cursor: pointer;" onclick="fetchCifraWeb()" id="btn-fetch" title="Tentar puxar cifra via web">⬇️ Puxar</button>
+            <input type="url" id="i-cifra" placeholder="https://..." oninput="saveCurrentSong()" style="flex: 1;">
+            <button type="button" class="btn-warning" style="border: none; border-radius: 6px; padding: 10px 14px; font-weight: bold; cursor: pointer; flex-shrink: 0;" onclick="fetchCifraWeb()" id="btn-fetch" title="Tentar puxar cifra via web">⬇️ Puxar</button>
           </div>
         </div>
         
@@ -476,38 +537,35 @@
           <input type="text" id="i-artist" oninput="saveCurrentSong()">
         </div>
         
-        <!-- CAMPO DE VÍDEO COM PLAYER EMBUTIDO -->
-	    <div class="form-group" style="grid-column: span 2;">
+        <div class="form-group" style="grid-column: span 2;">
           <label>Link Vídeo (YouTube)</label>
-          <input type="text" id="i-video" placeholder="Cole o link do YouTube aqui..." oninput="saveCurrentSong()">
+          <input type="url" id="i-video" placeholder="Cole o link do YouTube aqui..." oninput="saveCurrentSong()">
           <div id="yt-player-container"></div>
         </div>
 
         <div class="form-group">
           <label>Tom</label>
           <div class="transpose-controls">
-              <input type="text" id="i-tone" oninput="saveCurrentSong()" style="width: 60px;">
-              <button class="btn-transpose" onclick="changeTranspose(-1)">-</button>
+              <input type="text" id="i-tone" oninput="saveCurrentSong()" style="width: 72px;">
+              <button type="button" class="btn-transpose" onclick="changeTranspose(-1)" aria-label="Diminuir meio tom">-</button>
               <span class="transpose-val" id="i-transpose-val">0</span>
-              <button class="btn-transpose" onclick="changeTranspose(1)">+</button>
+              <button type="button" class="btn-transpose" onclick="changeTranspose(1)" aria-label="Aumentar meio tom">+</button>
           </div>
         </div>
         
         <div class="form-group">
           <label>Capotraste</label>
-          <input type="number" id="i-capo" placeholder="Ex: 3" oninput="saveCurrentSong()">
+          <input type="number" id="i-capo" min="0" max="12" placeholder="Ex: 3" oninput="saveCurrentSong()">
         </div>
       </div>
 
-      <!-- NOVO CAMPO INTRO MULTI-LINHA OCUPANDO TELA TODA -->
       <div class="form-group">
         <label>Intro (Aperte Enter para separar linhas longas)</label>
-        <textarea id="i-intro" placeholder="Ex: G D Em C&#10;C D G" oninput="saveCurrentSong()" style="height: 65px; font-family: monospace; resize: vertical;"></textarea>
+        <textarea id="i-intro" placeholder="Ex: G D Em C&#10;C D G" oninput="saveCurrentSong()" style="height: 65px; font-family: 'Roboto Mono', monospace; resize: vertical;"></textarea>
       </div>
       
       <div class="text-areas">
         <div class="form-group">
-          <!-- BOTÃO DE DICAS NOVO E MODERNO -->
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
               <label style="margin: 0;">Letra e Cifras</label>
               <button type="button" onclick="mostrarAjuda()" style="background: transparent; border: none; color: #0284c7; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0;">
@@ -530,39 +588,207 @@
     <div class="a4-wrapper" id="a4-wrapper"></div>
 </div>
 
+<!-- ESTRUTURA DO MODO PALCO -->
+<div id="stage-mode-overlay" class="stage-overlay">
+    <button type="button" class="stage-close-btn" onclick="fecharModoPalco()">✕ Fechar Modo Palco</button>
+    
+    <div id="stage-sidebar" class="stage-sidebar">
+        <div class="stage-sidebar-header">🎼 Setlist</div>
+        <div class="stage-search-container">
+            <input type="text" id="i-stage-search" placeholder="🔍 Buscar música..." oninput="filtrarMusicasPalco()">
+        </div>
+        <div id="stage-song-list"></div>
+    </div>
+    
+    <div id="stage-content" class="stage-content" onclick="toggleStageSidebar(event)">
+        <div id="stage-a4-container"></div>
+    </div>
+</div>
+
+<style>
+/* =======================================================
+   ESTILOS DO MODO PALCO (100dvh + SAFE AREA + CROSS-BROWSER)
+   ======================================================= */
+.stage-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; 
+    height: 100vh; height: 100dvh;
+    background: #e2e8f0; z-index: 999999; display: flex; flex-direction: row;
+    opacity: 0; pointer-events: none; transition: background 0.3s ease, opacity 0.25s ease;
+    font-family: system-ui, sans-serif; overflow: hidden;
+    
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+}
+.stage-overlay.show { opacity: 1; pointer-events: auto; }
+.stage-overlay.dark-mode { background: #0f172a; }
+
+.stage-close-btn {
+    position: absolute; 
+    top: calc(12px + env(safe-area-inset-top)); 
+    right: calc(15px + env(safe-area-inset-right)); 
+    z-index: 1000000;
+    background: #dc2626; 
+    color: white; 
+    border: none; 
+    padding: 14px 24px; 
+    border-radius: 8px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: all 0.25s ease;
+}
+.stage-close-btn:hover { background: #b91c1c; }
+
+.stage-sidebar {
+    width: 320px; max-width: 82%; flex-shrink: 0; background: #f8fafc; border-right: 1px solid #cbd5e1;
+    display: flex; flex-direction: column;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 999998; margin-left: 0; 
+}
+.stage-overlay.dark-mode .stage-sidebar { background: #1e293b; border-color: #334155; }
+
+.stage-sidebar-header {
+    padding: 15px; font-size: 18px; font-weight: bold; text-align: center;
+    background: #0284c7; color: white;
+}
+
+.stage-search-container { padding: 10px; border-bottom: 1px solid #cbd5e1; background: #f8fafc; }
+.stage-overlay.dark-mode .stage-search-container { background: #1e293b; border-color: #334155; }
+#i-stage-search { 
+    width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; 
+    font-size: 16px; outline: none; background: white; color: #1e293b; 
+}
+.stage-overlay.dark-mode #i-stage-search { background: #0f172a; border-color: #475569; color: #f8fafc; }
+
+#stage-song-list { flex: 1; overflow-y: auto; padding: 10px; -webkit-overflow-scrolling: touch; }
+.stage-song-item {
+    padding: 14px; margin-bottom: 8px; background: white; border: 1px solid #cbd5e1;
+    border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 15px;
+    display: flex; align-items: center; transition: 0.2s; color: #1e293b;
+}
+.stage-overlay.dark-mode .stage-song-item { background: #334155; border-color: #475569; color: #f8fafc; }
+.stage-song-item.active { border-left: 5px solid #0284c7; background: #e0f2fe; color: #0369a1; }
+.stage-overlay.dark-mode .stage-song-item.active { background: #0f172a; color: #38bdf8; }
+
+.stage-content {
+    flex: 1; height: 100%; 
+    overflow: auto;
+    display: flex;
+    padding: 16px; cursor: pointer; transition: padding 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
+}
+.stage-content * { cursor: pointer; } 
+
+/* margin: auto centraliza quando cabe e permite scroll completo aos 4 cantos quando ampliado */
+#stage-a4-container { 
+    position: relative;
+    margin: auto;
+    flex-shrink: 0;
+    text-align: left;
+    overflow: visible;
+}
+
+/* MODO LEITURA (TELA CHEIA) */
+.stage-overlay.reading-mode { background: white; }
+.stage-overlay.dark-mode.reading-mode { background: #121212; }
+
+.stage-overlay.reading-mode .stage-sidebar { margin-left: -320px; }
+.stage-overlay.reading-mode .stage-content { padding: 4px !important; }
+.stage-overlay.reading-mode .stage-close-btn { opacity: 0; pointer-events: none; transform: translateY(-20px); }
+
+.stage-overlay.reading-mode #stage-a4-container .a4-page {
+    border-radius: 0 !important; 
+    box-shadow: none !important; 
+    border: none !important;
+}
+
+/* COMPORTAMENTO PARA CELULARES E TABLET EM PÉ */
+@media (max-width: 850px) {
+    .stage-sidebar {
+        position: absolute; height: 100%; left: 0; top: 0;
+        transform: translateX(0);
+        margin-left: 0 !important;
+    }
+    .stage-overlay.reading-mode .stage-sidebar {
+        transform: translateX(-105%);
+    }
+    .stage-content { padding: 10px 4px; }
+}
+
+/* OCULTA O APP DE FUNDO NO MODO PALCO (evita vazamento visual no iOS) */
+body.palco-ativo .no-print,
+body.palco-ativo .preview-section {
+    display: none !important;
+}
+body.palco-ativo {
+    background: white !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* VISUAL DE FOLHA A4 EM TELA GRANDE NO MODO LEITURA */
+@media (min-width: 851px) {
+    .stage-overlay.reading-mode { background: #e2e8f0; } 
+    .stage-overlay.dark-mode.reading-mode { background: #0f172a; }
+    .stage-overlay.reading-mode .stage-content { padding: 20px !important; }
+    .stage-overlay.reading-mode #stage-a4-container .a4-page {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.22) !important; 
+    }
+}
+</style>
+
 <script>
   /* ==========================================
-     DICIONÁRIO OFFLINE EXPANDIDO E SISTEMA FALLBACK (NÍVEL OURO)
+     UTILITÁRIOS GERAIS E SEGURANÇA
+     ========================================== */
+  const A4_WIDTH_PX = 794;
+  const A4_HEIGHT_PX = 1122;
+
+  function escapeHtml(str) {
+      return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+  }
+
+  function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) { console.warn('LocalStorage indisponível:', e); }
+  }
+
+  /* ==========================================
+     DICIONÁRIO OFFLINE DE ACORDES E TOOLTIP
      ========================================== */
   const chordsDB = {
-      // MAIORES E MENORES
       'C': ['x32010', 'x35553', '8-10-10-9-8-8'], 'C#': ['x46664', '9-11-11-10-9-9'], 'Db': ['x46664', '9-11-11-10-9-9'], 'D': ['xx0232', 'x57775'], 'D#': ['xx1343', 'x68886'], 'Eb': ['xx1343', 'x68886'], 'E': ['022100', 'x79997'], 'F': ['133211', 'x-8-10-10-10-8', 'xx3211'], 'F#': ['244322', 'x-9-11-11-11-9'], 'Gb': ['244322', 'x-9-11-11-11-9'], 'G': ['320003', '355433', '320033'], 'G#': ['466544', 'x-11-13-13-13-11'], 'Ab': ['466544', 'x-11-13-13-13-11'], 'A': ['x02220', '577655'], 'A#': ['x13331', '688766'], 'Bb': ['x13331', '688766'], 'B': ['x24442', '799877'],
       'Cm': ['x35543', '8-10-10-8-8-8'], 'C#m': ['x46654', '9-11-11-9-9-9'], 'Dbm': ['x46654', '9-11-11-9-9-9'], 'Dm': ['xx0231', 'x57765'], 'D#m': ['xx1342', 'x68876'], 'Ebm': ['xx1342', 'x68876'], 'Em': ['022000', 'x79987'], 'Fm': ['133111', 'x-8-10-10-9-8'], 'F#m': ['244222', 'x-9-11-11-10-9'], 'Gbm': ['244222', 'x-9-11-11-10-9'], 'Gm': ['355333', 'x-10-12-12-11-10'], 'G#m': ['466444', 'x-11-13-13-12-11'], 'Abm': ['466444', 'x-11-13-13-12-11'], 'Am': ['x02210', '577555'], 'A#m': ['x13321', '688666'], 'Bbm': ['x13321', '688666'], 'Bm': ['x24432', '799777'],
       
-      // COM 7ª
       'C7': ['x32310', '8-10-8-9-8-8'], 'C#7': ['x46464'], 'Db7': ['x46464'], 'D7': ['xx0212', 'x57575'], 'D#7': ['xx1323'], 'Eb7': ['xx1323'], 'E7': ['020100', '022130'], 'F7': ['131211', '131241'], 'F#7': ['242322'], 'Gb7': ['242322'], 'G7': ['320001', '353433'], 'G#7': ['464544'], 'Ab7': ['464544'], 'A7': ['x02020', '575655'], 'A#7': ['x13131'], 'Bb7': ['x13131'], 'B7': ['x21202', '797877'],
       'Cm7': ['x35343', '8-10-8-8-8-8'], 'C#m7': ['x46454'], 'Dbm7': ['x46454'], 'Dm7': ['xx0211', 'x57565'], 'D#m7': ['xx1322'], 'Ebm7': ['xx1322'], 'Em7': ['022030', '022000'], 'Fm7': ['131111', '131141'], 'F#m7': ['242222'], 'Gbm7': ['242222'], 'Gm7': ['353333', '353363'], 'G#m7': ['464444'], 'Abm7': ['464444'], 'Am7': ['x02010', '575555'], 'A#m7': ['x13121'], 'Bbm7': ['x13121'], 'Bm7': ['x24232', '797777'],
       'Cmaj7': ['x32000', 'x35453'], 'C#maj7': ['x46564'], 'Dbmaj7': ['x46564'], 'Dmaj7': ['xx0222', 'x57675'], 'D#maj7': ['xx1333', 'x68786'], 'Ebmaj7': ['xx1333', 'x68786'], 'Emaj7': ['021100', 'x79897'], 'Fmaj7': ['1x2210', 'xx3210'], 'F#maj7': ['2x332x', 'xx4321'], 'Gbmaj7': ['2x332x', 'xx4321'], 'Gmaj7': ['320002', '3x443x'], 'G#maj7': ['4x554x', 'xx6543'], 'Abmaj7': ['4x554x', 'xx6543'], 'Amaj7': ['x02120', '5x665x'], 'A#maj7': ['x13231', '6x776x'], 'Bbmaj7': ['x13231', '6x776x'], 'Bmaj7': ['x24342', '7x887x'],
 
-      // COM 6ª E MENORES COM 6ª
       'C6': ['x32210', '8x798x'], 'C#6': ['x4332x'], 'Db6': ['x4332x'], 'D6': ['xx0202', 'x5443x'], 'D#6': ['xx1313', 'x6554x'], 'Eb6': ['xx1313', 'x6554x'], 'E6': ['022120', 'x7665x'], 'F6': ['1x0211', 'xx3231'], 'F#6': ['2x1322', 'xx4342'], 'Gb6': ['2x1322', 'xx4342'], 'G6': ['320000', '3x243x'], 'G#6': ['4x354x', 'xx6564'], 'Ab6': ['4x354x', 'xx6564'], 'A6': ['x02222', '5x465x'], 'A#6': ['x10031', '6x576x'], 'Bb6': ['x10031', '6x576x'], 'B6': ['x2114x', '7x687x'],
       'Cm6': ['x31213', '8x788x'], 'C#m6': ['x42324'], 'Dbm6': ['x42324'], 'Dm6': ['xx0201', 'x53435'], 'D#m6': ['xx1312', 'x64546'], 'Ebm6': ['xx1312', 'x64546'], 'Em6': ['022020', 'x75657'], 'Fm6': ['1x0111', 'xx3131'], 'F#m6': ['2x1222', 'xx4242'], 'Gbm6': ['2x1222', 'xx4242'], 'Gm6': ['3x0330', '3x233x'], 'G#m6': ['4x1441', '4x344x'], 'Abm6': ['4x1441', '4x344x'], 'Am6': ['x02212', '5x455x'], 'A#m6': ['x13021', '6x566x'], 'Bbm6': ['x13021', '6x566x'], 'Bm6': ['x20102', '7x677x'],
 
-      // COM 9ª E MENORES COM 9ª
       'C9': ['x3233x', 'x32333'], 'C#9': ['x4344x'], 'Db9': ['x4344x'], 'D9': ['x5455x', 'x54555'], 'D#9': ['x6566x'], 'Eb9': ['x6566x'], 'E9': ['022102', 'x7677x'], 'F9': ['131213', 'x8788x'], 'F#9': ['242324', 'x9899x'], 'Gb9': ['242324', 'x9899x'], 'G9': ['3x0203', 'x-10-9-10-10-x'], 'G#9': ['4x1314', 'x-11-10-11-11-x'], 'Ab9': ['4x1314', 'x-11-10-11-11-x'], 'A9': ['x02200', 'x02420'], 'A#9': ['x10111', 'x10311'], 'Bb9': ['x10111', 'x10311'], 'B9': ['x21222', 'x2122x'],
       'Cm9': ['x3133x'], 'C#m9': ['x4244x'], 'Dbm9': ['x4244x'], 'Dm9': ['x5355x', 'xx0210'], 'D#m9': ['x6466x'], 'Ebm9': ['x6466x'], 'Em9': ['020002', 'x7577x'], 'Fm9': ['131113', 'x8688x'], 'F#m9': ['242224', 'x9799x'], 'Gbm9': ['242224', 'x9799x'], 'Gm9': ['353335', 'x-10-8-10-10-x'], 'G#m9': ['464446', 'x-11-9-11-11-x'], 'Abm9': ['464446', 'x-11-9-11-11-x'], 'Am9': ['x05500', '575557'], 'A#m9': ['x13111'], 'Bbm9': ['x13111'], 'Bm9': ['x20222', '797779'],
 
-      // SUS4 E SUS2
       'Csus4': ['x33011', 'x35563'], 'C#sus4': ['x46674'], 'Dbsus4': ['x46674'], 'Dsus4': ['xx0233', 'x57785'], 'D#sus4': ['xx1344'], 'Ebsus4': ['xx1344'], 'Esus4': ['022200', 'x799-10-7'], 'Fsus4': ['133311', 'xx3311'], 'F#sus4': ['244422'], 'Gbsus4': ['244422'], 'Gsus4': ['330033', '355533'], 'G#sus4': ['466644'], 'Absus4': ['466644'], 'Asus4': ['x02230', '577755'], 'A#sus4': ['x13341'], 'Bbsus4': ['x13341'], 'Bsus4': ['x24452', '799977'],
 
-      // DIMINUTOS (dim / º) E MEIOS-DIMINUTOS (m7b5)
       'Cdim': ['x3424x', 'xx1212'], 'C#dim': ['x4535x', 'xx2323'], 'Dbdim': ['x4535x', 'xx2323'], 'Ddim': ['xx0101', 'x5646x'], 'D#dim': ['xx1212', 'x6757x'], 'Ebdim': ['xx1212', 'x6757x'], 'Edim': ['xx2323', 'x7868x'], 'Fdim': ['xx3434', '1x0101'], 'F#dim': ['xx4545', '2x1212'], 'Gbdim': ['xx4545', '2x1212'], 'Gdim': ['xx5656', '3x2323'], 'G#dim': ['xx6767', '4x3434'], 'Abdim': ['xx6767', '4x3434'], 'Adim': ['x01212', '5x4545'], 'A#dim': ['x1202x', '6x5656'], 'Bbdim': ['x1202x', '6x5656'], 'Bdim': ['x2313x', '7x6767'],
       'Cm7b5': ['x3434x'], 'C#m7b5': ['x4545x'], 'Dbm7b5': ['x4545x'], 'Dm7b5': ['x5656x', 'xx0111'], 'D#m7b5': ['x6767x'], 'Ebm7b5': ['x6767x'], 'Em7b5': ['010030', 'x7878x'], 'Fm7b5': ['1x110x', 'x8989x'], 'F#m7b5': ['2x221x', 'x9-10-9-10-x'], 'Gbm7b5': ['2x221x', 'x9-10-9-10-x'], 'Gm7b5': ['3x332x'], 'G#m7b5': ['4x443x'], 'Abm7b5': ['4x443x'], 'Am7b5': ['x01010', '5x554x'], 'A#m7b5': ['x1212x', '6x665x'], 'Bbm7b5': ['x1212x', '6x665x'], 'Bm7b5': ['x2323x', '7x776x'],
 
-      // AUMENTADOS (aug / +)
       'Caug': ['x3211x'], 'C#aug': ['x4322x'], 'Dbaug': ['x4322x'], 'Daug': ['xx0332'], 'D#aug': ['xx1443'], 'Ebaug': ['xx1443'], 'Eaug': ['032110'], 'Faug': ['xx3221'], 'F#aug': ['xx4332'], 'Gbaug': ['xx4332'], 'Gaug': ['321003'], 'G#aug': ['43211x'], 'Abaug': ['43211x'], 'Aaug': ['x03221'], 'A#aug': ['x14332'], 'Bbaug': ['x14332'], 'Baug': ['x25443'],
 
-      // ACORDES COM BAIXO (SLASH CHORDS)
       'D/F#': ['200232'], 'G/B': ['x20033', 'x20003'], 'C/E': ['032010'], 'A/C#': ['x42220'],
       'E/G#': ['4x245x', '422100'], 'F/A': ['x03211'], 'Am/G': ['302210'], 'C/G': ['332010'],
       'D/A': ['x00232'], 'Em/D': ['xx0000'], 'F#m/E': ['044222'], 'Bm/A': ['x04432'], 
@@ -572,17 +798,15 @@
   let tooltipCurrentChordStr = '';
   let tooltipCurrentShapes = [];
   let tooltipCurrentShapeIndex = 0;
-  let tooltipCurrentElement = null; 
 
   function renderFretboardHTML(nome, shape, index, total) {
       let frets = shape.includes('-') ? shape.split('-') : shape.split('');
-      frets = frets.map(s => s.toLowerCase() === 'x' ? -1 : parseInt(s));
+      frets = frets.map(s => s.toLowerCase() === 'x' ? -1 : parseInt(s, 10));
 
       let validFrets = frets.filter(f => f > 0);
       let minFret = validFrets.length > 0 ? Math.min(...validFrets) : 0;
       let maxFret = validFrets.length > 0 ? Math.max(...validFrets) : 0;
-      let startFret = 1;
-      if (maxFret > 4) startFret = minFret;
+      let startFret = maxFret > 4 ? minFret : 1;
       
       let txtColor = isDarkMode ? '#f8fafc' : '#1e293b';
       let nutColor = isDarkMode ? '#cbd5e1' : '#1e293b';
@@ -590,21 +814,20 @@
       let markerColor = isDarkMode ? '#94a3b8' : '#64748b';
       let arrowColor = isDarkMode ? '#38bdf8' : '#0284c7';
       
-      // Espaçadores fixos para manter a simetria perfeita mesmo sem setas
-      let setasHtmlLeft = `<div style="width:24px; flex-shrink:0;"></div>`;
-      let setasHtmlRight = `<div style="width:24px; flex-shrink:0;"></div>`;
+      let setasHtmlLeft = `<div style="width:28px; flex-shrink:0;"></div>`;
+      let setasHtmlRight = `<div style="width:28px; flex-shrink:0;"></div>`;
       let contadorHtml = '';
       
       if (total > 1) {
-          setasHtmlLeft = `<button onclick="mudarShapeAcorde(-1, event)" style="width:24px; flex-shrink:0; background:none; border:none; color:${arrowColor}; font-size:28px; cursor:pointer; padding:0; line-height:1; outline:none; text-align:center;">&#10094;</button>`;
-          setasHtmlRight = `<button onclick="mudarShapeAcorde(1, event)" style="width:24px; flex-shrink:0; background:none; border:none; color:${arrowColor}; font-size:28px; cursor:pointer; padding:0; line-height:1; outline:none; text-align:center;">&#10095;</button>`;
+          setasHtmlLeft = `<button type="button" onclick="mudarShapeAcorde(-1, event)" style="width:28px; flex-shrink:0; background:none; border:none; color:${arrowColor}; font-size:28px; cursor:pointer; padding:4px 0; line-height:1; outline:none; text-align:center;">&#10094;</button>`;
+          setasHtmlRight = `<button type="button" onclick="mudarShapeAcorde(1, event)" style="width:28px; flex-shrink:0; background:none; border:none; color:${arrowColor}; font-size:28px; cursor:pointer; padding:4px 0; line-height:1; outline:none; text-align:center;">&#10095;</button>`;
           contadorHtml = `<div style="font-size:12px; color:${markerColor}; font-weight:600; margin-top:-2px; margin-bottom: 8px;">Variação ${index + 1} de ${total}</div>`;
       }
       
       let html = `<div style="text-align:center; padding-bottom: 0px; color:${txtColor};">
-          <div style="font-size:28px; font-weight:900; color:#38bdf8; margin-bottom:2px; line-height:1.2;">${nome}</div>
+          <div style="font-size:26px; font-weight:900; color:#38bdf8; margin-bottom:2px; line-height:1.2;">${escapeHtml(nome)}</div>
           ${contadorHtml}
-          <div style="display:flex; align-items:center; justify-content:center; gap:12px; margin-top:15px; margin-bottom:5px;">
+          <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-top:15px; margin-bottom:5px;">
               ${setasHtmlLeft}
               <div style="position:relative; width:100px;">`;
               
@@ -624,17 +847,15 @@
           let span = barreLastIndex - barreFirstIndex;
           let count = frets.filter(f => f === minFret).length;
           let hasOpenInside = false;
-          for(let i = barreFirstIndex; i <= barreLastIndex; i++) {
+          for (let i = barreFirstIndex; i <= barreLastIndex; i++) {
               if (frets[i] === 0) hasOpenInside = true;
           }
-          if (count >= 2 && span >= 3 && !hasOpenInside) {
-              isBarre = true;
-          }
+          if (count >= 2 && span >= 3 && !hasOpenInside) isBarre = true;
       }
 
       html += `<div style="width:100px; ${topBorder} position:relative; height: 130px; z-index: 1;">`;
       
-      for(let i=1; i<=4; i++) {
+      for (let i = 1; i <= 4; i++) {
           let top = i * 30; 
           html += `<div style="position:absolute; top:${top}px; left:0; right:0; height:2px; background:${gridColor};"></div>`;
       }
@@ -649,7 +870,7 @@
           }
       }
 
-      for(let i=0; i<6; i++) {
+      for (let i = 0; i < 6; i++) {
           let val = frets[i];
           let topMarker = val === -1 ? 'X' : (val === 0 ? 'O' : '');
           let colorMarker = val === -1 ? '#ef4444' : '#10b981';
@@ -660,7 +881,7 @@
               
           if (val > 0) {
               let dotFret = val - startFret; 
-              if(dotFret >= 0 && dotFret < 4) {
+              if (dotFret >= 0 && dotFret < 4) {
                   if (!(isBarre && val === minFret)) {
                       let dotTop = (dotFret * 30) + 15 - 7; 
                       html += `<div style="position:absolute; top:${dotTop}px; left:-6px; width:14px; height:14px; background:#38bdf8; border-radius:50%; box-shadow: 0 2px 4px rgba(0,0,0,0.5); z-index: 10;"></div>`;
@@ -670,9 +891,7 @@
           html += `</div>`;
       }
       
-      html += `</div></div>`;
-      html += `${setasHtmlRight}`;
-      html += `</div></div>`;
+      html += `</div></div>${setasHtmlRight}</div></div>`;
       return html;
   }
 
@@ -689,58 +908,47 @@
 
   function atualizarConteudoTooltip() {
       let tooltip = document.getElementById('chord-tooltip');
+      if (!tooltip) return;
       let shape = tooltipCurrentShapes[tooltipCurrentShapeIndex];
-      let totalShapes = tooltipCurrentShapes.length;
-      
-      tooltip.innerHTML = renderFretboardHTML(tooltipCurrentChordStr, shape, tooltipCurrentShapeIndex, totalShapes);
+      tooltip.innerHTML = renderFretboardHTML(tooltipCurrentChordStr, shape, tooltipCurrentShapeIndex, tooltipCurrentShapes.length);
   }
 
+  /* Posicionamento universal via position: fixed (sem distorção de zoom no mobile) */
   function posicionarTooltip(tooltip, element) {
-      // 1. Pega o zoom dinâmico da página base
-      let currentZoom = 1;
-      let isPalco = document.body.classList.contains('palco-ativo');
-      if (isPalco) {
-          let p = document.querySelector('#stage-a4-container .a4-page');
-          if (p && p.style.zoom) currentZoom = parseFloat(p.style.zoom) || 1;
-      } else {
-          let w = document.getElementById('a4-wrapper');
-          if (w && w.style.zoom) currentZoom = parseFloat(w.style.zoom) || 1;
-      }
-
-      // Aplica o zoom ao balão (ele respira junto com a folha)
-      tooltip.style.zoom = currentZoom;
-
-      // 2. Calcula as posições na tela real
       const rect = element.getBoundingClientRect();
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop;
-      const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft || document.body.scrollLeft;
+      const viewportW = document.documentElement.clientWidth || window.innerWidth;
+      const viewportH = window.innerHeight;
 
       tooltip.classList.add('show');
-      const tooltipRect = tooltip.getBoundingClientRect();
-
-      let gap = 15 * currentZoom; // O distanciamento da seta também obedece o zoom
-
-      let top = rect.top + scrollTop - tooltipRect.height - gap;
-      let left = rect.left + scrollLeft + (rect.width / 2) - (tooltipRect.width / 2);
-
       tooltip.classList.remove('inverted');
 
+      const tooltipRect = tooltip.getBoundingClientRect();
+      const gap = 12;
+
+      const chordCenterX = rect.left + (rect.width / 2);
+      let left = chordCenterX - (tooltipRect.width / 2);
+      let top = rect.top - tooltipRect.height - gap;
+
       if (left < 10) left = 10;
-      if (left + tooltipRect.width > window.innerWidth - 10) {
-          left = window.innerWidth - tooltipRect.width - 10;
-      }
-      
-      if (rect.top - tooltipRect.height - gap < 0) {
-          top = rect.bottom + scrollTop + (10 * currentZoom);
-          tooltip.classList.add('inverted'); 
+      if (left + tooltipRect.width > viewportW - 10) {
+          left = Math.max(10, viewportW - tooltipRect.width - 10);
       }
 
-      // 3. Divide as coordenadas pelo zoom para que o engine desenhe no lugar correto
-      tooltip.style.top = (top / currentZoom) + 'px';
-      tooltip.style.left = (left / currentZoom) + 'px';
+      if (top < 10) {
+          top = rect.bottom + gap;
+          tooltip.classList.add('inverted');
+          if (top + tooltipRect.height > viewportH - 10) {
+              top = Math.max(10, viewportH - tooltipRect.height - 10);
+          }
+      }
+
+      // Alinha a setinha exatamente ao acorde clicado
+      let arrowPos = Math.max(16, Math.min(tooltipRect.width - 16, chordCenterX - left));
+      tooltip.style.setProperty('--arrow-left', arrowPos + 'px');
+      tooltip.style.top = Math.round(top) + 'px';
+      tooltip.style.left = Math.round(left) + 'px';
   }
 
-  // O SISTEMA DE BUSCA E FALLBACK INTELIGENTE
   function mostrarAcorde(acordeStr, elementClicado) {
       let cleanChord = acordeStr.replace('7M', 'maj7').replace('º', 'dim').replace('°', 'dim').replace('+', 'aug').replace('(b5)', 'b5').replace(/[\(\)]/g, ''); 
       let baseChord = cleanChord.replace(/[^a-zA-Z0-9#b\/]/g, '');
@@ -748,36 +956,26 @@
       let shapes = chordsDB[cleanChord] || chordsDB[baseChord];
 
       if (!shapes && baseChord.includes('/')) {
-          let rootOnly = baseChord.split('/')[0];
-          shapes = chordsDB[rootOnly];
+          shapes = chordsDB[baseChord.split('/')[0]];
       }
-      
       if (!shapes) {
           let match = baseChord.match(/^[A-G][#b]?(m|maj|dim|aug|sus)?(7|6|9)?/);
-          if (match && match[0]) {
-              shapes = chordsDB[match[0]];
-          }
+          if (match && match[0]) shapes = chordsDB[match[0]];
       }
-      
       if (!shapes) {
           let rootMatch = baseChord.match(/^[A-G][#b]?m?/);
-          if (rootMatch && rootMatch[0]) {
-              shapes = chordsDB[rootMatch[0]];
-          }
+          if (rootMatch && rootMatch[0]) shapes = chordsDB[rootMatch[0]];
       }
 
       let tooltip = document.getElementById('chord-tooltip');
-      if(!tooltip) {
+      if (!tooltip) {
           tooltip = document.createElement('div');
           tooltip.id = 'chord-tooltip';
           tooltip.className = 'chord-tooltip'; 
           document.body.appendChild(tooltip);
       }
 
-      if (isDarkMode) tooltip.classList.add('dark-mode');
-      else tooltip.classList.remove('dark-mode');
-
-      tooltipCurrentElement = elementClicado;
+      tooltip.classList.toggle('dark-mode', isDarkMode);
 
       if (shapes && shapes.length > 0) {
           tooltipCurrentChordStr = acordeStr;
@@ -787,9 +985,9 @@
       } else {
           tooltip.innerHTML = `
               <div style="text-align:center; padding: 5px;">
-                  <div style="font-size:20px; color:#38bdf8; font-weight:bold; margin-bottom:5px;">${acordeStr}</div>
+                  <div style="font-size:20px; color:#38bdf8; font-weight:bold; margin-bottom:5px;">${escapeHtml(acordeStr)}</div>
                   <div style="font-size:12px; margin-bottom:10px; opacity:0.8;">Acorde não mapeado.</div>
-                  <a href="https://www.cifraclub.com.br/acordes/?q=${encodeURIComponent(acordeStr)}" target="_blank" style="display:inline-block; background:#d97706; color:white; padding:6px 12px; border-radius:6px; text-decoration:none; font-weight:bold; font-size:12px;">Buscar na Web</a>
+                  <a href="https://www.cifraclub.com.br/acordes/?q=${encodeURIComponent(acordeStr)}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#d97706; color:white; padding:6px 12px; border-radius:6px; text-decoration:none; font-weight:bold; font-size:12px;">Buscar na Web</a>
               </div>
           `;
       }
@@ -803,7 +1001,7 @@
           e.stopPropagation();
           mostrarAcorde(e.target.innerText.trim(), e.target);
       } else if (e.target.closest('#chord-tooltip')) {
-          // Clique dentro do balão
+          // Mantém o balão aberto ao interagir dentro dele
       } else {
           let tooltip = document.getElementById('chord-tooltip');
           if (tooltip) tooltip.classList.remove('show');
@@ -820,24 +1018,21 @@
   /* ==========================================
      LÓGICA PRINCIPAL DO APLICATIVO
      ========================================== */
-
   let songs = [];
   let currentIndex = 0;
   let renderTimeout = null;
   let draggedItemIndex = null;
   let isDarkMode = false;
-  let isDirty = false; 
+  let isDirty = false;
+  let stageCurrentScale = 1;
 
-  /* FUNÇÃO PARA O NOVO MENU DE AJUDA COM REORDENAÇÃO E TEXTOS AJUSTADOS */
   window.mostrarAjuda = function() {
       let existente = document.getElementById('custom-help-modal');
       if (existente) existente.remove();
 
       let overlay = document.createElement('div');
       overlay.id = 'custom-help-modal';
-      overlay.className = 'custom-alert-overlay';
-      
-      if (isDarkMode) overlay.classList.add('dark-mode');
+      overlay.className = 'custom-alert-overlay' + (isDarkMode ? ' dark-mode' : '');
 
       overlay.innerHTML = `
           <div class="custom-alert-box" style="max-width: 450px; text-align: left;">
@@ -846,18 +1041,18 @@
               </div>
               <div style="font-size: 14px; line-height: 1.5; color: inherit; display: flex; flex-direction: column; gap: 12px;">
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #d97706; display: flex; flex-direction: column; gap: 8px;">
-                      <div><b>Importação Universal:</b> <span style="opacity: 0.8;">Cole o link do Cifra Club, Cifras.com.br ou Banana Cifras acima e clique em "Puxar".</span></div>
-                      <div><b>Transposição:</b> <span style="opacity: 0.8;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
-                      <div><b>Capotraste:</b> <span style="opacity: 0.8;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
-                      <div><b>Separar partes:</b> <span style="opacity: 0.8;">Digite <b>--</b> (2 traços) ou <b>__</b> (2 underlines) numa linha vazia, e crie uma separação entre as partes da música.</span></div>
-                      <div><b>Criar colunas:</b> <span style="opacity: 0.8;">Digite <b>|</b> (barra vertical) numa linha vazia para dividir Lado Esquerdo e Direito!</span></div>
-                      <div><b>Deixar o texto Negrito:</b> <span style="opacity: 0.8;">Digite <b>[b]</b> acima da linha de início do trecho que você quer deixar negrito e depois digite <b>[/b]</b> abaixo da linha no fim do trecho que deseja deixar em destaque.</span></div>
+                      <div><b>Importação Universal:</b> <span style="opacity: 0.85;">Cole o link do Cifra Club, Cifras.com.br ou Banana Cifras acima e clique em "Puxar".</span></div>
+                      <div><b>Transposição:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
+                      <div><b>Capotraste:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
+                      <div><b>Separar partes:</b> <span style="opacity: 0.85;">Digite <b>--</b> (2 traços) ou <b>__</b> (2 underlines) numa linha vazia, e crie uma separação entre as partes da música.</span></div>
+                      <div><b>Criar colunas:</b> <span style="opacity: 0.85;">Digite <b>|</b> (barra vertical) numa linha vazia para dividir Lado Esquerdo e Direito!</span></div>
+                      <div><b>Deixar o texto Negrito:</b> <span style="opacity: 0.85;">Digite <b>[b]</b> acima da linha de início do trecho que você quer deixar negrito e depois digite <b>[/b]</b> abaixo da linha no fim do trecho que deseja deixar em destaque.</span></div>
                   </div>
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #0284c7;">
-                      <b>Colagem Inteligente (Sem Bloqueios):</b><br><span style="opacity: 0.8;">Se o botão "Puxar" for bloqueado pelo site no celular, basta abrir a cifra no navegador, copiar TUDO e colar na caixa de texto. A sujeira e propagandas serão limpas magicamente!</span>
+                      <b>Colagem Inteligente (Sem Bloqueios):</b><br><span style="opacity: 0.85;">Se o botão "Puxar" for bloqueado pelo site no celular, basta abrir a cifra no navegador, copiar TUDO e colar na caixa de texto. A sujeira e propagandas serão limpas automaticamente!</span>
                   </div>
               </div>
-              <button class="custom-alert-btn" style="margin-top: 10px;" onclick="fecharAjuda()">ENTENDI</button>
+              <button type="button" class="custom-alert-btn" style="margin-top: 6px;" onclick="fecharAjuda()">ENTENDI</button>
           </div>
       `;
       
@@ -879,20 +1074,19 @@
 
       let overlay = document.createElement('div');
       overlay.id = 'custom-alert';
-      overlay.className = 'custom-alert-overlay';
-      
-      if (isDarkMode) overlay.classList.add('dark-mode');
+      overlay.className = 'custom-alert-overlay' + (isDarkMode ? ' dark-mode' : '');
 
-      let icon = mensagem.includes('sucesso') || mensagem.includes('✅') ? '✅' : '⚠️';
-      let textoLimpo = mensagem.replace('✅ ', ''); 
+      let msgStr = String(mensagem || '');
+      let icon = msgStr.includes('sucesso') || msgStr.includes('✅') ? '✅' : (msgStr.includes('❌') ? '❌' : '⚠️');
+      let textoLimpo = msgStr.replace(/^(✅|⚠️|❌)\s*/, '');
 
       overlay.innerHTML = `
           <div class="custom-alert-box">
               <div class="custom-alert-content">
-                  <span style="font-size: 22px;">${icon}</span>
-                  <span>${textoLimpo}</span>
+                  <span style="font-size: 22px; flex-shrink: 0;">${icon}</span>
+                  <span>${escapeHtml(textoLimpo)}</span>
               </div>
-              <button class="custom-alert-btn" onclick="fecharAlerta()">Fechar</button>
+              <button type="button" class="custom-alert-btn" onclick="fecharAlerta()">Fechar</button>
           </div>
       `;
       
@@ -915,19 +1109,17 @@
 
           let overlay = document.createElement('div');
           overlay.id = 'custom-alert';
-          overlay.className = 'custom-alert-overlay';
-
-          if (isDarkMode) overlay.classList.add('dark-mode');
+          overlay.className = 'custom-alert-overlay' + (isDarkMode ? ' dark-mode' : '');
 
           overlay.innerHTML = `
               <div class="custom-alert-box">
-                  <div class="custom-alert-content" style="align-items: flex-start;">
-                      <span style="font-size: 22px;">❓</span>
-                      <span>${mensagem}</span>
+                  <div class="custom-alert-content">
+                      <span style="font-size: 22px; flex-shrink: 0;">❓</span>
+                      <span>${escapeHtml(mensagem)}</span>
                   </div>
                   <div class="custom-confirm-btns">
-                      <button class="custom-btn-cancel" id="btn-confirm-cancel">Cancelar</button>
-                      <button class="custom-btn-ok" id="btn-confirm-ok">Sim, apagar</button>
+                      <button type="button" class="custom-btn-cancel" id="btn-confirm-cancel">Cancelar</button>
+                      <button type="button" class="custom-btn-ok" id="btn-confirm-ok">Sim, continuar</button>
                   </div>
               </div>
           `;
@@ -947,19 +1139,63 @@
       });
   };
 
-  function autoSaveToMemory() {
-      localStorage.setItem('jrCifras_MobileBackup', JSON.stringify(songs));
-      localStorage.setItem('jrCifras_ProjectName', document.getElementById('project-name').value);
-      isDirty = true;
+  window.customPrompt = function(titulo, valorInicial = '') {
+      return new Promise((resolve) => {
+          let existente = document.getElementById('custom-alert');
+          if (existente) existente.remove();
+
+          let overlay = document.createElement('div');
+          overlay.id = 'custom-alert';
+          overlay.className = 'custom-alert-overlay' + (isDarkMode ? ' dark-mode' : '');
+
+          overlay.innerHTML = `
+              <div class="custom-alert-box">
+                  <div class="custom-alert-content">
+                      <span style="font-size: 22px; flex-shrink: 0;">📝</span>
+                      <span>${escapeHtml(titulo)}</span>
+                  </div>
+                  <input type="text" id="custom-prompt-field" class="custom-prompt-input" value="${escapeHtml(valorInicial)}">
+                  <div class="custom-confirm-btns">
+                      <button type="button" class="custom-btn-cancel" id="btn-prompt-cancel">Cancelar</button>
+                      <button type="button" class="custom-btn-confirm-primary" id="btn-prompt-ok">Criar</button>
+                  </div>
+              </div>
+          `;
+          document.body.appendChild(overlay);
+          setTimeout(() => {
+              overlay.classList.add('show');
+              const input = document.getElementById('custom-prompt-field');
+              if (input) { input.focus(); input.select(); }
+          }, 10);
+
+          const fechar = (val) => {
+              overlay.classList.remove('show');
+              setTimeout(() => overlay.remove(), 200);
+              resolve(val);
+          };
+
+          document.getElementById('btn-prompt-cancel').onclick = () => fechar(null);
+          document.getElementById('btn-prompt-ok').onclick = () => fechar(document.getElementById('custom-prompt-field').value);
+          document.getElementById('custom-prompt-field').addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') fechar(e.target.value);
+              if (e.key === 'Escape') fechar(null);
+          });
+      });
+  };
+
+  function autoSaveToMemory(markDirty = true) {
+      safeStorageSet('jrCifras_MobileBackup', JSON.stringify(songs));
+      safeStorageSet('jrCifras_ProjectName', document.getElementById('project-name').value);
+      if (markDirty) isDirty = true;
   }
 
   function loadFromMemory() {
-      const savedName = localStorage.getItem('jrCifras_ProjectName');
+      const savedName = safeStorageGet('jrCifras_ProjectName');
       if (savedName) {
           document.getElementById('project-name').value = savedName;
       }
       
-      const saved = localStorage.getItem('jrCifras_MobileBackup');
+      const saved = safeStorageGet('jrCifras_MobileBackup');
       if (saved) {
           try {
               const parsed = JSON.parse(saved);
@@ -968,43 +1204,40 @@
                   isDirty = false; 
                   return true;
               }
-          } catch(e) {}
+          } catch (e) {}
       }
       return false;
   }
 
   async function checkUnsaved() {
       if (!isDirty) return true;
-      return await window.customConfirm("Você tem alterações recentes que ainda não foram Exportadas. Se continuar, o que está na tela será apagado. Deseja continuar?");
+      return await window.customConfirm("Você tem alterações recentes que ainda não foram Exportadas. Se continuar, o que está na tela será substituído. Deseja continuar?");
   }
 
   function addNewSong() {
-    songs.push({ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 }); 
-    selectSong(songs.length - 1);
-    autoSaveToMemory()
+      songs.push({ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 }); 
+      selectSong(songs.length - 1);
+      autoSaveToMemory(true);
   }
 
   function duplicateSong() {
-    if (songs.length === 0) return;
-    saveCurrentSong(); // Garante que qualquer texto não salvo seja guardado antes da cópia
-    
-    const songToCopy = songs[currentIndex];
-    const newSong = JSON.parse(JSON.stringify(songToCopy)); // Deep copy completa
-    newSong.title = newSong.title + " (Cópia)"; 
-    
-    // Insere exatamente abaixo da música atual
-    songs.splice(currentIndex + 1, 0, newSong);
-    
-    // Seleciona a cópia criada
-    selectSong(currentIndex + 1);
-    autoSaveToMemory();
+      if (songs.length === 0) return;
+      saveCurrentSong();
+      
+      const songToCopy = songs[currentIndex];
+      const newSong = JSON.parse(JSON.stringify(songToCopy));
+      newSong.title = (newSong.title || 'Nova Música') + " (Cópia)"; 
+      
+      songs.splice(currentIndex + 1, 0, newSong);
+      selectSong(currentIndex + 1);
+      autoSaveToMemory(true);
   }
 
   async function novoProjeto() {
       const podeContinuar = await checkUnsaved();
       if (!podeContinuar) return; 
       
-      let novoNome = prompt("Dê um nome para o seu novo repertório:", "Novo Repertório");
+      let novoNome = await window.customPrompt("Dê um nome para o seu novo repertório:", "Novo Repertório");
       if (novoNome === null) return; 
       if (novoNome.trim() === '') novoNome = "Novo Repertório";
       
@@ -1012,22 +1245,16 @@
       
       songs = [{ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 }];
       currentIndex = 0;
-      isDirty = false;
       document.getElementById('i-search').value = '';
       document.getElementById('i-sort').value = 'manual';
-      autoSaveToMemory();
       selectSong(0);
+      autoSaveToMemory(false);
+      isDirty = false;
   }
 
   async function loadProject(event) {
       const file = event.target.files[0]; 
       if (!file) return;
-      
-      if (!file.type.includes('json') && !file.name.endsWith('.json')) {
-          alert("⚠️ Arquivo inválido. Por favor, selecione um arquivo .json");
-          event.target.value = '';
-          return;
-      }
       
       const podeContinuar = await checkUnsaved();
       if (!podeContinuar) {
@@ -1035,51 +1262,50 @@
           return;
       }
 
-      let nomeExtraido = file.name.replace(/\.[^/.]+$/, "");
+      let nomeExtraido = file.name.replace(/(\.json|\.txt)+$/i, '').trim() || 'Meu Repertório';
 
       const reader = new FileReader();
       
       reader.onerror = function(e) {
           console.error("Erro ao ler arquivo:", e);
-          alert("❌ Erro ao ler o arquivo. Verifique as permissões no Android.");
+          alert("❌ Erro ao ler o arquivo. Verifique as permissões do aparelho.");
           event.target.value = '';
       };
       
       reader.onload = function(e) {
           try {
-              const content = e.target.result;
+              const content = (e.target.result || '').replace(/^\uFEFF/, '').trim();
               
-              if (!content || content.trim() === '') {
-                  alert("⚠️ Arquivo vazio. Envie um repertório válido.");
+              if (!content) {
+                  alert("⚠️ Arquivo vazio. Envie um repertório válido (.json).");
                   event.target.value = '';
                   return;
               }
               
               const loadedSongs = JSON.parse(content);
               
-              if (Array.isArray(loadedSongs) && loadedSongs.length > 0) { 
+              if (Array.isArray(loadedSongs) && loadedSongs.length > 0 && typeof loadedSongs[0] === 'object') { 
                   songs = loadedSongs; 
                   currentIndex = 0; 
                   
                   document.getElementById('project-name').value = nomeExtraido;
-                  
-                  autoSaveToMemory();
-                  isDirty = false;
                   document.getElementById('i-search').value = '';
                   document.getElementById('i-sort').value = 'manual';
                   selectSong(0); 
+                  autoSaveToMemory(false);
+                  isDirty = false;
                   alert(`✅ Repertório "${nomeExtraido}" carregado!`);
               } else {
-                  alert("⚠️ Arquivo inválido ou vazio.");
+                  alert("⚠️ Arquivo inválido. Selecione um arquivo .json exportado pelo Cifrou.");
               }
           } catch (err) { 
               console.error("Erro ao parsear JSON:", err);
-              alert("❌ Erro ao ler arquivo. Verifique se é um .json válido.\n\nDetalhes: " + err.message); 
+              alert("❌ Arquivo inválido. Verifique se selecionou um arquivo .json do Cifrou."); 
           }
           event.target.value = '';
       };
       
-      reader.readAsText(file);
+      reader.readAsText(file, 'UTF-8');
   }
 
   window.onbeforeunload = function (e) {
@@ -1090,16 +1316,14 @@
       }
   };
 
-  // Lendo do menu de Seleção Nativo
   function changeChordTheme() {
       const theme = document.getElementById('chord-theme-selector').value;
       document.body.classList.remove('theme-orange', 'theme-blue', 'theme-red');
       document.body.classList.add(theme);
-      localStorage.setItem('jrCifras_ChordTheme', theme);
+      safeStorageSet('jrCifras_ChordTheme', theme);
   }
 
-  function toggleDarkMode() {
-      isDarkMode = !isDarkMode;
+  function aplicarEstadoDarkMode() {
       const btn = document.getElementById('btn-dark-mode');
       const wrapper = document.getElementById('a4-wrapper');
       const stageOverlay = document.getElementById('stage-mode-overlay');
@@ -1119,24 +1343,44 @@
       }
   }
 
-  /* FUNÇÃO DE IMPRESSÃO INTELIGENTE (BURLANDO O BLOQUEIO DO IOS) */
+  function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      safeStorageSet('jrCifras_DarkMode', isDarkMode ? '1' : '0');
+      aplicarEstadoDarkMode();
+  }
+
+  /* ==========================================
+     IMPRESSÃO E PDF (PC, ANDROID, SAFARI E IOS PWA)
+     ========================================== */
+  function prepararWrapperParaImpressao() {
+      const wrapper = document.getElementById('a4-wrapper');
+      if (!wrapper) return;
+      wrapper.style.removeProperty('width');
+      wrapper.style.removeProperty('height');
+      wrapper.style.removeProperty('transform');
+      wrapper.style.removeProperty('zoom');
+      wrapper.querySelectorAll('.a4-page').forEach(p => {
+          p.style.removeProperty('transform');
+          p.style.removeProperty('zoom');
+      });
+  }
+
   function triggerPrint() {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
 
-      let pName = document.getElementById('project-name').value.trim();
-      if (!pName) pName = "Meu Repertório";
+      let pName = document.getElementById('project-name').value.trim() || "Meu Repertório";
+      let safeFileName = pName.replace(/[\\/:*?"<>|]/g, '_');
+
+      // Garante medição atualizada antes de imprimir/gerar PDF
+      autoFitText();
 
       const wrapper = document.getElementById('a4-wrapper');
-      if (wrapper) {
-          wrapper.style.removeProperty('zoom');
-          wrapper.style.removeProperty('transform');
-      }
 
-      // SOLUÇÃO PARA O IOS (IPHONE E IPAD INSTALADOS)
+      // SOLUÇÃO PARA IOS INSTALADO COMO PWA (onde window.print é bloqueado pela Apple)
       if (isIOS && isStandalone) {
           if (typeof html2pdf === 'undefined') {
-              alert("A biblioteca de PDF não foi carregada. Verifique a internet e tente novamente.");
+              alert("A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e tente novamente.");
               return;
           }
 
@@ -1145,92 +1389,105 @@
           btn.innerHTML = "⏳ Gerando PDF...";
           btn.disabled = true;
 
-          // Remove gap temporário para o corte das páginas ficar perfeito
+          prepararWrapperParaImpressao();
+          wrapper.style.width = A4_WIDTH_PX + 'px';
+          wrapper.style.height = 'auto';
           wrapper.style.gap = '0px';
-          wrapper.style.paddingBottom = '0px';
 
-          // Revela todas as páginas ocultas
           const pages = wrapper.querySelectorAll('.a4-page');
-          pages.forEach(p => p.classList.remove('hidden-preview'));
+          pages.forEach((p, idx) => {
+              p.classList.remove('hidden-preview');
+              p.style.setProperty('height', '1120px', 'important');
+              p.style.setProperty('min-height', '1120px', 'important');
+              p.style.setProperty('max-height', '1120px', 'important');
+              p.style.boxShadow = 'none';
+              p.style.pageBreakAfter = (idx < pages.length - 1) ? 'always' : 'auto';
+          });
+
+          const restaurarPosPdf = () => {
+              wrapper.style.gap = '';
+              pages.forEach((p, idx) => {
+                  p.style.removeProperty('height');
+                  p.style.removeProperty('min-height');
+                  p.style.removeProperty('max-height');
+                  p.style.boxShadow = '';
+                  p.style.pageBreakAfter = '';
+                  if (idx !== currentIndex) p.classList.add('hidden-preview');
+              });
+              btn.innerHTML = oldText;
+              btn.disabled = false;
+              ajustarEscalaA4();
+          };
 
           const opt = {
               margin: 0,
-              filename: pName + '.pdf',
+              filename: safeFileName + '.pdf',
               image: { type: 'jpeg', quality: 0.98 },
-              html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
-              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+              html2canvas: { scale: 2, useCORS: true, scrollY: 0, scrollX: 0, windowWidth: A4_WIDTH_PX },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: ['css', 'legacy'] }
           };
 
           html2pdf().set(opt).from(wrapper).outputPdf('blob').then(function(pdfBlob) {
-              // Restaura a tela
-              wrapper.style.gap = '';
-              wrapper.style.paddingBottom = '';
-              pages.forEach((p, idx) => {
-                  if (idx !== currentIndex) p.classList.add('hidden-preview');
-              });
-              btn.innerHTML = oldText;
-              btn.disabled = false;
+              restaurarPosPdf();
 
-              // Abre a bandeja nativa do iPhone/iPad para Imprimir ou Salvar
-              const file = new File([pdfBlob], pName + ".pdf", { type: 'application/pdf' });
+              const file = new File([pdfBlob], safeFileName + ".pdf", { type: 'application/pdf' });
               if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                  navigator.share({
-                      files: [file],
-                      title: pName
-                  }).catch(err => console.log("Compartilhamento cancelado"));
+                  navigator.share({ files: [file], title: pName }).catch(() => {});
               } else {
                   const url = URL.createObjectURL(pdfBlob);
-                  window.location.href = url;
+                  window.open(url, '_blank') || (window.location.href = url);
               }
           }).catch(function(error) {
               console.error(error);
-              alert("Ocorreu um erro ao gerar o PDF.");
-              wrapper.style.gap = '';
-              wrapper.style.paddingBottom = '';
-              pages.forEach((p, idx) => {
-                  if (idx !== currentIndex) p.classList.add('hidden-preview');
-              });
-              btn.innerHTML = oldText;
-              btn.disabled = false;
+              restaurarPosPdf();
+              alert("Ocorreu um erro ao gerar o PDF no iOS.");
           });
 
           return;
       }
 
-      // IMPRESSÃO NATIVA (PARA PC, ANDROID E SAFARI WEB)
-      document.title = pName; 
-      document.body.offsetHeight;
+      // IMPRESSÃO NATIVA (PC Edge/Chrome/Firefox, Android Chrome/Samsung Internet e Safari Web)
+      prepararWrapperParaImpressao();
+      document.title = safeFileName; 
+      void document.body.offsetHeight;
       
       setTimeout(() => {
           window.print();
-      }, 300);
+      }, 150);
   }
 
   window.addEventListener('beforeprint', () => {
-      const wrapper = document.getElementById('a4-wrapper');
-      if (wrapper) {
-          wrapper.style.removeProperty('zoom');
-          wrapper.style.removeProperty('transform');
-      }
-      
-      let pName = document.getElementById('project-name').value.trim();
-      if (!pName) pName = "Meu Repertório";
-      document.title = pName;
-      
-      document.body.offsetHeight;
+      prepararWrapperParaImpressao();
+      let pName = document.getElementById('project-name').value.trim() || "Meu Repertório";
+      document.title = pName.replace(/[\\/:*?"<>|]/g, '_');
+      void document.body.offsetHeight;
   });
 
   window.addEventListener('afterprint', () => {
-      setTimeout(() => {
-          document.title = "Cifrou";
-      }, 2000);
-
-      if (typeof ajustarEscalaA4 === 'function') ajustarEscalaA4();
+      setTimeout(() => { document.title = "Cifrou"; }, 1200);
+      ajustarEscalaA4();
   });
 
+  // Fallback para navegadores móveis (Safari/Samsung) que não disparam afterprint em todos os cenários
+  if (window.matchMedia) {
+      const mql = window.matchMedia('print');
+      const onPrintChange = (e) => {
+          if (!e.matches) {
+              document.title = "Cifrou";
+              ajustarEscalaA4();
+          }
+      };
+      if (mql.addEventListener) mql.addEventListener('change', onPrintChange);
+      else if (mql.addListener) mql.addListener(onPrintChange);
+  }
+
+  /* ==========================================
+     PARSER DE CIFRAS E TRANSPOSIÇÃO
+     ========================================== */
   function isChord(w) {
       let cleanW = w.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
-      const chordRegex = /^[A-G](#|b)?(m|M|maj|min|dim|aug|sus|add)?\d*(M|m)?\d*(\([^)]+\))?(º|°|\+|-)?(\/[A-G](#|b)?)?$/;
+      const chordRegex = /^[A-G](#|b)?(m|M|maj|min|dim|aug|sus|add)?\d*(sus[24]|add\d+|M|m)?\d*(\/\d+[+-]?)?(\([^)]+\))?(º|°|\+|-)?(\/[A-G](#|b)?)?$/;
       return chordRegex.test(cleanW);
   }
 
@@ -1239,7 +1496,12 @@
       if (!trimmed || trimmed.startsWith('[')) return false; 
       const words = trimmed.split(/\s+/);
       const chords = words.filter(isChord);
-      return chords.length > 0 && chords.length >= words.length * 0.4;
+      if (chords.length === 0) return false;
+      if (chords.length === words.length) return true;
+      // Evita falso positivo em versos curtos iniciados por "A" ou "E" (ex: "A paz", "E vem")
+      const nonAmbiguousChords = chords.filter(c => c !== 'A' && c !== 'E');
+      if (nonAmbiguousChords.length === 0 && words.length <= 3) return false;
+      return chords.length >= words.length * 0.55;
   }
 
   const sharpNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -1268,7 +1530,6 @@
           let newSpaces = spaces;
           
           if (diff > 0 && newSpaces.length > 0) {
-              // Garante que pelo menos 1 espaço em branco sobreviva para que a cifra não grude
               let spacesToRemove = Math.min(diff, newSpaces.length - 1);
               newSpaces = newSpaces.slice(spacesToRemove);
           } else if (diff < 0) {
@@ -1292,66 +1553,62 @@
   }
 
   function parseChords(text, steps = 0) {
-    if (!text) return '';
-    text = text.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
-    let globalIsBold = false; 
-    const lines = text.split('\n');
+      if (!text) return '';
+      text = text.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/\t/g, '    ');
+      let globalIsBold = false; 
+      const lines = text.split('\n');
 
-    function processLines(linesArray) {
-        while(linesArray.length > 0 && linesArray[0].trim() === '') linesArray.shift();
-        while(linesArray.length > 0 && linesArray[linesArray.length - 1].trim() === '') linesArray.pop();
-        let out = '';
-        for (let i = 0; i < linesArray.length; i++) {
-            let currentLine = linesArray[i].replace(/\s+$/, ''); 
-            const trimmed = currentLine.trim();
-            
-            if (trimmed.toLowerCase() === '[b]') { globalIsBold = true; continue; }
-            if (trimmed.toLowerCase() === '[/b]') { globalIsBold = false; continue; }
-            
-            // Agora a linha divisória é processada individualmente dentro de cada coluna ou bloco
-            if (trimmed.match(/^_{2,}$/) || trimmed.match(/^-{2,}$/)) {
-                out = out.replace(/\n+$/, ''); // Remove quebras extras antes da linha para manter o espaçamento limpo
-                out += '<hr class="divider">';
-                // Pula linhas vazias logo após o traço para não duplicar o espaço em branco
-                while (i + 1 < linesArray.length && linesArray[i + 1].trim() === '') {
-                    i++;
-                }
-                continue;
-            }
-            
-            if (!trimmed) { out += '\n'; continue; } 
-            
-            let isChordLine = isChordLineStr(currentLine);
-            let finalLine = isChordLine ? transposeLineText(currentLine, steps) : currentLine;
-            let safeLine = finalLine.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*(.*?)\*/g, '<b>$1</b>');
-            
-            if (isChordLine) {
-                let colorizedLine = safeLine.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
-                    return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
-                });
-                out += `${colorizedLine}\n`;
-            }
-            else out += globalIsBold ? `<b>${safeLine}</b>\n` : `${safeLine}\n`;
-        }
-        return out;
-    }
+      function processLines(linesArray) {
+          while (linesArray.length > 0 && linesArray[0].trim() === '') linesArray.shift();
+          while (linesArray.length > 0 && linesArray[linesArray.length - 1].trim() === '') linesArray.pop();
+          let out = '';
+          for (let i = 0; i < linesArray.length; i++) {
+              let currentLine = linesArray[i].replace(/\s+$/, ''); 
+              const trimmed = currentLine.trim();
+              
+              if (trimmed.toLowerCase() === '[b]') { globalIsBold = true; continue; }
+              if (trimmed.toLowerCase() === '[/b]') { globalIsBold = false; continue; }
+              
+              if (trimmed.match(/^_{2,}$/) || trimmed.match(/^-{2,}$/)) {
+                  out = out.replace(/\n+$/, '');
+                  out += '<hr class="divider">';
+                  while (i + 1 < linesArray.length && linesArray[i + 1].trim() === '') {
+                      i++;
+                  }
+                  continue;
+              }
+              
+              if (!trimmed) { out += '\n'; continue; } 
+              
+              let isChordLine = isChordLineStr(currentLine);
+              let finalLine = isChordLine ? transposeLineText(currentLine, steps).replace(/\s+$/, '') : currentLine;
+              let safeLine = finalLine.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*(.*?)\*/g, '<b>$1</b>');
+              
+              if (isChordLine) {
+                  let colorizedLine = safeLine.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
+                      return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
+                  });
+                  out += `${colorizedLine}\n`;
+              } else {
+                  out += globalIsBold ? `<b>${safeLine}</b>\n` : `${safeLine}\n`;
+              }
+          }
+          return out.replace(/\n+$/, '');
+      }
 
-    let splitIndex = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].trim() === '|' || lines[i].trim() === '||') { splitIndex = i; break; }
-    }
-    
-    let html = '';
-    if (splitIndex !== -1) {
-        html += '<div class="split-block">';
-        html += '  <div class="split-col">' + processLines(lines.slice(0, splitIndex)) + '</div>';
-        html += '  <div class="split-col-divider"></div>';
-        html += '  <div class="split-col">' + processLines(lines.slice(splitIndex + 1)) + '</div>';
-        html += '</div>';
-    } else {
-        html += processLines(lines);
-    }
-    return html;
+      let splitIndex = -1;
+      for (let i = 0; i < lines.length; i++) {
+          if (lines[i].trim() === '|' || lines[i].trim() === '||') { splitIndex = i; break; }
+      }
+      
+      if (splitIndex !== -1) {
+          return '<div class="split-block">' +
+              '<div class="split-col">' + processLines(lines.slice(0, splitIndex)) + '</div>' +
+              '<div class="split-col-divider"></div>' +
+              '<div class="split-col">' + processLines(lines.slice(splitIndex + 1)) + '</div>' +
+              '</div>';
+      }
+      return processLines(lines);
   }
 
   function filterSongs() {
@@ -1359,15 +1616,10 @@
       const items = document.querySelectorAll('.song-item');
       
       items.forEach((item, index) => {
-          if(!songs[index]) return;
+          if (!songs[index]) return;
           const title = (songs[index].title || '').toLowerCase();
           const artist = (songs[index].artist || '').toLowerCase();
-          
-          if (title.includes(query) || artist.includes(query)) {
-              item.style.display = 'flex';
-          } else {
-              item.style.display = 'none';
-          }
+          item.style.display = (title.includes(query) || artist.includes(query)) ? 'flex' : 'none';
       });
   }
 
@@ -1376,11 +1628,8 @@
       if (sortType === 'manual') return; 
 
       songs.sort((a, b) => {
-          if (sortType === 'az-title') {
-              return (a.title || '').localeCompare(b.title || '');
-          } else if (sortType === 'az-artist') {
-              return (a.artist || '').localeCompare(b.artist || '');
-          }
+          if (sortType === 'az-title') return (a.title || '').localeCompare(b.title || '', 'pt-BR');
+          if (sortType === 'az-artist') return (a.artist || '').localeCompare(b.artist || '', 'pt-BR');
           return 0;
       });
 
@@ -1389,6 +1638,7 @@
       
       currentIndex = 0;
       selectSong(0); 
+      autoSaveToMemory(true);
       alert("✅ Repertório organizado em Ordem Alfabética!");
   }
 
@@ -1397,11 +1647,8 @@
       if (!url) { container.innerHTML = ''; return; }
       
       let videoId = '';
-      if (url.includes('youtube.com/watch?v=')) {
-          videoId = url.split('v=')[1].split('&')[0];
-      } else if (url.includes('youtu.be/')) {
-          videoId = url.split('youtu.be/')[1].split('?')[0];
-      }
+      const match = url.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (match && match[1]) videoId = match[1];
       
       if (videoId) {
           container.innerHTML = `<iframe width="100%" height="220" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
@@ -1411,202 +1658,202 @@
   }
 
   function renderSongList() {
-    const list = document.getElementById('song-list');
-    list.innerHTML = '';
-    
-    function reordenarMusicas(deIndex, paraIndex) {
-        if (deIndex === null || deIndex === paraIndex) return;
-        const item = songs.splice(deIndex, 1)[0];
-        songs.splice(paraIndex, 0, item);
-        
-        if (currentIndex === deIndex) currentIndex = paraIndex;
-        else if (deIndex < currentIndex && paraIndex >= currentIndex) currentIndex--;
-        else if (deIndex > currentIndex && paraIndex <= currentIndex) currentIndex++;
-        
-        renderSongList(); renderPreview();
-    }
-    
-    let ghostElement = null;
-    let originalElement = null;
-    let touchOffsetY = 0;
-    let scrollInterval = null; 
-    
-    songs.forEach((song, index) => {
-      const div = document.createElement('div');
-      div.className = `song-item ${index === currentIndex ? 'active' : ''}`;
-      div.draggable = true;
+      const list = document.getElementById('song-list');
+      list.innerHTML = '';
       
-      div.addEventListener('dragstart', (e) => { 
-          if (document.getElementById('i-search').value.trim() !== '') {
-              e.preventDefault(); return; 
-          }
-          draggedItemIndex = index; e.dataTransfer.effectAllowed = 'move'; setTimeout(() => div.classList.add('dragging'), 0); 
-      });
-      div.addEventListener('dragend', () => { div.classList.remove('dragging'); draggedItemIndex = null; });
-      div.addEventListener('dragover', (e) => { e.preventDefault(); div.classList.add('drag-over'); });
-      div.addEventListener('dragleave', () => { div.classList.remove('drag-over'); });
-      div.addEventListener('drop', (e) => {
-          e.preventDefault(); div.classList.remove('drag-over');
-          reordenarMusicas(draggedItemIndex, index);
-      });
+      function reordenarMusicas(deIndex, paraIndex) {
+          if (deIndex === null || deIndex === paraIndex) return;
+          const item = songs.splice(deIndex, 1)[0];
+          songs.splice(paraIndex, 0, item);
+          
+          if (currentIndex === deIndex) currentIndex = paraIndex;
+          else if (deIndex < currentIndex && paraIndex >= currentIndex) currentIndex--;
+          else if (deIndex > currentIndex && paraIndex <= currentIndex) currentIndex++;
+          
+          renderSongList();
+          renderPreview();
+          autoSaveToMemory(true);
+      }
       
-      div.addEventListener('touchstart', (e) => {
-          if (document.getElementById('i-search').value.trim() !== '') return; 
-          
-          if (e.target.classList.contains('drag-handle')) {
-              draggedItemIndex = index;
-              originalElement = div;
-              
-              const touch = e.touches[0];
-              const rect = div.getBoundingClientRect();
-              touchOffsetY = touch.clientY - rect.top; 
-              
-              ghostElement = div.cloneNode(true);
-              ghostElement.style.position = 'fixed';
-              ghostElement.style.top = rect.top + 'px';
-              ghostElement.style.left = rect.left + 'px';
-              ghostElement.style.width = rect.width + 'px';
-              ghostElement.style.opacity = '0.95';
-              ghostElement.style.zIndex = '9999';
-              ghostElement.style.pointerEvents = 'none'; 
-              ghostElement.style.boxShadow = '0 15px 25px rgba(0,0,0,0.2)';
-              ghostElement.style.transform = 'scale(1.03)';
-              document.body.appendChild(ghostElement);
-              
-              div.style.opacity = '0.4';
-              div.style.transform = 'scale(0.98)';
-          }
-      }, {passive: true});
+      let ghostElement = null;
+      let originalElement = null;
+      let touchOffsetY = 0;
+      let scrollInterval = null; 
 
-      div.addEventListener('touchmove', (e) => {
-          if (!ghostElement) return;
-          e.preventDefault(); 
-          
-          const touch = e.touches[0];
-          ghostElement.style.top = (touch.clientY - touchOffsetY) + 'px';
-          
-          const listRect = list.getBoundingClientRect();
-          const radarDistancia = 50; 
-          let velocidadeRolagem = 0;
-          
-          if (touch.clientY < listRect.top + radarDistancia) {
-              velocidadeRolagem = -10; 
-          } else if (touch.clientY > listRect.bottom - radarDistancia) {
-              velocidadeRolagem = 10; 
-          }
-
-          if (velocidadeRolagem !== 0) {
-              if (!scrollInterval) {
-                  scrollInterval = setInterval(() => {
-                      list.scrollTop += velocidadeRolagem;
-                  }, 20); 
-              }
-          } else {
-              if (scrollInterval) {
-                  clearInterval(scrollInterval);
-                  scrollInterval = null;
-              }
-          }
-          
-          const elementUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
-          if (elementUnderFinger) {
-              const itemHovered = elementUnderFinger.closest('.song-item');
-              
-              if (itemHovered && itemHovered !== originalElement) {
-                  const allItems = Array.from(list.children);
-                  const originalIndexDOM = allItems.indexOf(originalElement);
-                  const hoveredIndexDOM = allItems.indexOf(itemHovered);
-                  
-                  if (originalIndexDOM < hoveredIndexDOM) {
-                      itemHovered.after(originalElement);
-                  } else {
-                      itemHovered.before(originalElement);
-                  }
-              }
-          }
-      }, {passive: false});
-
-      div.addEventListener('touchend', (e) => {
-          if (!ghostElement) return;
-          
-          if (scrollInterval) {
-              clearInterval(scrollInterval);
-              scrollInterval = null;
-          }
-          
-          ghostElement.remove();
-          ghostElement = null;
-          originalElement.style.opacity = '1';
-          originalElement.style.transform = 'none';
-          
-          const allItems = Array.from(list.children);
-          const newIndexDOM = allItems.indexOf(originalElement);
-          
-          if (newIndexDOM !== draggedItemIndex && newIndexDOM !== -1) {
-              reordenarMusicas(draggedItemIndex, newIndexDOM);
-          }
-          
-          draggedItemIndex = null;
-          originalElement = null;
-      });
-      
-      div.onclick = (e) => { 
-          if (!e.target.classList.contains('drag-handle') && !e.target.classList.contains('btn-danger')) {
-              selectSong(index); 
+      const limparArrastoMobile = () => {
+          if (scrollInterval) { clearInterval(scrollInterval); scrollInterval = null; }
+          if (ghostElement) { ghostElement.remove(); ghostElement = null; }
+          if (originalElement) {
+              originalElement.style.opacity = '1';
+              originalElement.style.transform = 'none';
           }
       };
       
-      let toneSuffix = song.transposeSteps ? ` <span style="font-weight:normal; color:#64748b; font-size:12px;">(${song.transposeSteps > 0 ? '+' : ''}${song.transposeSteps})</span>` : '';
-      
-      const titleSpan = document.createElement('span');
-      titleSpan.className = 'song-item-title';
-      titleSpan.innerHTML = `<span class="drag-handle">☰</span> ${index + 1}. ${song.title || 'Nova'} ${toneSuffix}`;
-      
-      const delBtn = document.createElement('button');
-      delBtn.className = 'btn-danger'; delBtn.innerText = 'X';
-      delBtn.onclick = (e) => { e.stopPropagation(); deleteSong(index); };
-      
-      div.appendChild(titleSpan); div.appendChild(delBtn); list.appendChild(div);
-    });
+      songs.forEach((song, index) => {
+          const div = document.createElement('div');
+          div.className = `song-item ${index === currentIndex ? 'active' : ''}`;
+          div.draggable = true;
+          
+          div.addEventListener('dragstart', (e) => { 
+              if (document.getElementById('i-search').value.trim() !== '') {
+                  e.preventDefault(); return; 
+              }
+              draggedItemIndex = index; e.dataTransfer.effectAllowed = 'move'; setTimeout(() => div.classList.add('dragging'), 0); 
+          });
+          div.addEventListener('dragend', () => { div.classList.remove('dragging'); draggedItemIndex = null; });
+          div.addEventListener('dragover', (e) => { e.preventDefault(); div.classList.add('drag-over'); });
+          div.addEventListener('dragleave', () => { div.classList.remove('drag-over'); });
+          div.addEventListener('drop', (e) => {
+              e.preventDefault(); div.classList.remove('drag-over');
+              reordenarMusicas(draggedItemIndex, index);
+          });
+          
+          div.addEventListener('touchstart', (e) => {
+              if (document.getElementById('i-search').value.trim() !== '') return; 
+              
+              if (e.target.classList.contains('drag-handle')) {
+                  draggedItemIndex = index;
+                  originalElement = div;
+                  
+                  const touch = e.touches[0];
+                  const rect = div.getBoundingClientRect();
+                  touchOffsetY = touch.clientY - rect.top; 
+                  
+                  ghostElement = div.cloneNode(true);
+                  ghostElement.style.position = 'fixed';
+                  ghostElement.style.top = rect.top + 'px';
+                  ghostElement.style.left = rect.left + 'px';
+                  ghostElement.style.width = rect.width + 'px';
+                  ghostElement.style.opacity = '0.95';
+                  ghostElement.style.zIndex = '9999';
+                  ghostElement.style.pointerEvents = 'none'; 
+                  ghostElement.style.boxShadow = '0 15px 25px rgba(0,0,0,0.2)';
+                  ghostElement.style.transform = 'scale(1.03)';
+                  document.body.appendChild(ghostElement);
+                  
+                  div.style.opacity = '0.4';
+                  div.style.transform = 'scale(0.98)';
+              }
+          }, { passive: true });
+
+          div.addEventListener('touchmove', (e) => {
+              if (!ghostElement) return;
+              e.preventDefault(); 
+              
+              const touch = e.touches[0];
+              ghostElement.style.top = (touch.clientY - touchOffsetY) + 'px';
+              
+              const listRect = list.getBoundingClientRect();
+              const radarDistancia = 50; 
+              let velocidadeRolagem = 0;
+              
+              if (touch.clientY < listRect.top + radarDistancia) velocidadeRolagem = -10; 
+              else if (touch.clientY > listRect.bottom - radarDistancia) velocidadeRolagem = 10; 
+
+              if (velocidadeRolagem !== 0) {
+                  if (!scrollInterval) {
+                      scrollInterval = setInterval(() => { list.scrollTop += velocidadeRolagem; }, 20); 
+                  }
+              } else if (scrollInterval) {
+                  clearInterval(scrollInterval);
+                  scrollInterval = null;
+              }
+              
+              const elementUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
+              if (elementUnderFinger) {
+                  const itemHovered = elementUnderFinger.closest('.song-item');
+                  if (itemHovered && itemHovered !== originalElement) {
+                      const allItems = Array.from(list.children);
+                      if (allItems.indexOf(originalElement) < allItems.indexOf(itemHovered)) {
+                          itemHovered.after(originalElement);
+                      } else {
+                          itemHovered.before(originalElement);
+                      }
+                  }
+              }
+          }, { passive: false });
+
+          div.addEventListener('touchend', () => {
+              if (!ghostElement) return;
+              const allItems = Array.from(list.children);
+              const newIndexDOM = allItems.indexOf(originalElement);
+              limparArrastoMobile();
+              
+              if (newIndexDOM !== draggedItemIndex && newIndexDOM !== -1) {
+                  reordenarMusicas(draggedItemIndex, newIndexDOM);
+              }
+              draggedItemIndex = null;
+              originalElement = null;
+          });
+
+          div.addEventListener('touchcancel', () => {
+              limparArrastoMobile();
+              draggedItemIndex = null;
+              originalElement = null;
+          });
+          
+          div.onclick = (e) => { 
+              if (!e.target.classList.contains('drag-handle') && !e.target.classList.contains('btn-danger')) {
+                  selectSong(index); 
+              }
+          };
+          
+          let toneSuffix = song.transposeSteps ? ` <span style="font-weight:normal; color:#64748b; font-size:12px;">(${song.transposeSteps > 0 ? '+' : ''}${song.transposeSteps})</span>` : '';
+          
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'song-item-title';
+          titleSpan.innerHTML = `<span class="drag-handle">☰</span> ${index + 1}. ${escapeHtml(song.title || 'Nova')} ${toneSuffix}`;
+          
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger';
+          delBtn.innerText = 'X';
+          delBtn.onclick = (e) => { e.stopPropagation(); deleteSong(index); };
+          
+          div.appendChild(titleSpan);
+          div.appendChild(delBtn);
+          list.appendChild(div);
+      });
       
       filterSongs(); 
-      autoSaveToMemory();
   }
 
-  /* ALGORITMO DE AJUSTE AUTOMÁTICO DE TEXTO COM A FONTE MAXIMIZADA */
+  /* =========================================================================
+     ALGORITMO AUTO-FIT ANTI-CORTE (VALIDAÇÃO INDIVIDUAL DE CADA COLUNA)
+     ========================================================================= */
   function autoFitText() {
-      const pages = document.querySelectorAll('.a4-page');
+      const pages = document.querySelectorAll('#a4-wrapper .a4-page');
       
       pages.forEach(page => {
           const realContent = page.querySelector('.cifra-content');
           if (!realContent) return;
-          
-          realContent.innerHTML = realContent.innerHTML.replace(/(\s|<br>)+$/g, ''); 
 
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
           
-          clonePage.style.position = 'absolute'; 
+          clonePage.style.position = 'fixed'; 
           clonePage.style.top = '0';
           clonePage.style.left = '-9999px'; 
           clonePage.style.margin = '0';
           clonePage.style.transform = 'none'; 
+          clonePage.style.zoom = '1';
           clonePage.style.opacity = '0';
           clonePage.style.pointerEvents = 'none';
           clonePage.style.zIndex = '-9999';
 
-          clonePage.style.setProperty('width', '210mm', 'important');
-          clonePage.style.setProperty('min-width', '210mm', 'important');
-          clonePage.style.setProperty('max-width', '210mm', 'important');
-          clonePage.style.setProperty('height', '296mm', 'important'); 
-          clonePage.style.setProperty('min-height', '296mm', 'important');
-          clonePage.style.setProperty('max-height', '296mm', 'important');
-          clonePage.style.setProperty('padding', '20px', 'important'); 
+          clonePage.style.setProperty('width', A4_WIDTH_PX + 'px', 'important');
+          clonePage.style.setProperty('min-width', A4_WIDTH_PX + 'px', 'important');
+          clonePage.style.setProperty('max-width', A4_WIDTH_PX + 'px', 'important');
+          clonePage.style.setProperty('height', A4_HEIGHT_PX + 'px', 'important'); 
+          clonePage.style.setProperty('min-height', A4_HEIGHT_PX + 'px', 'important');
+          clonePage.style.setProperty('max-height', A4_HEIGHT_PX + 'px', 'important');
+          clonePage.style.setProperty('padding', '22px 24px', 'important'); 
 
           document.body.appendChild(clonePage);
 
           const cloneBody = clonePage.querySelector('.doc-body');
           const cloneContent = clonePage.querySelector('.cifra-content');
+          const cloneCols = cloneContent.querySelectorAll('.split-col');
 
           cloneBody.style.flex = '1';
           cloneBody.style.display = 'flex';
@@ -1616,20 +1863,34 @@
 
           void clonePage.offsetHeight;
 
-          let spaceH = cloneBody.clientHeight;
-          let spaceW = cloneBody.clientWidth;
+          // Margem interna de segurança (6px horizontal e vertical) contra diferenças de renderização entre OS/Motores
+          let spaceH = cloneBody.clientHeight - 6;
+          let spaceW = cloneBody.clientWidth - 6;
 
           if (spaceH > 0 && spaceW > 0) {
-              cloneContent.style.lineHeight = '1.2';
-              let minF = 5.0, maxF = 60.0, bestF = minF;
+              cloneContent.style.lineHeight = '1.22';
+              let minF = 4.5, maxF = 55.0, bestF = minF;
 
-              for (let i = 0; i < 25; i++) {
+              for (let i = 0; i < 24; i++) {
                   let mid = (minF + maxF) / 2;
                   cloneContent.style.fontSize = mid + 'pt';
 
                   void cloneContent.offsetHeight;
 
-                  if (cloneContent.scrollHeight > spaceH || cloneContent.scrollWidth > spaceW) {
+                  let overflowsMain = (cloneContent.scrollHeight > spaceH) || (cloneContent.scrollWidth > spaceW);
+                  let overflowsCol = false;
+
+                  if (cloneCols.length > 0) {
+                      for (let c = 0; c < cloneCols.length; c++) {
+                          // 4px de margem de segurança em cada coluna evita corte no Safari iOS e na impressão
+                          if (cloneCols[c].scrollWidth > (cloneCols[c].clientWidth - 4)) {
+                              overflowsCol = true;
+                              break;
+                          }
+                      }
+                  }
+
+                  if (overflowsMain || overflowsCol) {
                       maxF = mid;
                   } else {
                       bestF = mid;
@@ -1637,202 +1898,224 @@
                   }
               }
 
-              let bestFontSize = Math.max(5.0, bestF - 0.3);
-              realContent.style.fontSize = bestFontSize + 'pt';
-              realContent.style.lineHeight = '1.2';
+              // Folga de segurança de 0.45pt garante compatibilidade entre Windows, Android e iOS
+              let bestFontSize = Math.max(4.5, bestF - 0.45);
+              realContent.style.fontSize = bestFontSize.toFixed(2) + 'pt';
+              realContent.style.lineHeight = '1.22';
           }
 
           document.body.removeChild(clonePage);
       });
       
-      if (typeof ajustarEscalaA4 === 'function') ajustarEscalaA4();
+      ajustarEscalaA4();
   }
 
+  /* Escala vetorial 100% compatível com Edge, Chrome, Firefox, Safari iOS e Samsung Internet */
   function ajustarEscalaA4() {
       const wrapper = document.getElementById('a4-wrapper');
       if (!wrapper) return;
       
-      const larguraA4 = 794; 
-      const larguraTela = window.innerWidth - 20; 
+      const clientW = document.documentElement.clientWidth || window.innerWidth;
+      const larguraTela = clientW - 20; 
+      const activePage = wrapper.querySelector('.a4-page:not(.hidden-preview)');
       
-      if (larguraTela < larguraA4) {
-          const escala = larguraTela / larguraA4;
-          
-          wrapper.style.zoom = escala;
-          
-          wrapper.style.transform = 'none';
-          wrapper.style.marginBottom = '0';
+      wrapper.style.zoom = '';
+
+      if (larguraTela < A4_WIDTH_PX) {
+          const escala = Math.max(0.25, larguraTela / A4_WIDTH_PX);
+          wrapper.style.width = Math.floor(A4_WIDTH_PX * escala) + 'px';
+          wrapper.style.height = Math.floor(A4_HEIGHT_PX * escala) + 'px';
+          wrapper.querySelectorAll('.a4-page').forEach(p => {
+              p.style.transform = (p === activePage) ? `scale(${escala})` : 'none';
+          });
       } else {
-          wrapper.style.zoom = 1;
-          wrapper.style.transform = 'none';
-          wrapper.style.marginBottom = '0';
+          wrapper.style.width = A4_WIDTH_PX + 'px';
+          wrapper.style.height = 'auto';
+          wrapper.querySelectorAll('.a4-page').forEach(p => {
+              p.style.transform = 'none';
+          });
       }
   }
 
-  // Atualiza as escalas ao redimensionar janelas
   window.addEventListener('resize', () => {
       ajustarEscalaA4();
-      if (typeof ajustarEscalaPalco === 'function') ajustarEscalaPalco();
-      // Oculta o tooltip se a tela for redimensionada
+      if (document.body.classList.contains('palco-ativo')) ajustarEscalaPalco();
       let tooltip = document.getElementById('chord-tooltip');
       if (tooltip) tooltip.classList.remove('show');
   });
 
-  // Gatilho exclusivo para forçar a renderização ao deitar/levantar celulares Android e iOS
   window.addEventListener('orientationchange', () => {
       setTimeout(() => {
-          ajustarEscalaA4();
-          if (typeof ajustarEscalaPalco === 'function') ajustarEscalaPalco();
+          autoFitText();
+          if (document.body.classList.contains('palco-ativo')) {
+              selecionarMusicaPalco(currentIndex);
+          }
       }, 300);
       let tooltip = document.getElementById('chord-tooltip');
       if (tooltip) tooltip.classList.remove('show');
   });
 
-  function renderPreview() {
-    const wrapper = document.getElementById('a4-wrapper');
-    wrapper.innerHTML = '';
-    
-    songs.forEach((song, idx) => {
-      const page = document.createElement('div');
-      page.className = 'a4-page' + (idx === currentIndex ? '' : ' hidden-preview');
-      
-      const vBadge = song.video ? `<a href="${song.video}" target="_blank" class="badge video">▶ VÍDEO</a>` : '';
-      const cBadge = song.cifra ? `<a href="${song.cifra}" target="_blank" class="badge cifra">♩ CIFRA</a>` : '';
-      
-      let capoText = ''; let capoValue = 0;
-      if (song.capo && song.capo.toString().trim() !== '') {
-          let numeroCasa = song.capo.toString().replace(/\D/g, ''); 
-          if (numeroCasa !== '' && numeroCasa !== '0') {
-              capoValue = parseInt(numeroCasa, 10);
-              capoText = `<span class="capo-text" style="color: #dc2626; font-weight: 800; text-transform: uppercase; font-size: 16pt; white-space: nowrap;">CAPO NA ${numeroCasa}ª CASA</span>`;
+  // Garante recálculo exato após o carregamento da fonte Roboto Mono
+  if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+          autoFitText();
+          if (document.body.classList.contains('palco-ativo')) {
+              selecionarMusicaPalco(currentIndex);
           }
-      }
+      });
+  }
+
+  function renderPreview(syncFit = false) {
+      const wrapper = document.getElementById('a4-wrapper');
+      wrapper.innerHTML = '';
       
-      let displayTone = song.tone || '';
-      let totalToneSteps = (song.transposeSteps || 0) + capoValue;
-      if (displayTone && totalToneSteps !== 0) displayTone = transposeSingleChord(displayTone, totalToneSteps);
-      
-      let introHtml = '';
-      if (song.intro && song.intro.trim() !== '') {
-          let cleanIntroLines = song.intro.split('\n');
-          let processedIntroLines = [];
+      songs.forEach((song, idx) => {
+          const page = document.createElement('div');
+          page.className = 'a4-page' + (idx === currentIndex ? '' : ' hidden-preview');
           
-          for (let i = 0; i < cleanIntroLines.length; i++) {
-              let cleanIntro = cleanIntroLines[i].replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/^\[?Intro\]?:?\s*/i, '').trim();
-              if (cleanIntro === '') continue;
-              
-              let transposedIntro = transposeLineText(cleanIntro, song.transposeSteps || 0);
-              let colorizedIntro = transposedIntro.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
-                  return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
-              });
-              
-              if (processedIntroLines.length === 0) {
-                  processedIntroLines.push(`[Intro] ${colorizedIntro}`);
-              } else {
-                  processedIntroLines.push(`        ${colorizedIntro}`); // 8 espaços exatos de alinhamento
+          const safeVideo = song.video ? escapeHtml(song.video) : '';
+          const safeCifra = song.cifra ? escapeHtml(song.cifra) : '';
+          const vBadge = safeVideo ? `<a href="${safeVideo}" target="_blank" rel="noopener noreferrer" class="badge video">▶ VÍDEO</a>` : '';
+          const cBadge = safeCifra ? `<a href="${safeCifra}" target="_blank" rel="noopener noreferrer" class="badge cifra">♩ CIFRA</a>` : '';
+          
+          let capoText = ''; let capoValue = 0;
+          if (song.capo && song.capo.toString().trim() !== '') {
+              let numeroCasa = song.capo.toString().replace(/\D/g, ''); 
+              if (numeroCasa !== '' && numeroCasa !== '0') {
+                  capoValue = parseInt(numeroCasa, 10);
+                  capoText = `<span class="capo-text" style="color: #dc2626; font-weight: 800; text-transform: uppercase; font-size: 15pt; white-space: nowrap;">CAPO NA ${numeroCasa}ª CASA</span>`;
               }
           }
-          if (processedIntroLines.length > 0) {
-              introHtml = processedIntroLines.join('\n') + '\n\n';
-          }
-      }
-      
-      page.innerHTML = `
-        <div class="a4-content-area">
-            <div class="doc-header" style="display: flex; flex-direction: column; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 12px; gap: 3px;">
+          
+          let displayTone = song.tone || '';
+          let totalToneSteps = (song.transposeSteps || 0) + capoValue;
+          if (displayTone && totalToneSteps !== 0) displayTone = transposeSingleChord(displayTone, totalToneSteps);
+          
+          let introHtml = '';
+          if (song.intro && song.intro.trim() !== '') {
+              let cleanIntroLines = song.intro.replace(/\t/g, '    ').split('\n');
+              let processedIntroLines = [];
               
-              <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">
-                  <div class="doc-title" style="flex: 1; padding-right: 15px; margin: 0; line-height: 1.1;">${song.title || 'Música Sem Título'}</div>
+              for (let i = 0; i < cleanIntroLines.length; i++) {
+                  let cleanIntro = cleanIntroLines[i].replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/^\[?Intro\]?:?\s*/i, '').trim();
+                  if (cleanIntro === '') continue;
                   
-                  <div style="display: flex; align-items: center; gap: 6px; user-select: none; flex-shrink: 0;">
-                      <img src="logo.png" style="width: 28px; height: 28px; border-radius: 6px;">
-                      <div style="font-size: 1.5rem; margin: 0; font-family: system-ui, -apple-system, sans-serif; letter-spacing: -0.5px; line-height: 1; display: flex; align-items: center;">
-                          <span class="brand-text-setlist">Cifrou</span>
+                  let transposedIntro = transposeLineText(cleanIntro, song.transposeSteps || 0).replace(/\s+$/, '');
+                  let safeIntro = escapeHtml(transposedIntro);
+                  let colorizedIntro = safeIntro.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
+                      return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
+                  });
+                  
+                  if (processedIntroLines.length === 0) {
+                      processedIntroLines.push(`[Intro] ${colorizedIntro}`);
+                  } else {
+                      processedIntroLines.push(`        ${colorizedIntro}`);
+                  }
+              }
+              if (processedIntroLines.length > 0) {
+                  introHtml = processedIntroLines.join('\n') + '\n\n';
+              }
+          }
+          
+          page.innerHTML = `
+            <div class="a4-content-area">
+                <div class="doc-header" style="display: flex; flex-direction: column; border-bottom: 2px solid #0284c7; padding-bottom: 6px; margin-bottom: 12px; gap: 3px;">
+                  
+                  <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%;">
+                      <div class="doc-title" style="flex: 1; padding-right: 15px; margin: 0; line-height: 1.1;">${escapeHtml(song.title || 'Música Sem Título')}</div>
+                      
+                      <div style="display: flex; align-items: center; gap: 6px; user-select: none; flex-shrink: 0;">
+                          <img src="logo.png" style="width: 28px; height: 28px; border-radius: 6px;" alt="">
+                          <div style="font-size: 1.5rem; margin: 0; font-family: system-ui, -apple-system, sans-serif; letter-spacing: -0.5px; line-height: 1; display: flex; align-items: center;">
+                              <span class="brand-text-setlist">Cifrou</span>
+                          </div>
                       </div>
                   </div>
-              </div>
 
-              <div class="doc-meta" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                <div class="meta-left" style="flex: 1; text-align: left; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
-                  <span class="artist">${song.artist || ''}</span> <span class="separator">|</span> <span class="tone-badge">Tom: <span>${displayTone}</span></span>
+                  <div class="doc-meta" style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px;">
+                    <div class="meta-left" style="flex: 1; text-align: left; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+                      <span class="artist">${escapeHtml(song.artist || '')}</span> <span class="separator">|</span> <span class="tone-badge">Tom: <span>${escapeHtml(displayTone)}</span></span>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: center; align-items: center; text-align: center; flex-shrink: 0;">${capoText}</div>
+                    
+                    <div style="flex: 1; display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
+                        ${vBadge}${cBadge}
+                    </div>
+                  </div>
                 </div>
                 
-                <div style="flex: 1; display: flex; justify-content: center; align-items: center; text-align: center; min-width: max-content;">${capoText}</div>
-                
-                <div style="flex: 1; display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
-                    ${vBadge}${cBadge}
+                <div class="doc-body">
+                    <div class="cifra-content">${introHtml}${parseChords(song.content, song.transposeSteps || 0)}</div>
                 </div>
-              </div>
             </div>
-            
-            <div class="doc-body">
-                <div class="cifra-content">${introHtml}${parseChords(song.content, song.transposeSteps || 0)}</div>
-            </div>
-        </div>
-        <div class="doc-footer">Copyright &copy; 2026 Cifrou. Todos os direitos reservados.</div>`;
-      wrapper.appendChild(page);
-    });
-    
-    requestAnimationFrame(() => {
-        autoFitText();
-        ajustarEscalaA4();
-    });
+            <div class="doc-footer">Copyright &copy; 2026 Cifrou. Todos os direitos reservados.</div>`;
+          wrapper.appendChild(page);
+      });
+      
+      if (syncFit) {
+          autoFitText();
+      } else {
+          requestAnimationFrame(() => autoFitText());
+      }
   }
 
   function selectSong(index) {
-    currentIndex = index; const song = songs[index];
-    document.getElementById('i-title').value = song.title || '';
-    document.getElementById('i-artist').value = song.artist || '';
-    document.getElementById('i-tone').value = song.tone || '';
-    document.getElementById('i-capo').value = song.capo || '';
-    document.getElementById('i-intro').value = song.intro || '';
-    
-    document.getElementById('i-cifra').value = song.cifra || '';
-    document.getElementById('i-video').value = song.video || ''; 
-    
-    document.getElementById('i-content').value = song.content || '';
-    
-    let steps = song.transposeSteps || 0;
-    document.getElementById('i-transpose-val').innerText = (steps > 0 ? '+' : '') + steps;
-    document.getElementById('i-transpose-val').style.color = steps !== 0 ? '#dc2626' : '#0284c7';
-    
-    updateYouTubePlayer(song.video || ''); 
-    
-    renderSongList(); renderPreview();
+      if (index < 0 || index >= songs.length) index = 0;
+      currentIndex = index;
+      const song = songs[index];
+      document.getElementById('i-title').value = song.title || '';
+      document.getElementById('i-artist').value = song.artist || '';
+      document.getElementById('i-tone').value = song.tone || '';
+      document.getElementById('i-capo').value = song.capo || '';
+      document.getElementById('i-intro').value = song.intro || '';
+      document.getElementById('i-cifra').value = song.cifra || '';
+      document.getElementById('i-video').value = song.video || ''; 
+      document.getElementById('i-content').value = song.content || '';
+      
+      let steps = song.transposeSteps || 0;
+      document.getElementById('i-transpose-val').innerText = (steps > 0 ? '+' : '') + steps;
+      document.getElementById('i-transpose-val').style.color = steps !== 0 ? '#dc2626' : '#0284c7';
+      
+      updateYouTubePlayer(song.video || ''); 
+      renderSongList();
+      renderPreview();
   }
 
   function saveCurrentSong() {
-    if (songs.length === 0) return;
-    songs[currentIndex] = {
-      title: document.getElementById('i-title').value, 
-      artist: document.getElementById('i-artist').value,
-      tone: document.getElementById('i-tone').value, 
-      capo: document.getElementById('i-capo').value,
-      intro: document.getElementById('i-intro').value, 
-      cifra: document.getElementById('i-cifra').value,
-      video: document.getElementById('i-video').value, 
-      content: document.getElementById('i-content').value.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, ''), 
-      transposeSteps: songs[currentIndex].transposeSteps || 0
-    };
-    
-    updateYouTubePlayer(songs[currentIndex].video); 
-    
-    renderSongList();
-    clearTimeout(renderTimeout); renderTimeout = setTimeout(() => renderPreview(), 300);
-    autoSaveToMemory()
+      if (songs.length === 0) return;
+      songs[currentIndex] = {
+          title: document.getElementById('i-title').value, 
+          artist: document.getElementById('i-artist').value,
+          tone: document.getElementById('i-tone').value, 
+          capo: document.getElementById('i-capo').value,
+          intro: document.getElementById('i-intro').value, 
+          cifra: document.getElementById('i-cifra').value,
+          video: document.getElementById('i-video').value, 
+          content: document.getElementById('i-content').value.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, ''), 
+          transposeSteps: songs[currentIndex].transposeSteps || 0
+      };
+      
+      updateYouTubePlayer(songs[currentIndex].video); 
+      renderSongList();
+      clearTimeout(renderTimeout);
+      renderTimeout = setTimeout(() => renderPreview(), 250);
+      autoSaveToMemory(true);
   }
   
   function changeTranspose(delta) {
       if (songs.length === 0) return;
       let steps = (songs[currentIndex].transposeSteps || 0) + delta;
-      if (steps > 11) steps = -11; if (steps < -11) steps = 11;
+      if (steps > 11) steps = -11;
+      if (steps < -11) steps = 11;
       songs[currentIndex].transposeSteps = steps;
       
       let valEl = document.getElementById('i-transpose-val');
       valEl.innerText = (steps > 0 ? '+' : '') + steps;
       valEl.style.color = steps !== 0 ? '#dc2626' : '#0284c7';
-      renderSongList(); renderPreview();
-      autoSaveToMemory()
+      renderSongList();
+      renderPreview();
+      autoSaveToMemory(true);
   }
 
   function deleteSong(index) {
@@ -1840,12 +2123,11 @@
           songs = [{ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 }];
           currentIndex = 0;
           selectSong(0);
-          autoSaveToMemory();
+          autoSaveToMemory(true);
           return;
       }
       
       songs.splice(index, 1);
-      
       if (currentIndex === index) {
           if (currentIndex >= songs.length) currentIndex = songs.length - 1;
       } else if (currentIndex > index) {
@@ -1853,11 +2135,11 @@
       }
       
       selectSong(currentIndex);
-      autoSaveToMemory();
+      autoSaveToMemory(true);
   }
 
   /* ==========================================
-     MOTOR DE EXTRAÇÃO HACKER (PARALELO E MULTI-LAYOUT)
+     MOTOR DE EXTRAÇÃO WEB (PARALELO)
      ========================================== */
   async function fetchCifraWeb() {
       let urlInput = document.getElementById('i-cifra').value.trim();
@@ -1883,55 +2165,44 @@
       btn.innerHTML = "⏳ Buscando...";
       btn.disabled = true;
 
-      // Seu Script do Google Atualizado
       const googleProxy = "https://script.google.com/macros/s/AKfycbyoa0mQfkCUR8tZEzGhb1KN2RFmbkHH6U7e4HyH1UmZzabSfBqWRe_6peUwoTFAznIF/exec?url=";
 
-      let rotas = [];
-      if (isCifraClub) {
-          rotas = [
-              googleProxy + encodeURIComponent(printUrl),
-              googleProxy + encodeURIComponent(normalUrl),
-              "https://api.allorigins.win/raw?url=" + encodeURIComponent(printUrl),
-              "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(printUrl)
-          ];
-      } else {
-          rotas = [
-              googleProxy + encodeURIComponent(normalUrl),
-              "https://api.allorigins.win/raw?url=" + encodeURIComponent(normalUrl),
-              "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(normalUrl),
-              "https://corsproxy.io/?" + encodeURIComponent(normalUrl)
-          ];
-      }
+      let rotas = isCifraClub ? [
+          googleProxy + encodeURIComponent(printUrl),
+          googleProxy + encodeURIComponent(normalUrl),
+          "https://api.allorigins.win/raw?url=" + encodeURIComponent(printUrl),
+          "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(printUrl)
+      ] : [
+          googleProxy + encodeURIComponent(normalUrl),
+          "https://api.allorigins.win/raw?url=" + encodeURIComponent(normalUrl),
+          "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(normalUrl),
+          "https://corsproxy.io/?" + encodeURIComponent(normalUrl)
+      ];
 
       try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 8000); 
+          const timeoutId = setTimeout(() => controller.abort(), 9000); 
 
           const fetchPromises = rotas.map(async (rota) => {
               const response = await fetch(rota, { signal: controller.signal });
               if (!response.ok) throw new Error("Proxy Falhou");
               
               const htmlText = await response.text();
-              
-              // Se a página retornada for o desafio do Cloudflare (muito curta ou contendo as flags de verificação), rejeitamos a rota
               if (!htmlText || htmlText.length < 500 || htmlText.includes('cf-browser-verification') || htmlText.includes('Just a moment...')) {
                   throw new Error("Página Vazia ou Cloudflare");
               }
 
               const parser = new DOMParser();
               const doc = parser.parseFromString(htmlText, "text/html");
-              
-              // O Selector Universal (Puxa independente da plataforma)
               let containerCifra = doc.querySelector('.cifra_cnt pre, .cifra pre, pre, .cifra_cnt, .cifra, #cifra_cnt, [data-testid="cifra"], #core-cifra, .core-cifra, #cifra');
               
               if (!containerCifra || containerCifra.textContent.trim().length < 50) {
-                  throw new Error("Layout Mudou ou Cloudflare Bloqueou a cifra");
+                  throw new Error("Layout Mudou ou Bloqueio");
               }
 
               return { doc, containerCifra };
           });
 
-          // Pega a primeira rota que vencer a segurança
           const { doc, containerCifra } = await Promise.any(fetchPromises);
           clearTimeout(timeoutId);
 
@@ -1943,21 +2214,17 @@
 
           if (h1El && h1El.textContent.trim()) {
               titleStr = h1El.textContent.trim();
-              if (h2El && h2El.textContent.trim()) {
-                  artistStr = h2El.textContent.trim();
-              }
+              if (h2El && h2El.textContent.trim()) artistStr = h2El.textContent.trim();
           } else if (pageTitle && pageTitle.textContent.includes('-')) {
               let parts = pageTitle.textContent.split('-');
               if (parts.length >= 2) {
                   titleStr = parts[0].trim();
-                  artistStr = parts[1].replace(/Cifra Club/i, '').replace(/Cifras/i, '').replace(/Banana Cifras/i, '').replace(/\|/g, '').trim();
+                  artistStr = parts[1].replace(/Cifra Club|Cifras|Banana Cifras|\|/gi, '').trim();
               }
           }
           
-          // Função que converte o HTML bruto (mesmo dentro de Divs e Spans) preservando as quebras de linha perfeitamente
           function extractText(el) {
               let clone = el.cloneNode(true);
-              // Limpeza profunda de divs e iframes de anúncios que se infiltram no código do Cifras.com
               clone.querySelectorAll('.sr-only, script, style, [style*="display:none"], [style*="display: none"], .tablature, .tab, .ads, .btn, .banner, iframe, ins').forEach(e => e.remove());
               clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
               clone.querySelectorAll('div, p, article, section').forEach(block => { block.prepend('\n'); block.append('\n'); });
@@ -1971,8 +2238,7 @@
           const capoRegex = fullBodyText.match(/Capotraste(?: na)? (\d+)ª? casa/i);
           if (capoRegex && capoRegex[1]) capoStr = capoRegex[1].trim();
           
-          let rawCifra = extractText(containerCifra).replace(/\r/g, '');
-          rawCifra = rawCifra.replace(/\n{3,}/g, '\n\n');
+          let rawCifra = extractText(containerCifra).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n');
 
           let lines = rawCifra.split('\n');
           let newLines = [];
@@ -1983,8 +2249,6 @@
           for (let line of lines) {
               let trimmedLine = line.trim();
               let upperLine = trimmedLine.toUpperCase();
-              
-              // Reconhece a Intro nos três sites
               let matchIntro = trimmedLine.match(/^[\{\[\(]?(?:INTRO|INTRODUÇÃO)[\}\]\)\.\:-]?\s*(.*)/i);
               
               if (matchIntro) {
@@ -2007,21 +2271,19 @@
                           newLines.push(line);
                       }
                   } else {
-                          introChords.push(trimmedLine);
-                          introHasChords = true;
+                      introChords.push(trimmedLine);
+                      introHasChords = true;
                   }
               } else {
                   newLines.push(line);
               }
           }
 
-          let textoExtraido = newLines.join('\n').trim();
-          document.getElementById('i-content').value = limparTablaturas(textoExtraido); 
+          document.getElementById('i-content').value = limparTablaturas(newLines.join('\n').trim()); 
           document.getElementById('i-title').value = titleStr;
           document.getElementById('i-artist').value = artistStr;
           document.getElementById('i-tone').value = tomStr;
-          if (capoStr) document.getElementById('i-capo').value = capoStr;
-          
+          document.getElementById('i-capo').value = capoStr || '';
           document.getElementById('i-intro').value = introChords.join('\n').trim();
           
           songs[currentIndex].transposeSteps = 0;
@@ -2033,52 +2295,61 @@
 
       } catch (error) {
           console.error(error);
-          alert("⚠️ Falha ao puxar cifra via web. O site de origem barrou a extração.\\n\\nSolução Imediata: Abra a cifra no navegador, copie todo o texto da tela e cole diretamente na caixa gigante 'Letra e Cifras' abaixo. O App limpará a sujeira automaticamente.");
+          alert("⚠️ Falha ao puxar cifra via web. O site de origem barrou a extração.\n\nSolução Imediata: Abra a cifra no navegador, copie todo o texto da tela e cole diretamente na caixa 'Letra e Cifras' abaixo. O App limpará a sujeira automaticamente.");
       } finally {
           btn.innerHTML = originalText;
           btn.disabled = false;
       }
   }
 
+  /* ==========================================
+     EXPORTAR PROJETO (PC = DOWNLOAD DIRETO | MOBILE = COMPARTILHAR NATIVO)
+     ========================================== */
   async function exportarProjeto() {
       if (songs.length === 0) { alert("Repertório vazio!"); return; }
       try {
           const jsonStr = JSON.stringify(songs, null, 2);
           
-          let pName = document.getElementById('project-name').value.trim();
-          if (!pName) pName = "Meu Repertório";
-          const fileName = `${pName}.json`;
+          let pName = document.getElementById('project-name').value.trim() || "Meu Repertório";
+          let safeName = pName.replace(/[\\/:*?"<>|]/g, '_');
+          const fileName = `${safeName}.json`;
           
-          if (navigator.share && navigator.canShare) {
+          const isDesktop = document.documentElement.classList.contains('is-desktop');
+
+          // Em celulares (Android/iOS), usa a bandeja nativa de compartilhamento (WhatsApp, Arquivos, Drive)
+          if (!isDesktop && navigator.share && navigator.canShare) {
               const file = new File([jsonStr], fileName, { type: "application/json" });
               if (navigator.canShare({ files: [file] })) {
                   try {
-                      // CORREÇÃO: Enviando apenas o arquivo, sem a tag "text" e "title", 
-                      // para evitar a criação do arquivo .txt extra no iOS.
-                      await navigator.share({
-                          files: [file]
-                      });
+                      await navigator.share({ files: [file] });
                       isDirty = false;
                       return; 
                   } catch (shareErr) {
-                      console.log("Compartilhamento cancelado ou falhou", shareErr);
+                      // Se o usuário cancelou manualmente, não força download duplicado
+                      if (shareErr && shareErr.name === 'AbortError') return;
+                      console.log("Fallback para download:", shareErr);
                   }
               }
           }
 
-          const blob = new Blob([jsonStr], { type: "application/json" }); 
+          // No PC (Edge, Chrome, Firefox) ou fallback no mobile: baixa o .json diretamente
+          const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" }); 
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url; 
           a.download = fileName; 
           document.body.appendChild(a); 
           a.click();
-          setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000); 
+          setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500); 
           isDirty = false; 
-      } catch (err) { alert("Erro ao exportar: " + err.message); }
+      } catch (err) {
+          alert("❌ Erro ao exportar: " + err.message);
+      }
   }
 
-  
+  /* ==========================================
+     COLAGEM INTELIGENTE (INTRO E CIFRA)
+     ========================================== */
   document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('i-intro').addEventListener('paste', function(e) {
           e.preventDefault(); 
@@ -2099,22 +2370,18 @@
           saveCurrentSong();
       });
 
-      // LÓGICA BLINDADA DE INTRODUÇÃO TAMBÉM NO "COLAR"
       document.getElementById('i-content').addEventListener('paste', function(e) {
           const plain = e.clipboardData.getData('text/plain') || '';
           const html = e.clipboardData.getData('text/html') || '';
           
-          // Ampliada a detecção para todos os sites suportados
           if (html && (html.toLowerCase().includes('cifraclub') || html.toLowerCase().includes('cifras.com') || html.toLowerCase().includes('bananacifras') || plain.includes('">'))) {
               e.preventDefault(); 
               let tempDiv = document.createElement('div'); tempDiv.innerHTML = html;
               
               tempDiv.querySelectorAll('.sr-only, script, style, [style*="display:none"], [style*="display: none"], .tablature, iframe, ins').forEach(el => el.remove());
-              
               tempDiv.querySelectorAll('br').forEach(br => { br.parentNode.insertBefore(document.createTextNode('\n'), br); br.remove(); });
               tempDiv.querySelectorAll('div, p, pre, blockquote, article, section').forEach(block => { block.prepend('\n'); block.append('\n'); });
               
-              // BLINDAGEM MÁXIMA NO COLAR CIFRA
               let cleanText = tempDiv.textContent.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/">/g, '').replace(/\u00A0/g, ' ');
               
               let lines = cleanText.split(/\r?\n/);
@@ -2126,7 +2393,6 @@
               for (let line of lines) {
                   let trimmedLine = line.trim();
                   let upperLine = trimmedLine.toUpperCase();
-                  
                   let matchIntro = trimmedLine.match(/^[\{\[\(]?(?:INTRO|INTRODUÇÃO)[\}\]\)\.\:-]?\s*(.*)/i);
                   
                   if (matchIntro) {
@@ -2161,10 +2427,9 @@
                       cleanedLines.push(line.replace(/\r/g, ''));
                   }
               }
-              while(cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1].trim() === '') cleanedLines.pop();
+              while (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1].trim() === '') cleanedLines.pop();
               
-              let finalText = cleanedLines.join('\n');
-              finalText = limparTablaturas(finalText);
+              let finalText = limparTablaturas(cleanedLines.join('\n'));
               
               if (introChords.length > 0) {
                   document.getElementById('i-intro').value = introChords.join('\n').trim();
@@ -2179,418 +2444,216 @@
   });
 
   window.onload = () => {
-    let savedTheme = localStorage.getItem('jrCifras_ChordTheme') || 'theme-orange';
-    document.getElementById('chord-theme-selector').value = savedTheme;
-    document.body.classList.add(savedTheme);
+      let savedTheme = safeStorageGet('jrCifras_ChordTheme') || 'theme-orange';
+      document.getElementById('chord-theme-selector').value = savedTheme;
+      document.body.classList.remove('theme-orange', 'theme-blue', 'theme-red');
+      document.body.classList.add(savedTheme);
 
-    if (!loadFromMemory()) {
-        songs.push({ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 });
-    }
-    selectSong(0); 
+      isDarkMode = safeStorageGet('jrCifras_DarkMode') === '1';
+      aplicarEstadoDarkMode();
+
+      if (!loadFromMemory()) {
+          songs.push({ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 });
+      }
+      selectSong(0); 
+      isDirty = false;
   };
 
-/* ==========================================
-   LÓGICA DO MODO PALCO (SEGUNDA TELA)
-   ========================================== */
-function abrirModoPalco() {
-    renderPreview(); 
-    
-    // A MÁGICA AQUI: Oculta o app de fundo para matar o embaçado do iOS
-    document.body.classList.add('palco-ativo');
-    
-    const overlay = document.getElementById('stage-mode-overlay');
-    overlay.classList.add('show');
-    overlay.classList.remove('reading-mode'); 
-    
-    // Garante a sincronização da cor de fundo ao abrir a tela
-    if (isDarkMode) {
-        overlay.classList.add('dark-mode');
-    } else {
-        overlay.classList.remove('dark-mode');
-    }
-    
-    // Limpa a busca do palco ao abrir
-    document.getElementById('i-stage-search').value = '';
+  /* ==========================================
+     LÓGICA DO MODO PALCO (SEGUNDA TELA)
+     ========================================== */
+  function abrirModoPalco() {
+      // Calcula o preview e o autoFitText de forma síncrona ANTES de clonar para o palco
+      renderPreview(true); 
+      
+      document.body.classList.add('palco-ativo');
+      
+      const overlay = document.getElementById('stage-mode-overlay');
+      overlay.classList.add('show');
+      overlay.classList.remove('reading-mode'); 
+      overlay.classList.toggle('dark-mode', isDarkMode);
+      
+      document.getElementById('i-stage-search').value = '';
 
-    renderizarListaPalco();
-    selecionarMusicaPalco(currentIndex);
-}
+      renderizarListaPalco();
+      selecionarMusicaPalco(currentIndex);
+  }
 
-function fecharModoPalco() {
-    // Traz o app de volta quando você fecha o modo palco
-    document.body.classList.remove('palco-ativo');
-    
-    document.getElementById('stage-mode-overlay').classList.remove('show');
-}
+  function fecharModoPalco() {
+      document.body.classList.remove('palco-ativo');
+      document.getElementById('stage-mode-overlay').classList.remove('show');
+      let tooltip = document.getElementById('chord-tooltip');
+      if (tooltip) tooltip.classList.remove('show');
+      // Sincroniza o editor e a pré-visualização caso tenha trocado de música no palco
+      selectSong(currentIndex);
+  }
 
-function filtrarMusicasPalco() {
-    const query = document.getElementById('i-stage-search').value.toLowerCase().trim();
-    const items = document.querySelectorAll('.stage-song-item');
-    
-    items.forEach((item, index) => {
-        if(!songs[index]) return;
-        const title = (songs[index].title || '').toLowerCase();
-        const artist = (songs[index].artist || '').toLowerCase();
-        
-        if (title.includes(query) || artist.includes(query)) {
-            item.style.display = 'flex';
-        } else {
-            item.style.display = 'none';
-        }
-    });
-}
+  function filtrarMusicasPalco() {
+      const query = document.getElementById('i-stage-search').value.toLowerCase().trim();
+      const items = document.querySelectorAll('.stage-song-item');
+      
+      items.forEach((item, index) => {
+          if (!songs[index]) return;
+          const title = (songs[index].title || '').toLowerCase();
+          const artist = (songs[index].artist || '').toLowerCase();
+          item.style.display = (title.includes(query) || artist.includes(query)) ? 'flex' : 'none';
+      });
+  }
 
-function renderizarListaPalco() {
-    const list = document.getElementById('stage-song-list');
-    list.innerHTML = '';
-    
-    songs.forEach((song, index) => {
-        const div = document.createElement('div');
-        div.className = `stage-song-item ${index === currentIndex ? 'active' : ''}`;
-        div.innerText = `${index + 1}. ${song.title || 'Música'}`;
-        
-        div.onclick = (e) => {
-            e.stopPropagation(); // Impede que o clique na barra lateral acione a tela cheia acidentalmente
-            selecionarMusicaPalco(index);
-            
-            // A linha overlay.classList.add('reading-mode'); foi removida daqui.
-            // O setlist permanecerá aberto até que você toque na folha da música.
-        };
-        list.appendChild(div);
-    });
-}
+  function renderizarListaPalco() {
+      const list = document.getElementById('stage-song-list');
+      list.innerHTML = '';
+      
+      songs.forEach((song, index) => {
+          const div = document.createElement('div');
+          div.className = `stage-song-item ${index === currentIndex ? 'active' : ''}`;
+          div.innerText = `${index + 1}. ${song.title || 'Música'}`;
+          
+          div.onclick = (e) => {
+              e.stopPropagation();
+              selecionarMusicaPalco(index);
+          };
+          list.appendChild(div);
+      });
+  }
 
-function toggleStageSidebar(event) {
-    // Evita que arrastar a folha ou clicar numa cifra feche a tela inteira
-    if (window.stageHasDragged) {
-        setTimeout(() => { window.stageHasDragged = false; }, 50);
-        return;
-    }
-    
-    // Evita conflito se você clicar nos botões de Vídeo, Cifra ou nos Acordes
-    if (event && event.target && (event.target.closest('a') || event.target.closest('button') || event.target.classList.contains('chord'))) return;
-    
-    const overlay = document.getElementById('stage-mode-overlay');
-    overlay.classList.toggle('reading-mode'); 
-    
-    setTimeout(ajustarEscalaPalco, 310);
-}
+  function toggleStageSidebar(event) {
+      if (window.stageHasDragged) {
+          setTimeout(() => { window.stageHasDragged = false; }, 50);
+          return;
+      }
+      if (event && event.target && (event.target.closest('a') || event.target.closest('button') || event.target.classList.contains('chord'))) return;
+      
+      const overlay = document.getElementById('stage-mode-overlay');
+      overlay.classList.toggle('reading-mode'); 
+      
+      setTimeout(ajustarEscalaPalco, 320);
+  }
 
-function selecionarMusicaPalco(index) {
-    currentIndex = index;
-    
-    const items = document.querySelectorAll('.stage-song-item');
-    items.forEach((item, i) => {
-        if (i === index) item.classList.add('active');
-        else item.classList.remove('active');
-    });
-    
-    const a4Wrapper = document.getElementById('a4-wrapper');
-    const paginasA4 = a4Wrapper.querySelectorAll('.a4-page');
-    
-    if (paginasA4[index]) {
-        const containerPalco = document.getElementById('stage-a4-container');
-        containerPalco.innerHTML = ''; 
-        
-        const paginaClonada = paginasA4[index].cloneNode(true);
-        paginaClonada.classList.remove('hidden-preview');
-        
-        // Removemos o reset de zoom que quebrava o layout
-        
-        containerPalco.appendChild(paginaClonada);
-        
-        // Aplica a escala instantaneamente
-        setTimeout(ajustarEscalaPalco, 10);
-    }
-}
+  function selecionarMusicaPalco(index) {
+      if (index < 0 || index >= songs.length) return;
+      currentIndex = index;
+      
+      const items = document.querySelectorAll('.stage-song-item');
+      items.forEach((item, i) => item.classList.toggle('active', i === index));
+      
+      const paginasA4 = document.querySelectorAll('#a4-wrapper .a4-page');
+      if (paginasA4[index]) {
+          const containerPalco = document.getElementById('stage-a4-container');
+          containerPalco.innerHTML = ''; 
+          
+          const paginaClonada = paginasA4[index].cloneNode(true);
+          paginaClonada.classList.remove('hidden-preview');
+          paginaClonada.style.transform = 'none';
+          paginaClonada.style.zoom = '';
+          
+          containerPalco.appendChild(paginaClonada);
+          requestAnimationFrame(() => ajustarEscalaPalco());
+      }
+  }
 
-// NOVA FUNÇÃO: Calcula a escala perfeita da folha para qualquer celular ou PC
-function ajustarEscalaPalco() {
-    const palcoContent = document.getElementById('stage-content');
-    const pagina = document.querySelector('#stage-a4-container .a4-page');
-    if (!palcoContent || !pagina) return;
+  function aplicarEscalaPalco(escala) {
+      const container = document.getElementById('stage-a4-container');
+      const pagina = container ? container.querySelector('.a4-page') : null;
+      if (!container || !pagina) return;
 
-    const larguraA4 = 794; 
-    const alturaA4 = 1123; // Altura padrão do formato A4
-    
-    const style = window.getComputedStyle(palcoContent);
-    const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-    const paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-    
-    const espacoW = palcoContent.clientWidth - paddingX;
-    const espacoH = palcoContent.clientHeight - paddingY;
+      stageCurrentScale = Math.max(0.25, Math.min(3.5, escala));
+      container.style.width = Math.floor(A4_WIDTH_PX * stageCurrentScale) + 'px';
+      container.style.height = Math.floor(A4_HEIGHT_PX * stageCurrentScale) + 'px';
+      pagina.style.transform = `scale(${stageCurrentScale})`;
+  }
 
-    // Calcula a proporção necessária para encaixar na largura e na altura
-    const escalaW = espacoW / larguraA4;
-    const escalaH = espacoH / alturaA4;
+  function ajustarEscalaPalco() {
+      const palcoContent = document.getElementById('stage-content');
+      const pagina = document.querySelector('#stage-a4-container .a4-page');
+      if (!palcoContent || !pagina) return;
+      
+      const style = window.getComputedStyle(palcoContent);
+      const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      
+      const espacoW = Math.max(100, palcoContent.clientWidth - paddingX);
+      const espacoH = Math.max(100, palcoContent.clientHeight - paddingY);
 
-    // A MÁGICA: Escolhe a menor escala para garantir que a folha não corte em cima nem nos lados
-    let escalaFinal = Math.min(escalaW, escalaH);
+      const escalaFinal = Math.min(espacoW / A4_WIDTH_PX, espacoH / A4_HEIGHT_PX) * 0.98;
+      aplicarEscalaPalco(escalaFinal);
+  }
 
-    // Aplica a escala final com um respiro de 2% para manter as margens visíveis
-    pagina.style.zoom = escalaFinal * 0.98;
-}
+  /* ==========================================
+     PAN, ZOOM E ATALHOS DE TECLADO NO MODO PALCO
+     ========================================== */
+  window.stageHasDragged = false;
+  let isStageDragging = false;
+  let stageStartX, stageStartY, stageScrollLeft, stageScrollTop;
 
-/* ==========================================
-   PAN & ZOOM (MOVER E APROXIMAR NO PC)
-   ========================================== */
-window.stageHasDragged = false;
-let isStageDragging = false;
-let stageStartX, stageStartY, stageScrollLeft, stageScrollTop;
+  document.addEventListener('DOMContentLoaded', () => {
+      const stageContent = document.getElementById('stage-content');
+      
+      stageContent.addEventListener('mousedown', (e) => {
+          if (e.target.closest('a') || e.target.closest('button') || e.target.classList.contains('chord')) return;
+          e.preventDefault(); 
+          
+          isStageDragging = true;
+          window.stageHasDragged = false;
+          stageContent.style.cursor = 'grabbing';
+          
+          stageStartX = e.pageX - stageContent.offsetLeft;
+          stageStartY = e.pageY - stageContent.offsetTop;
+          stageScrollLeft = stageContent.scrollLeft;
+          stageScrollTop = stageContent.scrollTop;
+      });
 
-document.addEventListener('DOMContentLoaded', () => {
-    const stageContent = document.getElementById('stage-content');
-    
-    // Inicia o arrasto (Clique e segura)
-    stageContent.addEventListener('mousedown', (e) => {
-        if (e.target.closest('a') || e.target.closest('button') || e.target.classList.contains('chord')) return;
-        
-        // MÁGICA: Previne o comportamento padrão que seleciona o texto
-        e.preventDefault(); 
-        
-        isStageDragging = true;
-        window.stageHasDragged = false;
-        stageContent.style.cursor = 'grabbing';
-        
-        stageStartX = e.pageX - stageContent.offsetLeft;
-        stageStartY = e.pageY - stageContent.offsetTop;
-        stageScrollLeft = stageContent.scrollLeft;
-        stageScrollTop = stageContent.scrollTop;
-    });
+      stageContent.addEventListener('mousemove', (e) => {
+          if (!isStageDragging) return;
+          e.preventDefault();
+          
+          const x = e.pageX - stageContent.offsetLeft;
+          const y = e.pageY - stageContent.offsetTop;
+          
+          if (Math.abs(x - stageStartX) > 5 || Math.abs(y - stageStartY) > 5) {
+              window.stageHasDragged = true;
+          }
+          
+          if (window.stageHasDragged) {
+              stageContent.scrollLeft = stageScrollLeft - ((x - stageStartX) * 1.4);
+              stageContent.scrollTop = stageScrollTop - ((y - stageStartY) * 1.4);
+          }
+      });
 
-    // Movimenta a folha
-    stageContent.addEventListener('mousemove', (e) => {
-        if (!isStageDragging) return;
-        
-        e.preventDefault(); // Reforço contra seleção de texto
-        
-        const x = e.pageX - stageContent.offsetLeft;
-        const y = e.pageY - stageContent.offsetTop;
-        
-        if (Math.abs(x - stageStartX) > 5 || Math.abs(y - stageStartY) > 5) {
-            window.stageHasDragged = true;
-        }
-        
-        if (window.stageHasDragged) {
-            const walkX = (x - stageStartX) * 1.5; 
-            const walkY = (y - stageStartY) * 1.5;
-            stageContent.scrollLeft = stageScrollLeft - walkX;
-            stageContent.scrollTop = stageScrollTop - walkY;
-        }
-    });
+      const stopDragging = () => {
+          isStageDragging = false;
+          stageContent.style.cursor = 'pointer';
+      };
+      
+      stageContent.addEventListener('mouseup', stopDragging);
+      stageContent.addEventListener('mouseleave', stopDragging);
 
-    // Solta o clique
-    const stopDragging = () => {
-        isStageDragging = false;
-        stageContent.style.cursor = 'pointer';
-    };
-    
-    stageContent.addEventListener('mouseup', stopDragging);
-    stageContent.addEventListener('mouseleave', stopDragging);
+      // Zoom com a roda do mouse no PC usando transform: scale()
+      stageContent.addEventListener('wheel', (e) => {
+          if (!document.documentElement.classList.contains('is-desktop')) return; 
+          e.preventDefault(); 
+          
+          const zoomDirection = Math.sign(e.deltaY);
+          const novoZoom = stageCurrentScale + (zoomDirection < 0 ? 0.1 : -0.1);
+          aplicarEscalaPalco(novoZoom);
+      }, { passive: false });
+  });
 
-    // Zoom com a roda do mouse (Scroll Wheel)
-    stageContent.addEventListener('wheel', (e) => {
-        if (!document.documentElement.classList.contains('is-desktop')) return; 
-        
-        // Bloqueia a rolagem padrão da página para aplicar o zoom
-        e.preventDefault(); 
-        
-        const pagina = document.querySelector('#stage-a4-container .a4-page');
-        if (!pagina) return;
-        
-        let currentZoom = parseFloat(pagina.style.zoom) || 1;
-        
-        // Pega apenas a direção da roda para um passo de zoom consistente
-        const zoomDirection = Math.sign(e.deltaY);
-        const zoomSpeed = 0.1; 
-        
-        if (zoomDirection < 0) {
-            currentZoom += zoomSpeed; // Zoom In
-        } else {
-            currentZoom -= zoomSpeed; // Zoom Out
-        }
-        
-        // Limites de zoom
-        if (currentZoom < 0.3) currentZoom = 0.3;
-        if (currentZoom > 4.0) currentZoom = 4.0;
-        
-        pagina.style.zoom = currentZoom;
-    }, { passive: false });
-});
-
+  // Atalhos de teclado úteis no PC (ESC fecha Modo Palco/modais; setas trocam música no Palco)
+  document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+          if (document.getElementById('custom-help-modal')) { fecharAjuda(); return; }
+          if (document.getElementById('custom-alert')) { fecharAlerta(); return; }
+          if (document.body.classList.contains('palco-ativo')) { fecharModoPalco(); return; }
+      }
+      if (document.body.classList.contains('palco-ativo') && document.activeElement.id !== 'i-stage-search') {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              if (currentIndex < songs.length - 1) selecionarMusicaPalco(currentIndex + 1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              if (currentIndex > 0) selecionarMusicaPalco(currentIndex - 1);
+          }
+      }
+  });
 </script>
-
-<!-- ESTRUTURA DO MODO PALCO -->
-<div id="stage-mode-overlay" class="stage-overlay">
-    <button class="stage-close-btn" onclick="fecharModoPalco()">X Fechar Modo Palco</button>
-    
-    <div id="stage-sidebar" class="stage-sidebar">
-        <div class="stage-sidebar-header">🎼 Setlist</div>
-        <!-- NOVO CAMPO DE BUSCA DO MODO PALCO -->
-        <div class="stage-search-container">
-            <input type="text" id="i-stage-search" placeholder="🔍 Buscar música..." oninput="filtrarMusicasPalco()">
-        </div>
-        <div id="stage-song-list"></div>
-    </div>
-    
-    <!-- O (event) aqui garante o funcionamento do clique em todas as telas -->
-    <div id="stage-content" class="stage-content" onclick="toggleStageSidebar(event)">
-        <!-- A cifra será injetada aqui -->
-        <div id="stage-a4-container"></div>
-    </div>
-</div>
-
-<style>
-
-/* ESTILOS DO MODO PALCO (CORRIGIDO) */
-.stage-overlay {
-    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-    background: #e2e8f0; z-index: 999999; display: flex; flex-direction: row;
-    opacity: 0; pointer-events: none; transition: background 0.3s ease, opacity 0.3s ease;
-    font-family: system-ui, sans-serif; overflow: hidden;
-    
-    /* AFASTA O APLICATIVO DA BARRA "EMBAÇADA" DO IOS */
-    padding-top: env(safe-area-inset-top);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-    padding-bottom: env(safe-area-inset-bottom);
-    box-sizing: border-box;
-}
-.stage-overlay.show { opacity: 1; pointer-events: auto; }
-.dark-mode .stage-overlay { background: #0f172a; }
-
-.stage-close-btn {
-    position: absolute; 
-    top: 12px; 
-    right: 15px; 
-    z-index: 1000000;
-    background: #dc2626; 
-    color: white; 
-    border: none; 
-    /* Aumentamos as margens internas vertical e horizontal para expandir o botão */
-    padding: 18px 30px; 
-    border-radius: 8px; 
-    font-weight: bold; 
-    cursor: pointer; 
-    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
-    transition: all 0.3s ease;
-}
-
-/* BARRA LATERAL (FLEXÍVEL E UNIVERSAL) */
-.stage-sidebar {
-    width: 320px; max-width: 85%; flex-shrink: 0; background: #f8fafc; border-right: 1px solid #cbd5e1;
-    display: flex; flex-direction: column; transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 2px 0 10px rgba(0,0,0,0.1); z-index: 999998; margin-left: 0; 
-}
-.dark-mode .stage-sidebar { background: #1e293b; border-color: #334155; }
-
-.stage-sidebar-header {
-    padding: 15px; font-size: 18px; font-weight: bold; text-align: center;
-    background: #0284c7; color: white;
-}
-
-.stage-search-container { 
-    padding: 10px; border-bottom: 1px solid #cbd5e1; background: #f8fafc; 
-}
-.dark-mode .stage-search-container { 
-    background: #1e293b; border-color: #334155; 
-}
-#i-stage-search { 
-    width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; 
-    font-size: 14px; outline: none; background: white; color: #1e293b; 
-}
-.dark-mode #i-stage-search { 
-    background: #0f172a; border-color: #475569; color: #f8fafc; 
-}
-
-#stage-song-list { flex: 1; overflow-y: auto; padding: 10px; }
-.stage-song-item {
-    padding: 15px; margin-bottom: 8px; background: white; border: 1px solid #cbd5e1;
-    border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 15px;
-    display: flex; align-items: center; transition: 0.2s;
-}
-.dark-mode .stage-song-item { background: #334155; border-color: #475569; color: #f8fafc; }
-.stage-song-item.active { border-left: 5px solid #0284c7; background: #e0f2fe; color: #0369a1; }
-.dark-mode .stage-song-item.active { background: #0f172a; color: #38bdf8; }
-
-/* CONTEÚDO PRINCIPAL E MÁSCARA DE CLIQUE PARA IOS */
-.stage-content {
-    flex: 1; height: 100%; 
-    overflow: auto; /* Permite movimentar a folha em todos os eixos */
-    display: block; text-align: center; /* Centraliza sem travar as bordas da tela */
-    padding: 20px; cursor: pointer; transition: padding 0.3s ease;
-    -webkit-tap-highlight-color: transparent; 
-}
-.stage-content * { cursor: pointer; } 
-#stage-a4-container { 
-    display: inline-flex; justify-content: center; text-align: left; 
-    margin: 0 auto; transition: all 0.3s ease; transform-origin: top center;
-}
-
-/* =======================================
-   O EFEITO DE TELA CHEIA (MODO LEITURA)
-   ======================================= */
-/* MUDA O FUNDO DA TELA INTEIRA PARA BRANCO NO MODO LEITURA (MESCLA COM A FOLHA) */
-.stage-overlay.reading-mode { background: white; }
-.dark-mode .stage-overlay.reading-mode { background: #121212; }
-
-.stage-overlay.reading-mode .stage-sidebar { margin-left: -320px; }
-.stage-overlay.reading-mode .stage-content { padding: 0 !important; }
-.stage-overlay.reading-mode .stage-close-btn { opacity: 0; pointer-events: none; transform: translateY(-20px); }
-
-.stage-overlay.reading-mode #stage-a4-container .a4-page {
-    margin: 0 auto !important; 
-    border-radius: 0 !important; 
-    box-shadow: none !important; 
-    border: none !important;
-    /* Removidas as travas de largura, altura e zoom para o JavaScript controlar a escala */
-}
-
-/* COMPORTAMENTO PARA CELULARES E IPAD EM PÉ */
-@media (max-width: 850px) {
-    .stage-sidebar {
-        position: absolute; height: 100%; left: 0; top: 0;
-        transform: translateX(0); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        margin-left: 0 !important;
-    }
-    .stage-overlay.reading-mode .stage-sidebar {
-        transform: translateX(-100%);
-    }
-    .stage-content { padding: 15px 5px; }
-    #stage-a4-container .a4-page { zoom: 0.9; }
-}
-
-/* =======================================
-   CORREÇÃO DO EMBAÇADO (BARRA DO IOS)
-   ======================================= */
-body.palco-ativo .no-print,
-body.palco-ativo .preview-section {
-    display: none !important; /* Esconde o app de fundo para o iOS não embaçar as cores */
-}
-body.palco-ativo {
-    background: white !important; /* Deixa o fundo sólido */
-    padding: 0 !important;
-}
-
-/* Sincronização do Fundo do Modo Palco com o Modo Escuro */
-.stage-overlay.dark-mode { background: #0f172a !important; }
-.stage-overlay.dark-mode.reading-mode { background: #121212 !important; }
-
-/* =======================================
-   VISUAL DE FOLHA A4 PARA COMPUTADOR/TABLET HORIZONTAL
-   ======================================= */
-@media (min-width: 851px) {
-    /* Restaura o fundo colorido em telas grandes para destacar a folha */
-    .stage-overlay.reading-mode { background: #e2e8f0; } 
-    .dark-mode .stage-overlay.reading-mode { background: #0f172a; }
-    
-    /* Devolve as margens e a sombra 3D para criar o aspecto de papel na mesa */
-    .stage-overlay.reading-mode .stage-content { padding: 20px !important; }
-    .stage-overlay.reading-mode #stage-a4-container .a4-page {
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important; 
-    }
-}
-
-</style>
 </body>
 </html>
