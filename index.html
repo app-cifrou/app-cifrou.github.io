@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./logo.png">
 
 <!-- Links para o PWA (Instalação no Celular e PC) -->
-<link rel="manifest" href="./manifest.json?v=17">
+<link rel="manifest" href="./manifest.json?v=18">
 <meta name="theme-color" content="#0f172a">
 <link rel="apple-touch-icon" href="./logo.png">
 
@@ -230,6 +230,7 @@
   }
   
   .a4-content-area { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+  .doc-header { flex-shrink: 0; }
   .doc-title { font-size: 22pt !important; font-weight: 800; text-transform: uppercase; line-height: 1.1; color: #000; word-wrap: break-word; white-space: normal; margin: 0; }
   
   .meta-left { font-size: 13pt !important; font-weight: 600; color: #475569; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; row-gap: 4px; }
@@ -251,7 +252,7 @@
   
   hr.divider { border: 0; border-top: 2px solid #000000; margin: 10px 0; width: 100%; }
   
-  /* CORREÇÃO DEFINITIVA DAS 2 COLUNAS PARA TODAS AS PLATAFORMAS (PC, ANDROID, IOS E IMPRESSÃO) */
+  /* DUAS COLUNAS SIMÉTRICAS PARA TODAS AS PLATAFORMAS (PC, ANDROID, IOS E IMPRESSÃO) */
   .split-block { 
       display: flex; 
       flex-direction: row;
@@ -340,7 +341,7 @@
     .a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
     .a4-content-area { display: flex !important; flex-direction: column !important; width: 100% !important; height: 100% !important; overflow: hidden !important; }
     .doc-body { flex: 1 !important; min-height: 0 !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; }
-    .doc-header { display: flex !important; }
+    .doc-header { display: flex !important; flex-shrink: 0 !important; }
     
     .cifra-content, .brand-text-setlist { color: #000000 !important; }
     .doc-title { color: #000000 !important; }
@@ -473,7 +474,6 @@
         <!-- BOTÕES DO REPERTÓRIO -->
         <button type="button" class="btn-primary header-btn" style="background:#475569;" onclick="novoProjeto()">📄 Novo</button>
         <label for="file-upload" class="btn-primary header-btn" style="background:#334155;">📂 Abrir</label>
-        <!-- accept amplo para não travar arquivos .json no Android / Samsung Internet -->
         <input type="file" id="file-upload" accept=".json,application/json,text/plain,*/*" style="display:none" onchange="loadProject(event)">
         <button type="button" class="btn-primary header-btn" style="background:#0f766e;" onclick="exportarProjeto()">💾 Exportar</button>
         <button type="button" class="btn-success header-btn" onclick="triggerPrint()" id="btn-pdf-print">🖨️ PDF</button>
@@ -683,7 +683,6 @@
 }
 .stage-content * { cursor: pointer; } 
 
-/* margin: auto centraliza quando cabe e permite scroll completo aos 4 cantos quando ampliado */
 #stage-a4-container { 
     position: relative;
     margin: auto;
@@ -719,7 +718,7 @@
     .stage-content { padding: 10px 4px; }
 }
 
-/* OCULTA O APP DE FUNDO NO MODO PALCO (evita vazamento visual no iOS) */
+/* OCULTA O APP DE FUNDO NO MODO PALCO */
 body.palco-ativo .no-print,
 body.palco-ativo .preview-section {
     display: none !important;
@@ -913,7 +912,6 @@ body.palco-ativo {
       tooltip.innerHTML = renderFretboardHTML(tooltipCurrentChordStr, shape, tooltipCurrentShapeIndex, tooltipCurrentShapes.length);
   }
 
-  /* Posicionamento universal via position: fixed (sem distorção de zoom no mobile) */
   function posicionarTooltip(tooltip, element) {
       const rect = element.getBoundingClientRect();
       const viewportW = document.documentElement.clientWidth || window.innerWidth;
@@ -942,7 +940,6 @@ body.palco-ativo {
           }
       }
 
-      // Alinha a setinha exatamente ao acorde clicado
       let arrowPos = Math.max(16, Math.min(tooltipRect.width - 16, chordCenterX - left));
       tooltip.style.setProperty('--arrow-left', arrowPos + 'px');
       tooltip.style.top = Math.round(top) + 'px';
@@ -1001,7 +998,7 @@ body.palco-ativo {
           e.stopPropagation();
           mostrarAcorde(e.target.innerText.trim(), e.target);
       } else if (e.target.closest('#chord-tooltip')) {
-          // Mantém o balão aberto ao interagir dentro dele
+          // Mantém aberto ao clicar dentro do balão
       } else {
           let tooltip = document.getElementById('chord-tooltip');
           if (tooltip) tooltip.classList.remove('show');
@@ -1372,12 +1369,11 @@ body.palco-ativo {
       let pName = document.getElementById('project-name').value.trim() || "Meu Repertório";
       let safeFileName = pName.replace(/[\\/:*?"<>|]/g, '_');
 
-      // Garante medição atualizada antes de imprimir/gerar PDF
       autoFitText();
 
       const wrapper = document.getElementById('a4-wrapper');
 
-      // SOLUÇÃO PARA IOS INSTALADO COMO PWA (onde window.print é bloqueado pela Apple)
+      // SOLUÇÃO PARA IOS INSTALADO COMO PWA
       if (isIOS && isStandalone) {
           if (typeof html2pdf === 'undefined') {
               alert("A biblioteca de PDF não foi carregada. Verifique a conexão com a internet e tente novamente.");
@@ -1469,7 +1465,6 @@ body.palco-ativo {
       ajustarEscalaA4();
   });
 
-  // Fallback para navegadores móveis (Safari/Samsung) que não disparam afterprint em todos os cenários
   if (window.matchMedia) {
       const mql = window.matchMedia('print');
       const onPrintChange = (e) => {
@@ -1498,7 +1493,6 @@ body.palco-ativo {
       const chords = words.filter(isChord);
       if (chords.length === 0) return false;
       if (chords.length === words.length) return true;
-      // Evita falso positivo em versos curtos iniciados por "A" ou "E" (ex: "A paz", "E vem")
       const nonAmbiguousChords = chords.filter(c => c !== 'A' && c !== 'E');
       if (nonAmbiguousChords.length === 0 && words.length <= 3) return false;
       return chords.length >= words.length * 0.55;
@@ -1819,7 +1813,7 @@ body.palco-ativo {
   }
 
   /* =========================================================================
-     ALGORITMO AUTO-FIT ANTI-CORTE (VALIDAÇÃO INDIVIDUAL DE CADA COLUNA)
+     ALGORITMO AUTO-FIT: MAIOR LETRA POSSÍVEL SEM CORTAR MARGENS OU COLUNAS
      ========================================================================= */
   function autoFitText() {
       const pages = document.querySelectorAll('#a4-wrapper .a4-page');
@@ -1827,6 +1821,12 @@ body.palco-ativo {
       pages.forEach(page => {
           const realContent = page.querySelector('.cifra-content');
           if (!realContent) return;
+
+          if (realContent.textContent.trim() === '') {
+              realContent.style.fontSize = '12pt';
+              realContent.style.lineHeight = '1.22';
+              return;
+          }
 
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
@@ -1841,13 +1841,14 @@ body.palco-ativo {
           clonePage.style.pointerEvents = 'none';
           clonePage.style.zIndex = '-9999';
 
+          // Clone 8px mais estreito na área útil (28px vs 24px reais) -> cria folga real de 4px por coluna sem quebrar scrollWidth > clientWidth
           clonePage.style.setProperty('width', A4_WIDTH_PX + 'px', 'important');
           clonePage.style.setProperty('min-width', A4_WIDTH_PX + 'px', 'important');
           clonePage.style.setProperty('max-width', A4_WIDTH_PX + 'px', 'important');
           clonePage.style.setProperty('height', A4_HEIGHT_PX + 'px', 'important'); 
           clonePage.style.setProperty('min-height', A4_HEIGHT_PX + 'px', 'important');
           clonePage.style.setProperty('max-height', A4_HEIGHT_PX + 'px', 'important');
-          clonePage.style.setProperty('padding', '22px 24px', 'important'); 
+          clonePage.style.setProperty('padding', '22px 28px', 'important'); 
 
           document.body.appendChild(clonePage);
 
@@ -1859,17 +1860,21 @@ body.palco-ativo {
           cloneBody.style.display = 'flex';
           cloneBody.style.flexDirection = 'column';
           cloneBody.style.overflow = 'hidden';
-          cloneContent.style.flex = 'none'; 
+          cloneContent.style.flex = 'none';
+          cloneContent.style.overflow = 'hidden';
+
+          for (let c = 0; c < cloneCols.length; c++) {
+              cloneCols[c].style.overflow = 'hidden';
+          }
 
           void clonePage.offsetHeight;
 
-          // Margem interna de segurança (6px horizontal e vertical) contra diferenças de renderização entre OS/Motores
-          let spaceH = cloneBody.clientHeight - 6;
-          let spaceW = cloneBody.clientWidth - 6;
+          // clientHeight do cloneBody inclui os 14px de padding-bottom; subtraímos 16px para respeitar o rodapé
+          let spaceH = cloneBody.clientHeight - 16;
 
-          if (spaceH > 0 && spaceW > 0) {
+          if (spaceH > 0 && cloneContent.clientWidth > 0) {
               cloneContent.style.lineHeight = '1.22';
-              let minF = 4.5, maxF = 55.0, bestF = minF;
+              let minF = 5.0, maxF = 55.0, bestF = minF;
 
               for (let i = 0; i < 24; i++) {
                   let mid = (minF + maxF) / 2;
@@ -1877,16 +1882,13 @@ body.palco-ativo {
 
                   void cloneContent.offsetHeight;
 
-                  let overflowsMain = (cloneContent.scrollHeight > spaceH) || (cloneContent.scrollWidth > spaceW);
+                  let overflowsMain = (cloneContent.scrollHeight > spaceH) || (cloneContent.scrollWidth > cloneContent.clientWidth + 1);
                   let overflowsCol = false;
 
-                  if (cloneCols.length > 0) {
-                      for (let c = 0; c < cloneCols.length; c++) {
-                          // 4px de margem de segurança em cada coluna evita corte no Safari iOS e na impressão
-                          if (cloneCols[c].scrollWidth > (cloneCols[c].clientWidth - 4)) {
-                              overflowsCol = true;
-                              break;
-                          }
+                  for (let c = 0; c < cloneCols.length; c++) {
+                      if (cloneCols[c].scrollWidth > cloneCols[c].clientWidth + 1) {
+                          overflowsCol = true;
+                          break;
                       }
                   }
 
@@ -1898,8 +1900,8 @@ body.palco-ativo {
                   }
               }
 
-              // Folga de segurança de 0.45pt garante compatibilidade entre Windows, Android e iOS
-              let bestFontSize = Math.max(4.5, bestF - 0.45);
+              // Folga mínima de 0.25pt mantém a letra no tamanho máximo sem jamais encostar na borda
+              let bestFontSize = Math.max(5.0, bestF - 0.25);
               realContent.style.fontSize = bestFontSize.toFixed(2) + 'pt';
               realContent.style.lineHeight = '1.22';
           }
@@ -1910,7 +1912,7 @@ body.palco-ativo {
       ajustarEscalaA4();
   }
 
-  /* Escala vetorial 100% compatível com Edge, Chrome, Firefox, Safari iOS e Samsung Internet */
+  /* Escala vetorial compatível com Edge, Chrome, Firefox, Safari iOS e Samsung Internet */
   function ajustarEscalaA4() {
       const wrapper = document.getElementById('a4-wrapper');
       if (!wrapper) return;
@@ -1955,7 +1957,6 @@ body.palco-ativo {
       if (tooltip) tooltip.classList.remove('show');
   });
 
-  // Garante recálculo exato após o carregamento da fonte Roboto Mono
   if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
           autoFitText();
@@ -2316,7 +2317,6 @@ body.palco-ativo {
           
           const isDesktop = document.documentElement.classList.contains('is-desktop');
 
-          // Em celulares (Android/iOS), usa a bandeja nativa de compartilhamento (WhatsApp, Arquivos, Drive)
           if (!isDesktop && navigator.share && navigator.canShare) {
               const file = new File([jsonStr], fileName, { type: "application/json" });
               if (navigator.canShare({ files: [file] })) {
@@ -2325,14 +2325,12 @@ body.palco-ativo {
                       isDirty = false;
                       return; 
                   } catch (shareErr) {
-                      // Se o usuário cancelou manualmente, não força download duplicado
                       if (shareErr && shareErr.name === 'AbortError') return;
                       console.log("Fallback para download:", shareErr);
                   }
               }
           }
 
-          // No PC (Edge, Chrome, Firefox) ou fallback no mobile: baixa o .json diretamente
           const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" }); 
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -2463,7 +2461,6 @@ body.palco-ativo {
      LÓGICA DO MODO PALCO (SEGUNDA TELA)
      ========================================== */
   function abrirModoPalco() {
-      // Calcula o preview e o autoFitText de forma síncrona ANTES de clonar para o palco
       renderPreview(true); 
       
       document.body.classList.add('palco-ativo');
@@ -2484,7 +2481,6 @@ body.palco-ativo {
       document.getElementById('stage-mode-overlay').classList.remove('show');
       let tooltip = document.getElementById('chord-tooltip');
       if (tooltip) tooltip.classList.remove('show');
-      // Sincroniza o editor e a pré-visualização caso tenha trocado de música no palco
       selectSong(currentIndex);
   }
 
@@ -2628,7 +2624,6 @@ body.palco-ativo {
       stageContent.addEventListener('mouseup', stopDragging);
       stageContent.addEventListener('mouseleave', stopDragging);
 
-      // Zoom com a roda do mouse no PC usando transform: scale()
       stageContent.addEventListener('wheel', (e) => {
           if (!document.documentElement.classList.contains('is-desktop')) return; 
           e.preventDefault(); 
@@ -2639,7 +2634,6 @@ body.palco-ativo {
       }, { passive: false });
   });
 
-  // Atalhos de teclado úteis no PC (ESC fecha Modo Palco/modais; setas trocam música no Palco)
   document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
           if (document.getElementById('custom-help-modal')) { fecharAjuda(); return; }
