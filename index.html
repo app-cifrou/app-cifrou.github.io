@@ -279,8 +279,12 @@
   }
 
   /* Efeito visual indicando que os acordes são clicáveis */
-  .chord { cursor: pointer; transition: 0.2s; position: relative; border-radius: 4px; padding: 0 2px; margin: 0 -2px; }
+  /* Só cor e fundo animam. O tamanho da fonte nunca pode animar: a medição do auto-ajuste
+     depende dele e uma transição deixaria as cifras no tamanho antigo durante a medição. */
+  .chord { cursor: pointer; transition: background-color 0.2s, color 0.2s; position: relative; border-radius: 4px; padding: 0 2px; margin: 0 -2px; }
   .chord:hover { background: rgba(128,128,128,0.2); text-decoration: underline; }
+  /* Cópia usada só na medição do auto-ajuste: nada animado */
+  .autofit-measure, .autofit-measure * { transition: none !important; animation: none !important; }
   
   /* ESTILOS DO MODO ESCURO DA FOLHA / PALCO */
   .brand-text-setlist { color: #0f172a; font-weight: 800; }
@@ -351,7 +355,7 @@
     .capo-text { color: #dc2626 !important; }
     .doc-footer { color: #94a3b8 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     
-    .chord { text-decoration: none !important; cursor: default !important; background: none !important; }
+    .chord { text-decoration: none !important; cursor: default !important; background: none !important; transition: none !important; }
 
     .dark-mode .a4-page { background-color: #121212 !important; color: #e2e8f0 !important; }
     .dark-mode .cifra-content, .dark-mode .brand-text-setlist { color: #e2e8f0 !important; }
@@ -1884,10 +1888,16 @@ body.palco-ativo {
 
   /* =========================================================================
      ALGORITMO AUTO-FIT: MAIOR LETRA POSSÍVEL SEM CORTAR MARGENS OU COLUNAS
+     -------------------------------------------------------------------------
+     A medição acontece numa cópia invisível da página (classe autofit-measure),
+     sem nenhuma animação. Antes, o .chord animava todas as propriedades: ao
+     mudar o tamanho da fonte, as cifras ficavam presas no tamanho antigo
+     durante a transição, as linhas com acorde eram medidas mais altas que o
+     real e a busca caía sempre no mínimo (5 pt).
      ========================================================================= */
   function autoFitText() {
       const pages = document.querySelectorAll('#a4-wrapper .a4-page');
-      
+
       pages.forEach(page => {
           const realContent = page.querySelector('.cifra-content');
           if (!realContent) return;
@@ -1898,14 +1908,18 @@ body.palco-ativo {
               return;
           }
 
+          // Mesmas margens da página real (lidas do CSS, não fixas)
+          const pageCs = getComputedStyle(page);
+
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
-          
-          clonePage.style.position = 'fixed'; 
+          clonePage.classList.add('autofit-measure');
+
+          clonePage.style.position = 'fixed';
           clonePage.style.top = '0';
-          clonePage.style.left = '-9999px'; 
+          clonePage.style.left = '-9999px';
           clonePage.style.margin = '0';
-          clonePage.style.transform = 'none'; 
+          clonePage.style.transform = 'none';
           clonePage.style.zoom = '1';
           clonePage.style.opacity = '0';
           clonePage.style.pointerEvents = 'none';
@@ -1914,10 +1928,10 @@ body.palco-ativo {
           clonePage.style.setProperty('width', A4_WIDTH_PX + 'px', 'important');
           clonePage.style.setProperty('min-width', A4_WIDTH_PX + 'px', 'important');
           clonePage.style.setProperty('max-width', A4_WIDTH_PX + 'px', 'important');
-          clonePage.style.setProperty('height', A4_HEIGHT_PX + 'px', 'important'); 
+          clonePage.style.setProperty('height', A4_HEIGHT_PX + 'px', 'important');
           clonePage.style.setProperty('min-height', A4_HEIGHT_PX + 'px', 'important');
           clonePage.style.setProperty('max-height', A4_HEIGHT_PX + 'px', 'important');
-          clonePage.style.setProperty('padding', '22px 28px', 'important'); 
+          clonePage.style.setProperty('padding', [pageCs.paddingTop, pageCs.paddingRight, pageCs.paddingBottom, pageCs.paddingLeft].join(' '), 'important');
 
           document.body.appendChild(clonePage);
 
@@ -1931,51 +1945,51 @@ body.palco-ativo {
           cloneBody.style.overflow = 'hidden';
           cloneContent.style.flex = 'none';
           cloneContent.style.overflow = 'hidden';
-
           for (let c = 0; c < cloneCols.length; c++) {
               cloneCols[c].style.overflow = 'hidden';
           }
 
           void clonePage.offsetHeight;
 
-          let spaceH = cloneBody.clientHeight - 16;
+          // Altura útil = área do corpo menos o padding inferior (folga até o rodapé)
+          const bodyCs = getComputedStyle(cloneBody);
+          const spaceH = cloneBody.clientHeight - parseFloat(bodyCs.paddingTop) - parseFloat(bodyCs.paddingBottom);
 
           if (spaceH > 0 && cloneContent.clientWidth > 0) {
               cloneContent.style.lineHeight = '1.22';
-              let minF = 5.0, maxF = 55.0, bestF = minF;
 
-              for (let i = 0; i < 24; i++) {
-                  let mid = (minF + maxF) / 2;
-                  cloneContent.style.fontSize = mid + 'pt';
-
+              // Cabe sem cortar? Verifica altura, largura da linha e largura de cada coluna
+              const cabe = (pt) => {
+                  cloneContent.style.fontSize = pt + 'pt';
                   void cloneContent.offsetHeight;
-
-                  let overflowsMain = (cloneContent.scrollHeight > spaceH) || (cloneContent.scrollWidth > cloneContent.clientWidth + 1);
-                  let overflowsCol = false;
-
+                  if (cloneContent.scrollHeight > spaceH) return false;
+                  if (cloneContent.scrollWidth > cloneContent.clientWidth + 1) return false;
                   for (let c = 0; c < cloneCols.length; c++) {
-                      if (cloneCols[c].scrollWidth > cloneCols[c].clientWidth + 1) {
-                          overflowsCol = true;
-                          break;
-                      }
+                      if (cloneCols[c].scrollWidth > cloneCols[c].clientWidth + 1) return false;
                   }
+                  return true;
+              };
 
-                  if (overflowsMain || overflowsCol) {
-                      maxF = mid;
-                  } else {
+              let minF = 5.0, maxF = 55.0, bestF = minF;
+              for (let i = 0; i < 24; i++) {
+                  const mid = (minF + maxF) / 2;
+                  if (cabe(mid)) {
                       bestF = mid;
                       minF = mid;
+                  } else {
+                      maxF = mid;
                   }
               }
 
-              let bestFontSize = Math.max(5.0, bestF - 0.25);
-              realContent.style.fontSize = bestFontSize.toFixed(2) + 'pt';
+              // Arredonda para baixo (2 casas) para nunca passar do limite medido
+              const finalF = Math.max(5.0, Math.floor(bestF * 100) / 100);
+              realContent.style.fontSize = finalF.toFixed(2) + 'pt';
               realContent.style.lineHeight = '1.22';
           }
 
           document.body.removeChild(clonePage);
       });
-      
+
       ajustarEscalaA4();
   }
 
