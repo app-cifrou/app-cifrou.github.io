@@ -1559,10 +1559,6 @@ body.palco-ativo {
       const isFullWidthRule = l => /^={2,}$/.test(l.trim());
       const isDividerLine = l => /^(-{2,}|_{2,})$/.test(l.trim());
       const isPipeLine = l => /^\|{1,2}$/.test(l.trim());
-      const countContentLines = arr => arr.filter(l => {
-          const t = l.trim();
-          return t !== '' && t.toLowerCase() !== '[b]' && t.toLowerCase() !== '[/b]' && !isDividerLine(l) && !isFullWidthRule(l) && !isPipeLine(l);
-      }).length;
 
       function splitBy(arr, predicate) {
           const parts = [];
@@ -1636,41 +1632,13 @@ body.palco-ativo {
               return subSections.map(sec => renderChunk(sec)).join('<hr class="divider">');
           }
 
+          // Um "|": duas colunas (esquerda e direita). Um "--" fica dentro da coluna
+          // em que foi digitado. Quem encerra as colunas é só o "===" (tratado abaixo).
           const pIdx = pipeIndices[0];
-          const beforePipe = chunkLines.slice(0, pIdx);
-          const afterPipe = chunkLines.slice(pIdx + 1);
-          const divBefore = beforePipe.filter(isDividerLine).length;
-          const divAfter = afterPipe.filter(isDividerLine).length;
-
-          let splitSectionsFirst = false;
-
-          if (divBefore === 0 && divAfter > 0) {
-              // Bloco parcial em 2 colunas no topo encerrado por "--", seguido de texto em largura total
-              const firstAfter = splitBy(afterPipe, isDividerLine)[0];
-              const leftCount = countContentLines(beforePipe);
-              const diffSection = Math.abs(leftCount - countContentLines(firstAfter));
-              const diffFull = Math.abs(leftCount - countContentLines(afterPipe));
-              if (diffSection <= diffFull) splitSectionsFirst = true;
-          } else if (divBefore > 0 && divAfter === 0) {
-              // Texto em largura total no topo, seguido de "--" e bloco parcial em 2 colunas embaixo
-              const beforeParts = splitBy(beforePipe, isDividerLine);
-              const lastBefore = beforeParts[beforeParts.length - 1];
-              const rightCount = countContentLines(afterPipe);
-              const diffSection = Math.abs(countContentLines(lastBefore) - rightCount);
-              const diffFull = Math.abs(countContentLines(beforePipe) - rightCount);
-              if (diffSection <= diffFull) splitSectionsFirst = true;
-          }
-
-          if (splitSectionsFirst) {
-              const subSections = splitBy(chunkLines, isDividerLine);
-              return subSections.map(sec => renderChunk(sec)).join('<hr class="divider">');
-          }
-
-          // Divisão em 2 colunas contínuas (preservando linhas "--" internas dentro de cada coluna)
           return '<div class="split-block">' +
-              '<div class="split-col">' + processLines(beforePipe) + '</div>' +
+              '<div class="split-col">' + processLines(chunkLines.slice(0, pIdx)) + '</div>' +
               '<div class="split-col-divider"></div>' +
-              '<div class="split-col">' + processLines(afterPipe) + '</div>' +
+              '<div class="split-col">' + processLines(chunkLines.slice(pIdx + 1)) + '</div>' +
               '</div>';
       }
 
