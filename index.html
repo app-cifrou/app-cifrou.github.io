@@ -452,6 +452,11 @@
       background: #f8fafc; color: #0f172a;
   }
   .dark-mode .custom-prompt-input { background: #0f172a; border-color: #475569; color: #f8fafc; }
+  /* Telas estreitas: o link ocupa a linha toda e Puxar/Colar dividem a linha de baixo */
+  @media (max-width: 480px) {
+    #i-cifra { flex: 1 1 100% !important; }
+    #btn-fetch, #btn-colar { flex: 1 1 0 !important; }
+  }
 </style>
 </head>
 <body class="theme-orange">
@@ -525,9 +530,10 @@
       <div class="grid">
         <div class="form-group" style="grid-column: span 2;">
           <label>Link da Cifra (Cifra Club, Cifras.com.br, Banana Cifras)</label>
-          <div style="display: flex; gap: 8px;">
-            <input type="url" id="i-cifra" placeholder="https://..." oninput="saveCurrentSong()" style="flex: 1;">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <input type="url" id="i-cifra" placeholder="https://..." oninput="saveCurrentSong()" style="flex: 1 1 200px; min-width: 0;">
             <button type="button" class="btn-warning" style="border: none; border-radius: 6px; padding: 10px 14px; font-weight: bold; cursor: pointer; flex-shrink: 0;" onclick="fetchCifraWeb()" id="btn-fetch" title="Tentar puxar cifra via web">⬇️ Puxar</button>
+            <button type="button" class="btn-primary" style="border: none; border-radius: 6px; padding: 10px 14px; font-weight: bold; cursor: pointer; flex-shrink: 0;" onclick="colarCifraDaAreaDeTransferencia()" id="btn-colar" title="Importar a cifra que você copiou no navegador">📋 Colar</button>
           </div>
         </div>
         
@@ -1050,7 +1056,7 @@ body.palco-ativo {
                       <div><b>Deixar o texto Negrito:</b> <span style="opacity: 0.85;">Digite <b>[b]</b> acima da linha de início do trecho que você quer deixar negrito e depois digite <b>[/b]</b> abaixo da linha no fim do trecho que deseja deixar em destaque.</span></div>
                   </div>
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #0284c7;">
-                      <b>Colagem Inteligente (Sem Bloqueios):</b><br><span style="opacity: 0.85;">Se o botão "Puxar" for bloqueado pelo site no celular, basta abrir a cifra no navegador, copiar TUDO e colar na caixa de texto. A sujeira e propagandas serão limpas automaticamente!</span>
+                      <b>Colagem Inteligente (Sem Bloqueios):</b><br><span style="opacity: 0.85;">Se o botão "Puxar" for bloqueado pelo site, abra a cifra no navegador, copie TUDO e volte ao app para tocar em "Colar". A sujeira e as propagandas são removidas automaticamente, e, quando o navegador copia a página formatada, o título, o artista e o tom também são preenchidos!</span>
                   </div>
               </div>
               <button type="button" class="custom-alert-btn" style="margin-top: 6px;" onclick="fecharAjuda()">ENTENDI</button>
@@ -2191,6 +2197,108 @@ body.palco-ativo {
   /* ==========================================
      MOTOR DE EXTRAÇÃO WEB (PARALELO)
      ========================================== */
+  /* ==========================================
+     PREENCHE A MÚSICA A PARTIR DE UMA CIFRA ENCONTRADA
+     origem 'web': preenche tudo (botão Puxar)
+     origem 'colar': preenche só o que for encontrado (botão Colar)
+     ========================================== */
+  function preencherCifraImportada(doc, containerCifra, origem) {
+      const web = origem === 'web';
+      let titleStr = null, artistStr = null, tomStr = null, capoStr = null;
+      
+      const h1El = doc.querySelector('h1.t1, .cifra h1, h1, .titulo-musica');
+      const h2El = doc.querySelector('h2.t3, .cifra h2, h2, h2.artista, .nome-artista');
+      const pageTitle = doc.querySelector('title');
+
+      if (h1El && h1El.textContent.trim()) {
+          titleStr = h1El.textContent.trim();
+          if (h2El && h2El.textContent.trim()) artistStr = h2El.textContent.trim();
+      } else if (pageTitle && pageTitle.textContent.includes('-')) {
+          let parts = pageTitle.textContent.split('-');
+          if (parts.length >= 2) {
+              titleStr = parts[0].trim();
+              artistStr = parts[1].replace(/Cifra Club|Cifras|Banana Cifras|\|/gi, '').trim();
+          }
+      }
+      
+      function extractText(el) {
+          let clone = el.cloneNode(true);
+          clone.querySelectorAll('.sr-only, script, style, [style*="display:none"], [style*="display: none"], .tablature, .tab, .ads, .btn, .banner, iframe, ins').forEach(e => e.remove());
+          clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+          clone.querySelectorAll('div, p, article, section').forEach(block => { block.prepend('\n'); block.append('\n'); });
+          return clone.textContent.replace(/[\u200B-\u200D\uFEFF]/g, '');
+      }
+
+      const fullBodyText = extractText(doc.body);
+      const tomRegex = fullBodyText.match(/Tom:\s*([A-G][#b]?m?)/i);
+      if (tomRegex && tomRegex[1]) tomStr = tomRegex[1].trim();
+
+      const capoRegex = fullBodyText.match(/Capotraste(?: na)? (\d+)ª? casa/i);
+      if (capoRegex && capoRegex[1]) capoStr = capoRegex[1].trim();
+      
+      let rawCifra = extractText(containerCifra).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').replace(/\u00A0/g, ' ');
+
+      let lines = rawCifra.split('\n');
+      let newLines = [];
+      let inIntroBlock = false;
+      let introChords = [];
+      let introHasChords = false;
+
+      for (let line of lines) {
+          let trimmedLine = line.trim();
+          let upperLine = trimmedLine.toUpperCase();
+          let matchIntro = trimmedLine.match(/^[\{\[\(]?(?:INTRO|INTRODUÇÃO)[\}\]\)\.\:-]?\s*(.*)/i);
+          
+          if (matchIntro) {
+              inIntroBlock = true;
+              let inlineChords = matchIntro[1].trim();
+              if (inlineChords) {
+                  introChords.push(inlineChords);
+                  introHasChords = true;
+              }
+              continue;
+          }
+          
+          if (inIntroBlock) {
+              if (upperLine.startsWith('[')) {
+                  inIntroBlock = false;
+                  newLines.push(line);
+              } else if (trimmedLine === '') {
+                  if (introHasChords) {
+                      inIntroBlock = false;
+                      newLines.push(line);
+                  }
+              } else {
+                  introChords.push(trimmedLine);
+                  introHasChords = true;
+              }
+          } else {
+              newLines.push(line);
+          }
+      }
+
+      const campo = (id) => document.getElementById(id);
+      campo('i-content').value = limparTablaturas(newLines.join('\n').trim());
+
+      // Título, artista, tom e capotraste: no "Puxar" são sempre preenchidos;
+      // no "Colar" só mudam quando a cifra copiada traz essa informação.
+      const tituloFinal = titleStr !== null ? titleStr : (web ? 'Nova Música' : null);
+      if (tituloFinal !== null) campo('i-title').value = tituloFinal;
+      const artistaFinal = artistStr !== null ? artistStr : (web ? '' : null);
+      if (artistaFinal !== null) campo('i-artist').value = artistaFinal;
+      const tomFinal = tomStr !== null ? tomStr : (web ? '' : null);
+      if (tomFinal !== null) campo('i-tone').value = tomFinal;
+      const capoFinal = capoStr !== null ? capoStr : (web ? '' : null);
+      if (capoFinal !== null) campo('i-capo').value = capoFinal;
+      if (web || introHasChords) campo('i-intro').value = introChords.join('\n').trim();
+
+      songs[currentIndex].transposeSteps = 0;
+      document.getElementById('i-transpose-val').innerText = '0';
+      document.getElementById('i-transpose-val').style.color = '#0284c7';
+
+      saveCurrentSong();
+  }
+
   async function fetchCifraWeb() {
       let urlInput = document.getElementById('i-cifra').value.trim();
       const btn = document.getElementById('btn-fetch');
@@ -2255,100 +2363,81 @@ body.palco-ativo {
 
           const { doc, containerCifra } = await Promise.any(fetchPromises);
           clearTimeout(timeoutId);
-
-          let titleStr = "Nova Música", artistStr = "", tomStr = "", capoStr = "";
-          
-          const h1El = doc.querySelector('h1.t1, .cifra h1, h1, .titulo-musica');
-          const h2El = doc.querySelector('h2.t3, .cifra h2, h2, h2.artista, .nome-artista');
-          const pageTitle = doc.querySelector('title');
-
-          if (h1El && h1El.textContent.trim()) {
-              titleStr = h1El.textContent.trim();
-              if (h2El && h2El.textContent.trim()) artistStr = h2El.textContent.trim();
-          } else if (pageTitle && pageTitle.textContent.includes('-')) {
-              let parts = pageTitle.textContent.split('-');
-              if (parts.length >= 2) {
-                  titleStr = parts[0].trim();
-                  artistStr = parts[1].replace(/Cifra Club|Cifras|Banana Cifras|\|/gi, '').trim();
-              }
-          }
-          
-          function extractText(el) {
-              let clone = el.cloneNode(true);
-              clone.querySelectorAll('.sr-only, script, style, [style*="display:none"], [style*="display: none"], .tablature, .tab, .ads, .btn, .banner, iframe, ins').forEach(e => e.remove());
-              clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
-              clone.querySelectorAll('div, p, article, section').forEach(block => { block.prepend('\n'); block.append('\n'); });
-              return clone.textContent.replace(/[\u200B-\u200D\uFEFF]/g, '');
-          }
-
-          const fullBodyText = extractText(doc.body);
-          const tomRegex = fullBodyText.match(/Tom:\s*([A-G][#b]?m?)/i);
-          if (tomRegex && tomRegex[1]) tomStr = tomRegex[1].trim();
-
-          const capoRegex = fullBodyText.match(/Capotraste(?: na)? (\d+)ª? casa/i);
-          if (capoRegex && capoRegex[1]) capoStr = capoRegex[1].trim();
-          
-          let rawCifra = extractText(containerCifra).replace(/\r/g, '').replace(/\n{3,}/g, '\n\n');
-
-          let lines = rawCifra.split('\n');
-          let newLines = [];
-          let inIntroBlock = false;
-          let introChords = [];
-          let introHasChords = false;
-
-          for (let line of lines) {
-              let trimmedLine = line.trim();
-              let upperLine = trimmedLine.toUpperCase();
-              let matchIntro = trimmedLine.match(/^[\{\[\(]?(?:INTRO|INTRODUÇÃO)[\}\]\)\.\:-]?\s*(.*)/i);
-              
-              if (matchIntro) {
-                  inIntroBlock = true;
-                  let inlineChords = matchIntro[1].trim();
-                  if (inlineChords) {
-                      introChords.push(inlineChords);
-                      introHasChords = true;
-                  }
-                  continue;
-              }
-              
-              if (inIntroBlock) {
-                  if (upperLine.startsWith('[')) {
-                      inIntroBlock = false;
-                      newLines.push(line);
-                  } else if (trimmedLine === '') {
-                      if (introHasChords) {
-                          inIntroBlock = false;
-                          newLines.push(line);
-                      }
-                  } else {
-                      introChords.push(trimmedLine);
-                      introHasChords = true;
-                  }
-              } else {
-                  newLines.push(line);
-              }
-          }
-
-          document.getElementById('i-content').value = limparTablaturas(newLines.join('\n').trim()); 
-          document.getElementById('i-title').value = titleStr;
-          document.getElementById('i-artist').value = artistStr;
-          document.getElementById('i-tone').value = tomStr;
-          document.getElementById('i-capo').value = capoStr || '';
-          document.getElementById('i-intro').value = introChords.join('\n').trim();
-          
-          songs[currentIndex].transposeSteps = 0;
-          document.getElementById('i-transpose-val').innerText = '0';
-          document.getElementById('i-transpose-val').style.color = '#0284c7';
-          
-          saveCurrentSong();
+          preencherCifraImportada(doc, containerCifra, 'web');
           alert("✅ Cifra extraída com sucesso!");
 
       } catch (error) {
           console.error(error);
-          alert("⚠️ Falha ao puxar cifra via web. O site de origem barrou a extração.\n\nSolução Imediata: Abra a cifra no navegador, copie todo o texto da tela e cole diretamente na caixa 'Letra e Cifras' abaixo. O App limpará a sujeira automaticamente.");
+          alert("⚠️ Não consegui puxar a cifra automaticamente. O site bloqueou ou não respondeu à leitura automática.\n\nComo importar: abra a cifra no navegador, copie o conteúdo (selecione o texto e toque em Copiar; no computador, use Ctrl+A e Ctrl+C) e volte ao app para tocar em Colar.");
       } finally {
           btn.innerHTML = originalText;
           btn.disabled = false;
+      }
+  }
+
+  /* ==========================================
+     BOTÃO COLAR: IMPORTA A CIFRA QUE O USUÁRIO COPIOU NO NAVEGADOR
+     O app só lê a área de transferência do próprio usuário; não acessa o site.
+     ========================================== */
+  async function colarCifraDaAreaDeTransferencia() {
+      let html = '', texto = '';
+      try {
+          if (navigator.clipboard && navigator.clipboard.read) {
+              const itens = await navigator.clipboard.read();
+              for (const item of itens) {
+                  if (!html && item.types.includes('text/html')) {
+                      html = await (await item.getType('text/html')).text();
+                  }
+                  if (!texto && item.types.includes('text/plain')) {
+                      texto = await (await item.getType('text/plain')).text();
+                  }
+              }
+          } else if (navigator.clipboard && navigator.clipboard.readText) {
+              texto = await navigator.clipboard.readText();
+          } else {
+              throw new Error('Área de transferência indisponível');
+          }
+      } catch (err) {
+          console.error(err);
+          alert("Não consegui ler a área de transferência deste navegador.\n\nToque no campo 'Letra e Cifras', cole o texto copiado e o app limpará a sujeira automaticamente.");
+          return;
+      }
+
+      let doc = null, containerCifra = null;
+
+      // 1) HTML copiado da página da cifra: dá para ler título, artista, tom e letra
+      if (html) {
+          const copiado = new DOMParser().parseFromString(html, 'text/html');
+          const achado = copiado.querySelector('.cifra_cnt pre, .cifra pre, pre, .cifra_cnt, .cifra, #cifra_cnt, [data-testid="cifra"], #core-cifra, .core-cifra, #cifra');
+          if (achado && achado.textContent.trim().length >= 50) {
+              doc = copiado;
+              containerCifra = achado;
+          }
+      }
+
+      // 2) Só texto: o conteúdo copiado vira a letra e as cifras
+      if (!doc) {
+          const limpo = texto.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\r/g, '').replace(/\u00A0/g, ' ')
+              .replace(/^(?:[ \t]*\n)+/, '').replace(/\s+$/, '');
+          if (limpo.trim().length < 50) {
+              alert("Não encontrei uma cifra na área de transferência.\n\nNo navegador, selecione o texto da cifra, toque em Copiar e volte ao app para tocar em Colar.");
+              return;
+          }
+          doc = document.implementation.createHTMLDocument('');
+          containerCifra = doc.createElement('pre');
+          containerCifra.textContent = limpo;
+          doc.body.appendChild(containerCifra);
+      }
+
+      const conteudoAtual = document.getElementById('i-content').value.trim();
+      if (conteudoAtual && !(await customConfirm("Substituir a letra e as cifras atuais pela cifra copiada?"))) return;
+
+      try {
+          preencherCifraImportada(doc, containerCifra, 'colar');
+          alert("✅ Cifra colada com sucesso!");
+      } catch (err) {
+          console.error(err);
+          alert("Não consegui organizar o texto copiado. Tente copiar a cifra de novo.");
       }
   }
 
