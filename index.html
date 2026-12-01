@@ -699,6 +699,126 @@
     flex-shrink: 0;
     text-align: left;
     overflow: visible;
+    perspective: 2200px;
+    -webkit-perspective: 2200px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* EFEITO VIRAR PÁGINA (ESTILO LIVRO / KINDLE) NO MODO PALCO */
+.stage-content.is-turning-page {
+    overflow: hidden !important;
+    cursor: grabbing !important;
+}
+.stage-content.is-turning-page * {
+    cursor: grabbing !important;
+}
+.stage-page-slot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.stage-page-under {
+    z-index: 1;
+    transform: translateZ(0);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+}
+.stage-overlay.reading-mode .stage-page-under {
+    box-shadow: none;
+}
+@media (min-width: 851px) {
+    .stage-overlay.reading-mode .stage-page-under {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+}
+.stage-under-shadow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.14) 36%, rgba(0, 0, 0, 0) 78%);
+    opacity: 0;
+    will-change: opacity;
+}
+.stage-overlay.dark-mode .stage-under-shadow {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.28) 38%, rgba(0, 0, 0, 0) 80%);
+}
+.stage-page-turn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    transform-origin: left center;
+    -webkit-transform-origin: left center;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    will-change: transform, opacity;
+    pointer-events: none;
+}
+.stage-page-front,
+.stage-page-back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+}
+.stage-page-front {
+    transform: rotateY(0deg);
+    background: white;
+}
+.stage-overlay.dark-mode .stage-page-front {
+    background: #121212;
+}
+.stage-page-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(to left, #cbd5e1 0%, #f8fafc 26%, #f1f5f9 100%);
+    box-shadow: inset -18px 0 28px rgba(0, 0, 0, 0.12);
+}
+.stage-overlay.dark-mode .stage-page-back {
+    background: linear-gradient(to left, #0f172a 0%, #1e293b 28%, #18181b 100%);
+    box-shadow: inset -18px 0 28px rgba(0, 0, 0, 0.45);
+}
+.stage-turn-lighting {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.08) 0%,
+        rgba(255, 255, 255, 0.16) 42%,
+        rgba(0, 0, 0, 0.18) 100%
+    );
+    opacity: 0;
+    will-change: opacity;
+}
+.stage-overlay.dark-mode .stage-turn-lighting {
+    background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.18) 0%,
+        rgba(255, 255, 255, 0.08) 42%,
+        rgba(0, 0, 0, 0.34) 100%
+    );
+}
+.stage-page-spine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 16px;
+    pointer-events: none;
+    z-index: 6;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0));
+    opacity: 0;
+    will-change: opacity;
 }
 
 /* MODO LEITURA (TELA CHEIA) */
@@ -2599,6 +2719,9 @@ body.palco-ativo {
   /* ==========================================
      LÓGICA DO MODO PALCO (SEGUNDA TELA)
      ========================================== */
+  let stageIgnoreNextClickUntil = 0;
+  let stageTurnState = null;
+
   function abrirModoPalco() {
       renderPreview(true); 
       
@@ -2616,6 +2739,7 @@ body.palco-ativo {
   }
 
   function fecharModoPalco() {
+      cancelarViradaPalco();
       document.body.classList.remove('palco-ativo');
       document.getElementById('stage-mode-overlay').classList.remove('show');
       let tooltip = document.getElementById('chord-tooltip');
@@ -2653,119 +2777,552 @@ body.palco-ativo {
   }
 
   function toggleStageSidebar(event) {
-      if (window.stageHasDragged) {
-          setTimeout(() => { window.stageHasDragged = false; }, 50);
-          return;
-      }
+      if (Date.now() < stageIgnoreNextClickUntil) return;
+      if (stageTurnState) return;
       if (event && event.target && (event.target.closest('a') || event.target.closest('button') || event.target.classList.contains('chord'))) return;
       
       const overlay = document.getElementById('stage-mode-overlay');
       overlay.classList.toggle('reading-mode'); 
       
-      setTimeout(ajustarEscalaPalco, 320);
+      setTimeout(() => { if (!stageTurnState) ajustarEscalaPalco(); }, 320);
   }
 
-  function selecionarMusicaPalco(index) {
+  function clonarPaginaA4ParaPalco(index, escala) {
+      const paginasA4 = document.querySelectorAll('#a4-wrapper .a4-page');
+      if (!paginasA4[index]) return null;
+      const paginaClonada = paginasA4[index].cloneNode(true);
+      paginaClonada.classList.remove('hidden-preview');
+      paginaClonada.style.zoom = '';
+      paginaClonada.style.transform = (typeof escala === 'number') ? `scale(${escala})` : 'none';
+      return paginaClonada;
+  }
+
+  function atualizarItemAtivoListaPalco(index, scrollSuave = false) {
+      const items = document.querySelectorAll('.stage-song-item');
+      items.forEach((item, i) => {
+          const isAct = (i === index);
+          item.classList.toggle('active', isAct);
+          if (isAct && scrollSuave && item.scrollIntoView) {
+              item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+      });
+  }
+
+  function calcularEscalaPadraoPalco() {
+      const palcoContent = document.getElementById('stage-content');
+      if (!palcoContent) return stageCurrentScale || 1;
+      const style = window.getComputedStyle(palcoContent);
+      const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      const espacoW = Math.max(100, palcoContent.clientWidth - paddingX);
+      const espacoH = Math.max(100, palcoContent.clientHeight - paddingY);
+      return Math.min(espacoW / A4_WIDTH_PX, espacoH / A4_HEIGHT_PX) * 0.98;
+  }
+
+  function selecionarMusicaPalco(index, options = {}) {
       if (index < 0 || index >= songs.length) return;
+      cancelarViradaPalco();
       currentIndex = index;
       
-      const items = document.querySelectorAll('.stage-song-item');
-      items.forEach((item, i) => item.classList.toggle('active', i === index));
+      atualizarItemAtivoListaPalco(index, !!options.scrollList);
       
-      const paginasA4 = document.querySelectorAll('#a4-wrapper .a4-page');
-      if (paginasA4[index]) {
-          const containerPalco = document.getElementById('stage-a4-container');
-          containerPalco.innerHTML = ''; 
-          
-          const paginaClonada = paginasA4[index].cloneNode(true);
-          paginaClonada.classList.remove('hidden-preview');
-          paginaClonada.style.transform = 'none';
-          paginaClonada.style.zoom = '';
-          
-          containerPalco.appendChild(paginaClonada);
+      const containerPalco = document.getElementById('stage-a4-container');
+      const palcoContent = document.getElementById('stage-content');
+      if (!containerPalco) return;
+
+      const escalaFinal = options.keepScale ? stageCurrentScale : calcularEscalaPadraoPalco();
+      const paginaClonada = clonarPaginaA4ParaPalco(index, escalaFinal);
+      if (!paginaClonada) return;
+
+      containerPalco.innerHTML = '';
+      containerPalco.appendChild(paginaClonada);
+      aplicarEscalaPalco(escalaFinal);
+
+      if (palcoContent && !options.keepScroll) {
+          palcoContent.scrollLeft = 0;
+          palcoContent.scrollTop = 0;
+      }
+
+      if (!options.syncScale) {
           requestAnimationFrame(() => ajustarEscalaPalco());
       }
   }
 
   function aplicarEscalaPalco(escala) {
       const container = document.getElementById('stage-a4-container');
-      const pagina = container ? container.querySelector('.a4-page') : null;
-      if (!container || !pagina) return;
+      if (!container) return;
+      const paginas = container.querySelectorAll('.a4-page');
+      if (!paginas.length) return;
 
       stageCurrentScale = Math.max(0.25, Math.min(3.5, escala));
       container.style.width = Math.floor(A4_WIDTH_PX * stageCurrentScale) + 'px';
       container.style.height = Math.floor(A4_HEIGHT_PX * stageCurrentScale) + 'px';
-      pagina.style.transform = `scale(${stageCurrentScale})`;
+      paginas.forEach(p => { p.style.transform = `scale(${stageCurrentScale})`; });
   }
 
   function ajustarEscalaPalco() {
-      const palcoContent = document.getElementById('stage-content');
       const pagina = document.querySelector('#stage-a4-container .a4-page');
-      if (!palcoContent || !pagina) return;
-      
-      const style = window.getComputedStyle(palcoContent);
-      const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-      const paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      
-      const espacoW = Math.max(100, palcoContent.clientWidth - paddingX);
-      const espacoH = Math.max(100, palcoContent.clientHeight - paddingY);
-
-      const escalaFinal = Math.min(espacoW / A4_WIDTH_PX, espacoH / A4_HEIGHT_PX) * 0.98;
-      aplicarEscalaPalco(escalaFinal);
+      if (!pagina) return;
+      if (stageTurnState) finalizarViradaImediata();
+      aplicarEscalaPalco(calcularEscalaPadraoPalco());
   }
 
   /* ==========================================
-     PAN, ZOOM E ATALHOS DE TECLADO NO MODO PALCO
+     MOTOR DE VIRAR PÁGINA (ESTILO LIVRO / KINDLE) NO MODO PALCO
      ========================================== */
-  window.stageHasDragged = false;
-  let isStageDragging = false;
-  let stageStartX, stageStartY, stageScrollLeft, stageScrollTop;
+  function cancelarViradaPalco() {
+      if (!stageTurnState) return;
+      if (stageTurnState.animFrameId) {
+          cancelAnimationFrame(stageTurnState.animFrameId);
+      }
+      const stageContent = document.getElementById('stage-content');
+      if (stageContent) stageContent.classList.remove('is-turning-page');
+      stageTurnState = null;
+  }
 
+  function finalizarViradaImediata() {
+      if (!stageTurnState) return;
+      const st = stageTurnState;
+      const destino = (st.committing && st.hasTarget) ? st.targetIndex : currentIndex;
+      cancelarViradaPalco();
+      selecionarMusicaPalco(destino, { syncScale: true, scrollList: destino !== currentIndex });
+  }
+
+  function iniciarCamadasVirada(dir) {
+      cancelarViradaPalco();
+
+      const container = document.getElementById('stage-a4-container');
+      const stageContent = document.getElementById('stage-content');
+      if (!container || !stageContent) return null;
+
+      let tooltip = document.getElementById('chord-tooltip');
+      if (tooltip) tooltip.classList.remove('show');
+
+      const targetIndex = currentIndex + dir;
+      const hasTarget = (targetIndex >= 0 && targetIndex < songs.length);
+      const escala = stageCurrentScale || calcularEscalaPadraoPalco();
+
+      const w = Math.floor(A4_WIDTH_PX * escala);
+      const h = Math.floor(A4_HEIGHT_PX * escala);
+      container.style.width = w + 'px';
+      container.style.height = h + 'px';
+      container.innerHTML = '';
+
+      const canScroll = (stageContent.scrollWidth > stageContent.clientWidth + 4) ||
+                        (stageContent.scrollHeight > stageContent.clientHeight + 4);
+      if (!canScroll) {
+          stageContent.classList.add('is-turning-page');
+      }
+
+      // Se estamos na primeira ou última música, prepara efeito elástico sutil
+      if (!hasTarget) {
+          const singleSlot = document.createElement('div');
+          singleSlot.className = 'stage-page-turn';
+          const front = document.createElement('div');
+          front.className = 'stage-page-front';
+          const curPage = clonarPaginaA4ParaPalco(currentIndex, escala);
+          if (curPage) front.appendChild(curPage);
+          const lighting = document.createElement('div');
+          lighting.className = 'stage-turn-lighting';
+          front.appendChild(lighting);
+          singleSlot.appendChild(front);
+          container.appendChild(singleSlot);
+
+          stageTurnState = {
+              dir,
+              hasTarget: false,
+              targetIndex: currentIndex,
+              progress: 0,
+              committing: false,
+              animFrameId: null,
+              turnEl: singleSlot,
+              lightingEl: lighting,
+              spineEl: null,
+              underShadowEl: null
+          };
+          atualizarVisualVirada(0);
+          return stageTurnState;
+      }
+
+      // dir === 1 (próxima): próxima página fica por baixo, atual vira por cima para a esquerda
+      // dir === -1 (anterior): atual fica por baixo, anterior volta da esquerda por cima
+      const underIdx = (dir === 1) ? targetIndex : currentIndex;
+      const turnIdx  = (dir === 1) ? currentIndex : targetIndex;
+
+      const underSlot = document.createElement('div');
+      underSlot.className = 'stage-page-slot stage-page-under';
+      const underPage = clonarPaginaA4ParaPalco(underIdx, escala);
+      if (underPage) underSlot.appendChild(underPage);
+      const underShadow = document.createElement('div');
+      underShadow.className = 'stage-under-shadow';
+      underSlot.appendChild(underShadow);
+
+      const turnSlot = document.createElement('div');
+      turnSlot.className = 'stage-page-turn';
+
+      const front = document.createElement('div');
+      front.className = 'stage-page-front';
+      const turnPage = clonarPaginaA4ParaPalco(turnIdx, escala);
+      if (turnPage) front.appendChild(turnPage);
+      const lighting = document.createElement('div');
+      lighting.className = 'stage-turn-lighting';
+      const spine = document.createElement('div');
+      spine.className = 'stage-page-spine';
+      front.appendChild(lighting);
+      front.appendChild(spine);
+
+      const back = document.createElement('div');
+      back.className = 'stage-page-back';
+
+      turnSlot.appendChild(front);
+      turnSlot.appendChild(back);
+
+      container.appendChild(underSlot);
+      container.appendChild(turnSlot);
+
+      stageTurnState = {
+          dir,
+          hasTarget: true,
+          targetIndex,
+          progress: 0,
+          committing: false,
+          animFrameId: null,
+          turnEl: turnSlot,
+          lightingEl: lighting,
+          spineEl: spine,
+          underShadowEl: underShadow
+      };
+
+      atualizarVisualVirada(0);
+      return stageTurnState;
+  }
+
+  function atualizarVisualVirada(progress) {
+      if (!stageTurnState) return;
+      const st = stageTurnState;
+      const p = Math.max(0, Math.min(1, progress));
+      st.progress = p;
+
+      if (!st.hasTarget) {
+          // Resistência elástica suave indicando início ou fim do repertório
+          if (st.dir === 1) {
+              const theta = Math.pow(p, 0.7) * 14;
+              st.turnEl.style.transform = `rotateY(${-theta.toFixed(2)}deg)`;
+              if (st.lightingEl) st.lightingEl.style.opacity = (theta / 45).toFixed(3);
+          } else {
+              const nudge = Math.pow(p, 0.7) * 18;
+              st.turnEl.style.transform = `translateX(${nudge.toFixed(1)}px)`;
+          }
+          return;
+      }
+
+      // Curva natural de virada 3D: 0° (fechada) até 125° (aberta para a esquerda)
+      const theta = (st.dir === 1)
+          ? Math.pow(p, 0.85) * 125
+          : Math.pow(1 - p, 0.85) * 125;
+
+      const rad = theta * Math.PI / 180;
+      const sinT = Math.sin(Math.min(rad, Math.PI));
+      const leafOpacity = (theta <= 95) ? 1 : Math.max(0, 1 - (theta - 95) / 30);
+
+      st.turnEl.style.transform = `rotateY(${-theta.toFixed(2)}deg)`;
+      st.turnEl.style.opacity = leafOpacity.toFixed(3);
+
+      if (st.lightingEl) {
+          st.lightingEl.style.opacity = Math.min(1, sinT * 0.95).toFixed(3);
+      }
+      if (st.spineEl) {
+          st.spineEl.style.opacity = Math.min(1, sinT).toFixed(3);
+      }
+      if (st.underShadowEl) {
+          const shadowBase = (theta >= 95) ? 0 : Math.max(0, 1 - theta / 95);
+          const fadeInStart = (theta < 8) ? (theta / 8) : 1;
+          st.underShadowEl.style.opacity = (shadowBase * fadeInStart).toFixed(3);
+      }
+  }
+
+  function concluirAnimacaoVirada(shouldCommit) {
+      if (!stageTurnState) return;
+      const st = stageTurnState;
+      const commit = !!(shouldCommit && st.hasTarget);
+      st.committing = commit;
+
+      const startP = st.progress;
+      const endP = commit ? 1 : 0;
+      const delta = Math.abs(endP - startP);
+      const duration = Math.max(130, Math.min(340, delta * 360));
+      const startTime = performance.now();
+
+      if (st.animFrameId) cancelAnimationFrame(st.animFrameId);
+
+      function step(now) {
+          if (stageTurnState !== st) return;
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          atualizarVisualVirada(startP + (endP - startP) * eased);
+
+          if (t < 1) {
+              st.animFrameId = requestAnimationFrame(step);
+          } else {
+              const destino = commit ? st.targetIndex : currentIndex;
+              cancelarViradaPalco();
+              selecionarMusicaPalco(destino, {
+                  syncScale: true,
+                  keepScale: !commit,
+                  keepScroll: !commit,
+                  scrollList: commit
+              });
+          }
+      }
+
+      st.animFrameId = requestAnimationFrame(step);
+  }
+
+  function virarPaginaPalco(dir) {
+      if (!document.body.classList.contains('palco-ativo')) return;
+      if (stageTurnState) finalizarViradaImediata();
+
+      const targetIndex = currentIndex + dir;
+      if (targetIndex < 0 || targetIndex >= songs.length) return;
+
+      const st = iniciarCamadasVirada(dir);
+      if (!st) return;
+      concluirAnimacaoVirada(true);
+  }
+
+  /* ==========================================
+     GESTOS (TOQUE + MOUSE), PAN, ZOOM E ATALHOS NO MODO PALCO
+     ========================================== */
   document.addEventListener('DOMContentLoaded', () => {
       const stageContent = document.getElementById('stage-content');
-      
-      stageContent.addEventListener('mousedown', (e) => {
-          if (e.target.closest('a') || e.target.closest('button') || e.target.classList.contains('chord')) return;
-          e.preventDefault(); 
-          
-          isStageDragging = true;
-          window.stageHasDragged = false;
-          stageContent.style.cursor = 'grabbing';
-          
-          stageStartX = e.pageX - stageContent.offsetLeft;
-          stageStartY = e.pageY - stageContent.offsetTop;
-          stageScrollLeft = stageContent.scrollLeft;
-          stageScrollTop = stageContent.scrollTop;
-      });
+      if (!stageContent) return;
 
-      stageContent.addEventListener('mousemove', (e) => {
-          if (!isStageDragging) return;
-          e.preventDefault();
-          
-          const x = e.pageX - stageContent.offsetLeft;
-          const y = e.pageY - stageContent.offsetTop;
-          
-          if (Math.abs(x - stageStartX) > 5 || Math.abs(y - stageStartY) > 5) {
-              window.stageHasDragged = true;
-          }
-          
-          if (window.stageHasDragged) {
-              stageContent.scrollLeft = stageScrollLeft - ((x - stageStartX) * 1.4);
-              stageContent.scrollTop = stageScrollTop - ((y - stageStartY) * 1.4);
-          }
-      });
-
-      const stopDragging = () => {
-          isStageDragging = false;
-          stageContent.style.cursor = 'pointer';
+      const isInteractiveTarget = (target) => {
+          return !!(target && (
+              target.closest('a') ||
+              target.closest('button') ||
+              target.closest('#chord-tooltip') ||
+              target.classList.contains('chord')
+          ));
       };
-      
-      stageContent.addEventListener('mouseup', stopDragging);
-      stageContent.addEventListener('mouseleave', stopDragging);
 
+      const getTurnDistance = () => {
+          const container = document.getElementById('stage-a4-container');
+          const baseW = container ? container.clientWidth : stageContent.clientWidth;
+          return Math.max(200, Math.min(baseW * 0.82, 520));
+      };
+
+      const podeVirarHorizontal = (dx) => {
+          const canScrollX = stageContent.scrollWidth > stageContent.clientWidth + 4;
+          if (!canScrollX) return true;
+          if (dx < 0 && stageContent.scrollLeft >= stageContent.scrollWidth - stageContent.clientWidth - 2) return true;
+          if (dx > 0 && stageContent.scrollLeft <= 2) return true;
+          return false;
+      };
+
+      // ---- 1) COMPUTADOR: SEGURAR BOTÃO ESQUERDO DO MOUSE E ARRASTAR ----
+      let mouseSession = null;
+
+      const onWindowMouseMove = (e) => {
+          if (!mouseSession) return;
+          e.preventDefault();
+
+          const dx = e.clientX - mouseSession.startX;
+          const dy = e.clientY - mouseSession.startY;
+          const now = performance.now();
+          const dt = Math.max(1, now - mouseSession.lastTime);
+          mouseSession.velocity = (e.clientX - mouseSession.lastX) / dt;
+          mouseSession.lastX = e.clientX;
+          mouseSession.lastTime = now;
+
+          if (mouseSession.mode === 'pending') {
+              if (Math.hypot(dx, dy) < 8) return;
+
+              stageIgnoreNextClickUntil = Date.now() + 300;
+              let tooltip = document.getElementById('chord-tooltip');
+              if (tooltip) tooltip.classList.remove('show');
+
+              const horizontalDominant = Math.abs(dx) >= Math.abs(dy) * 1.1;
+              if (horizontalDominant && podeVirarHorizontal(dx)) {
+                  mouseSession.mode = 'turn';
+                  const dir = dx < 0 ? 1 : -1;
+                  iniciarCamadasVirada(dir);
+                  stageContent.style.cursor = 'grabbing';
+              } else {
+                  const canScrollX = stageContent.scrollWidth > stageContent.clientWidth + 4;
+                  const canScrollY = stageContent.scrollHeight > stageContent.clientHeight + 4;
+                  if (canScrollX || canScrollY) {
+                      mouseSession.mode = 'pan';
+                      stageContent.style.cursor = 'grabbing';
+                  } else {
+                      mouseSession.mode = 'ignore';
+                  }
+              }
+          }
+
+          if (mouseSession.mode === 'turn') {
+              if (Math.abs(dx) >= 4) {
+                  const desiredDir = dx < 0 ? 1 : -1;
+                  if (!stageTurnState || stageTurnState.dir !== desiredDir) {
+                      iniciarCamadasVirada(desiredDir);
+                  }
+                  const progress = Math.abs(dx) / getTurnDistance();
+                  atualizarVisualVirada(progress);
+              } else if (stageTurnState) {
+                  atualizarVisualVirada(0);
+              }
+          } else if (mouseSession.mode === 'pan') {
+              stageContent.scrollLeft = mouseSession.scrollLeft - (dx * 1.35);
+              stageContent.scrollTop = mouseSession.scrollTop - (dy * 1.35);
+          }
+      };
+
+      const finishMouseSession = (cancelled = false) => {
+          if (!mouseSession) return;
+          const session = mouseSession;
+          mouseSession = null;
+
+          window.removeEventListener('mousemove', onWindowMouseMove);
+          window.removeEventListener('mouseup', onWindowMouseUp);
+          window.removeEventListener('blur', onWindowBlur);
+          stageContent.style.cursor = 'pointer';
+
+          if (session.mode === 'turn' && stageTurnState) {
+              stageIgnoreNextClickUntil = Date.now() + 300;
+              const totalDx = session.lastX - session.startX;
+              const velInDir = (stageTurnState.dir === 1) ? -session.velocity : session.velocity;
+              const shouldCommit = !cancelled && (
+                  stageTurnState.progress >= 0.22 ||
+                  (velInDir > 0.30 && Math.abs(totalDx) >= 32)
+              );
+              concluirAnimacaoVirada(shouldCommit);
+          } else if (session.mode === 'pan' || session.mode === 'ignore') {
+              stageIgnoreNextClickUntil = Date.now() + 300;
+          }
+      };
+
+      const onWindowMouseUp = () => finishMouseSession(false);
+      const onWindowBlur = () => finishMouseSession(true);
+
+      stageContent.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return; // Somente botão esquerdo do mouse
+          if (isInteractiveTarget(e.target)) return;
+          if (stageTurnState) finalizarViradaImediata();
+
+          e.preventDefault();
+          mouseSession = {
+              mode: 'pending',
+              startX: e.clientX,
+              startY: e.clientY,
+              lastX: e.clientX,
+              lastTime: performance.now(),
+              velocity: 0,
+              scrollLeft: stageContent.scrollLeft,
+              scrollTop: stageContent.scrollTop
+          };
+
+          window.addEventListener('mousemove', onWindowMouseMove);
+          window.addEventListener('mouseup', onWindowMouseUp);
+          window.addEventListener('blur', onWindowBlur);
+      });
+
+      // ---- 2) CELULAR E TABLET: PASSAR O DEDO PARA VIRAR PÁGINA ----
+      let touchSession = null;
+
+      stageContent.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) {
+              if (touchSession && touchSession.mode === 'turn') {
+                  concluirAnimacaoVirada(false);
+              }
+              touchSession = null;
+              return;
+          }
+          if (isInteractiveTarget(e.target)) return;
+          if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+          if (stageTurnState) finalizarViradaImediata();
+
+          const t = e.touches[0];
+          touchSession = {
+              mode: 'pending',
+              startX: t.clientX,
+              startY: t.clientY,
+              lastX: t.clientX,
+              lastTime: performance.now(),
+              velocity: 0
+          };
+      }, { passive: true });
+
+      stageContent.addEventListener('touchmove', (e) => {
+          if (!touchSession) return;
+          if (e.touches.length !== 1) {
+              if (touchSession.mode === 'turn') concluirAnimacaoVirada(false);
+              touchSession = null;
+              return;
+          }
+
+          const t = e.touches[0];
+          const dx = t.clientX - touchSession.startX;
+          const dy = t.clientY - touchSession.startY;
+          const now = performance.now();
+          const dt = Math.max(1, now - touchSession.lastTime);
+          touchSession.velocity = (t.clientX - touchSession.lastX) / dt;
+          touchSession.lastX = t.clientX;
+          touchSession.lastTime = now;
+
+          if (touchSession.mode === 'pending') {
+              if (Math.hypot(dx, dy) < 10) return;
+
+              if (Math.abs(dx) > Math.abs(dy) * 1.15 && podeVirarHorizontal(dx)) {
+                  touchSession.mode = 'turn';
+                  stageIgnoreNextClickUntil = Date.now() + 350;
+                  const dir = dx < 0 ? 1 : -1;
+                  iniciarCamadasVirada(dir);
+              } else {
+                  touchSession = null;
+                  return;
+              }
+          }
+
+          if (touchSession.mode === 'turn') {
+              e.preventDefault();
+              if (Math.abs(dx) >= 4) {
+                  const desiredDir = dx < 0 ? 1 : -1;
+                  if (!stageTurnState || stageTurnState.dir !== desiredDir) {
+                      iniciarCamadasVirada(desiredDir);
+                  }
+                  const progress = Math.abs(dx) / getTurnDistance();
+                  atualizarVisualVirada(progress);
+              } else if (stageTurnState) {
+                  atualizarVisualVirada(0);
+              }
+          }
+      }, { passive: false });
+
+      const finishTouchSession = (cancelled = false) => {
+          if (!touchSession) return;
+          const session = touchSession;
+          touchSession = null;
+
+          if (session.mode === 'turn' && stageTurnState) {
+              stageIgnoreNextClickUntil = Date.now() + 350;
+              const totalDx = session.lastX - session.startX;
+              const velInDir = (stageTurnState.dir === 1) ? -session.velocity : session.velocity;
+              const shouldCommit = !cancelled && (
+                  stageTurnState.progress >= 0.22 ||
+                  (velInDir > 0.30 && Math.abs(totalDx) >= 32)
+              );
+              concluirAnimacaoVirada(shouldCommit);
+          }
+      };
+
+      stageContent.addEventListener('touchend', () => finishTouchSession(false), { passive: true });
+      stageContent.addEventListener('touchcancel', () => finishTouchSession(true), { passive: true });
+
+      // ---- 3) ZOOM COM RODINHA DO MOUSE NO COMPUTADOR ----
       stageContent.addEventListener('wheel', (e) => {
           if (!document.documentElement.classList.contains('is-desktop')) return; 
           e.preventDefault(); 
+          if (stageTurnState) finalizarViradaImediata();
           
           const zoomDirection = Math.sign(e.deltaY);
           const novoZoom = stageCurrentScale + (zoomDirection < 0 ? 0.1 : -0.1);
@@ -2781,9 +3338,11 @@ body.palco-ativo {
       }
       if (document.body.classList.contains('palco-ativo') && document.activeElement.id !== 'i-stage-search') {
           if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-              if (currentIndex < songs.length - 1) selecionarMusicaPalco(currentIndex + 1);
+              e.preventDefault();
+              virarPaginaPalco(1);
           } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-              if (currentIndex > 0) selecionarMusicaPalco(currentIndex - 1);
+              e.preventDefault();
+              virarPaginaPalco(-1);
           }
       }
   });
