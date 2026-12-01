@@ -685,13 +685,25 @@
 
 .stage-content {
     flex: 1; height: 100%; 
-    overflow: auto;
+    overflow: hidden;
     display: flex;
-    padding: 16px; cursor: pointer; transition: padding 0.25s ease;
+    padding: 16px; cursor: grab; transition: padding 0.25s ease;
     -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y pinch-zoom;
+    position: relative;
+}
+.stage-content.is-zoomed {
+    overflow: auto;
+    touch-action: pan-x pan-y pinch-zoom;
     -webkit-overflow-scrolling: touch;
 }
-.stage-content * { cursor: pointer; } 
+.stage-content.is-sliding {
+    overflow: hidden !important;
+    cursor: grabbing !important;
+}
+.stage-content * { cursor: inherit; }
+.stage-content a, .stage-content button, .stage-content .chord { cursor: pointer; }
+.stage-content.is-sliding * { cursor: grabbing !important; }
 
 #stage-a4-container { 
     position: relative;
@@ -699,126 +711,81 @@
     flex-shrink: 0;
     text-align: left;
     overflow: visible;
-    perspective: 2200px;
-    -webkit-perspective: 2200px;
     user-select: none;
     -webkit-user-select: none;
 }
 
-/* EFEITO VIRAR PÁGINA (ESTILO LIVRO / KINDLE) NO MODO PALCO */
-.stage-content.is-turning-page {
-    overflow: hidden !important;
-    cursor: grabbing !important;
+/* CARROSSEL HORIZONTAL FLUIDO (ESTILO APPLE LIVROS / IPAD) */
+.stage-carousel-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+    will-change: transform;
 }
-.stage-content.is-turning-page * {
-    cursor: grabbing !important;
-}
-.stage-page-slot {
+.stage-slide-slot {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     overflow: hidden;
-}
-.stage-page-under {
-    z-index: 1;
-    transform: translateZ(0);
+    border-radius: 2px;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
-}
-.stage-overlay.reading-mode .stage-page-under {
-    box-shadow: none;
-}
-@media (min-width: 851px) {
-    .stage-overlay.reading-mode .stage-page-under {
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-    }
-}
-.stage-under-shadow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 5;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.14) 36%, rgba(0, 0, 0, 0) 78%);
-    opacity: 0;
-    will-change: opacity;
-}
-.stage-overlay.dark-mode .stage-under-shadow {
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.28) 38%, rgba(0, 0, 0, 0) 80%);
-}
-.stage-page-turn {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 2;
-    transform-origin: left center;
-    -webkit-transform-origin: left center;
-    transform-style: preserve-3d;
-    -webkit-transform-style: preserve-3d;
-    will-change: transform, opacity;
-    pointer-events: none;
-}
-.stage-page-front,
-.stage-page-back {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    overflow: hidden;
-}
-.stage-page-front {
-    transform: rotateY(0deg);
+    transition: box-shadow 0.16s ease;
     background: white;
 }
-.stage-overlay.dark-mode .stage-page-front {
+.stage-overlay.dark-mode .stage-slide-slot {
     background: #121212;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
 }
-.stage-page-back {
-    transform: rotateY(180deg);
-    background: linear-gradient(to left, #cbd5e1 0%, #f8fafc 26%, #f1f5f9 100%);
-    box-shadow: inset -18px 0 28px rgba(0, 0, 0, 0.12);
+.stage-slide-slot .a4-page {
+    box-shadow: none !important;
+    margin: 0 !important;
 }
-.stage-overlay.dark-mode .stage-page-back {
-    background: linear-gradient(to left, #0f172a 0%, #1e293b 28%, #18181b 100%);
-    box-shadow: inset -18px 0 28px rgba(0, 0, 0, 0.45);
-}
-.stage-turn-lighting {
-    position: absolute;
-    inset: 0;
+.stage-slot-side {
+    visibility: hidden;
     pointer-events: none;
-    z-index: 5;
-    background: linear-gradient(
-        to right,
-        rgba(0, 0, 0, 0.08) 0%,
-        rgba(255, 255, 255, 0.16) 42%,
-        rgba(0, 0, 0, 0.18) 100%
-    );
-    opacity: 0;
-    will-change: opacity;
 }
-.stage-overlay.dark-mode .stage-turn-lighting {
-    background: linear-gradient(
-        to right,
-        rgba(0, 0, 0, 0.18) 0%,
-        rgba(255, 255, 255, 0.08) 42%,
-        rgba(0, 0, 0, 0.34) 100%
-    );
+.stage-content.is-zoomed:not(.is-sliding) .stage-slot-side {
+    display: none;
 }
-.stage-page-spine {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 16px;
+.stage-content.is-sliding .stage-slot-side {
+    display: block;
+    visibility: visible;
+}
+.stage-overlay.reading-mode .stage-slide-slot {
+    box-shadow: none;
+    border-radius: 0;
+}
+#stage-a4-container img {
     pointer-events: none;
-    z-index: 6;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0));
-    opacity: 0;
-    will-change: opacity;
+    -webkit-user-drag: none;
+}
+@media (max-width: 850px) {
+    .stage-overlay.reading-mode.is-sliding-bg {
+        background: #cbd5e1 !important;
+        transition: background 0.12s ease;
+    }
+    .stage-overlay.dark-mode.reading-mode.is-sliding-bg {
+        background: #020617 !important;
+        transition: background 0.12s ease;
+    }
+    .stage-overlay.reading-mode.is-sliding-bg .stage-slide-slot {
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
+    }
+    .stage-overlay.dark-mode.reading-mode.is-sliding-bg .stage-slide-slot {
+        box-shadow: 0 6px 28px rgba(0, 0, 0, 0.7);
+    }
+}
+@media (min-width: 851px) {
+    .stage-overlay.reading-mode .stage-slide-slot {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    }
+    .stage-overlay.dark-mode.reading-mode .stage-slide-slot {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
 }
 
 /* MODO LEITURA (TELA CHEIA) */
@@ -1124,6 +1091,11 @@ body.palco-ativo {
 
   document.addEventListener('click', function(e) {
       if (e.target.classList.contains('chord')) {
+          if (typeof stageIgnoreNextClickUntil !== 'undefined' && Date.now() < stageIgnoreNextClickUntil) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+          }
           e.preventDefault();
           e.stopPropagation();
           mostrarAcorde(e.target.innerText.trim(), e.target);
@@ -2720,7 +2692,20 @@ body.palco-ativo {
      LÓGICA DO MODO PALCO (SEGUNDA TELA)
      ========================================== */
   let stageIgnoreNextClickUntil = 0;
-  let stageTurnState = null;
+  let stageCarousel = {
+      track: null,
+      prevSlot: null,
+      currSlot: null,
+      nextSlot: null,
+      stride: 0,
+      pageW: 0,
+      pageH: 0,
+      fitScale: 1,
+      dx: 0,
+      animating: false,
+      pendingTarget: null,
+      snapTimer: null
+  };
 
   function abrirModoPalco() {
       renderPreview(true); 
@@ -2729,7 +2714,7 @@ body.palco-ativo {
       
       const overlay = document.getElementById('stage-mode-overlay');
       overlay.classList.add('show');
-      overlay.classList.remove('reading-mode'); 
+      overlay.classList.remove('reading-mode', 'is-sliding-bg'); 
       overlay.classList.toggle('dark-mode', isDarkMode);
       
       document.getElementById('i-stage-search').value = '';
@@ -2739,9 +2724,12 @@ body.palco-ativo {
   }
 
   function fecharModoPalco() {
-      cancelarViradaPalco();
+      finalizarSlidePalcoImediato(false);
       document.body.classList.remove('palco-ativo');
-      document.getElementById('stage-mode-overlay').classList.remove('show');
+      const overlay = document.getElementById('stage-mode-overlay');
+      if (overlay) overlay.classList.remove('show', 'is-sliding-bg');
+      const stageContent = document.getElementById('stage-content');
+      if (stageContent) stageContent.classList.remove('is-sliding', 'is-zoomed');
       let tooltip = document.getElementById('chord-tooltip');
       if (tooltip) tooltip.classList.remove('show');
       selectSong(currentIndex);
@@ -2770,7 +2758,7 @@ body.palco-ativo {
           
           div.onclick = (e) => {
               e.stopPropagation();
-              selecionarMusicaPalco(index);
+              selecionarMusicaPalco(index, { scrollList: false });
           };
           list.appendChild(div);
       });
@@ -2778,13 +2766,15 @@ body.palco-ativo {
 
   function toggleStageSidebar(event) {
       if (Date.now() < stageIgnoreNextClickUntil) return;
-      if (stageTurnState) return;
+      if (stageCarousel.animating) return;
       if (event && event.target && (event.target.closest('a') || event.target.closest('button') || event.target.classList.contains('chord'))) return;
       
       const overlay = document.getElementById('stage-mode-overlay');
       overlay.classList.toggle('reading-mode'); 
       
-      setTimeout(() => { if (!stageTurnState) ajustarEscalaPalco(); }, 320);
+      setTimeout(() => {
+          if (!stageCarousel.animating) ajustarEscalaPalco();
+      }, 320);
   }
 
   function clonarPaginaA4ParaPalco(index, escala) {
@@ -2793,7 +2783,7 @@ body.palco-ativo {
       const paginaClonada = paginasA4[index].cloneNode(true);
       paginaClonada.classList.remove('hidden-preview');
       paginaClonada.style.zoom = '';
-      paginaClonada.style.transform = (typeof escala === 'number') ? `scale(${escala})` : 'none';
+      paginaClonada.style.transform = `scale(${escala})`;
       return paginaClonada;
   }
 
@@ -2819,305 +2809,354 @@ body.palco-ativo {
       return Math.min(espacoW / A4_WIDTH_PX, espacoH / A4_HEIGHT_PX) * 0.98;
   }
 
+  function calcularStridePalco(pageW) {
+      const palcoContent = document.getElementById('stage-content');
+      const viewW = palcoContent ? palcoContent.clientWidth : window.innerWidth;
+      const gap = (window.innerWidth > 850) ? 28 : 16;
+      return Math.max(pageW + gap, Math.ceil((viewW + pageW) / 2) + 8);
+  }
+
+  function atualizarEstadoZoomPalco() {
+      const stageContent = document.getElementById('stage-content');
+      if (!stageContent) return;
+      const fit = calcularEscalaPadraoPalco();
+      stageCarousel.fitScale = fit;
+      const zoomed = (stageCurrentScale > fit + 0.025);
+      stageContent.classList.toggle('is-zoomed', zoomed);
+      if (!zoomed) {
+          stageContent.scrollLeft = 0;
+          stageContent.scrollTop = 0;
+      }
+  }
+
+  function definirSlidingVisual(ativo) {
+      const stageContent = document.getElementById('stage-content');
+      const overlay = document.getElementById('stage-mode-overlay');
+      if (stageContent) stageContent.classList.toggle('is-sliding', !!ativo);
+      if (overlay) overlay.classList.toggle('is-sliding-bg', !!ativo);
+  }
+
+  function limparTimerSnapPalco() {
+      if (stageCarousel.snapTimer) {
+          clearTimeout(stageCarousel.snapTimer);
+          stageCarousel.snapTimer = null;
+      }
+  }
+
+  function posicionarTrilhoCarrossel(dx, animate = false, durationMs = 260) {
+      const track = stageCarousel.track;
+      if (!track) return;
+      stageCarousel.dx = dx;
+      if (animate) {
+          track.style.transition = `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+          track.style.webkitTransition = `-webkit-transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+      } else {
+          track.style.transition = 'none';
+          track.style.webkitTransition = 'none';
+      }
+      const tr = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+      track.style.transform = tr;
+      track.style.webkitTransform = tr;
+  }
+
+  function montarCarrosselPalco(index, escala) {
+      const container = document.getElementById('stage-a4-container');
+      if (!container) return;
+
+      const safeScale = Math.max(0.25, Math.min(3.5, escala));
+      stageCurrentScale = safeScale;
+
+      const pageW = Math.floor(A4_WIDTH_PX * safeScale);
+      const pageH = Math.floor(A4_HEIGHT_PX * safeScale);
+      const stride = calcularStridePalco(pageW);
+
+      container.style.width = pageW + 'px';
+      container.style.height = pageH + 'px';
+      container.innerHTML = '';
+
+      const track = document.createElement('div');
+      track.className = 'stage-carousel-track';
+
+      const criarSlot = (songIdx, extraClass, offsetX) => {
+          const slot = document.createElement('div');
+          slot.className = `stage-slide-slot ${extraClass}`;
+          slot.style.transform = `translate3d(${offsetX}px, 0, 0)`;
+          slot.style.webkitTransform = `translate3d(${offsetX}px, 0, 0)`;
+          const pagina = clonarPaginaA4ParaPalco(songIdx, safeScale);
+          if (pagina) slot.appendChild(pagina);
+          return slot;
+      };
+
+      let prevSlot = null;
+      let nextSlot = null;
+
+      if (index > 0) {
+          prevSlot = criarSlot(index - 1, 'stage-slot-side stage-slot-prev', -stride);
+          track.appendChild(prevSlot);
+      }
+
+      const currSlot = criarSlot(index, 'stage-slot-curr', 0);
+      track.appendChild(currSlot);
+
+      if (index < songs.length - 1) {
+          nextSlot = criarSlot(index + 1, 'stage-slot-side stage-slot-next', stride);
+          track.appendChild(nextSlot);
+      }
+
+      container.appendChild(track);
+
+      stageCarousel.track = track;
+      stageCarousel.prevSlot = prevSlot;
+      stageCarousel.currSlot = currSlot;
+      stageCarousel.nextSlot = nextSlot;
+      stageCarousel.stride = stride;
+      stageCarousel.pageW = pageW;
+      stageCarousel.pageH = pageH;
+      stageCarousel.dx = 0;
+      stageCarousel.animating = false;
+      stageCarousel.pendingTarget = null;
+
+      atualizarEstadoZoomPalco();
+  }
+
+  function finalizarSlidePalcoImediato(aplicarDestino = true) {
+      limparTimerSnapPalco();
+      const target = (aplicarDestino && stageCarousel.pendingTarget !== null)
+          ? stageCarousel.pendingTarget
+          : currentIndex;
+      const mudou = (target !== currentIndex);
+      stageCarousel.animating = false;
+      stageCarousel.pendingTarget = null;
+      definirSlidingVisual(false);
+
+      if (mudou && target >= 0 && target < songs.length) {
+          currentIndex = target;
+          atualizarItemAtivoListaPalco(currentIndex, true);
+          montarCarrosselPalco(currentIndex, calcularEscalaPadraoPalco());
+      } else if (stageCarousel.track) {
+          posicionarTrilhoCarrossel(0, false);
+      }
+  }
+
   function selecionarMusicaPalco(index, options = {}) {
       if (index < 0 || index >= songs.length) return;
-      cancelarViradaPalco();
+      limparTimerSnapPalco();
+      stageCarousel.animating = false;
+      stageCarousel.pendingTarget = null;
+      definirSlidingVisual(false);
+
       currentIndex = index;
-      
       atualizarItemAtivoListaPalco(index, !!options.scrollList);
-      
-      const containerPalco = document.getElementById('stage-a4-container');
-      const palcoContent = document.getElementById('stage-content');
-      if (!containerPalco) return;
 
       const escalaFinal = options.keepScale ? stageCurrentScale : calcularEscalaPadraoPalco();
-      const paginaClonada = clonarPaginaA4ParaPalco(index, escalaFinal);
-      if (!paginaClonada) return;
+      montarCarrosselPalco(index, escalaFinal);
 
-      containerPalco.innerHTML = '';
-      containerPalco.appendChild(paginaClonada);
-      aplicarEscalaPalco(escalaFinal);
-
+      const palcoContent = document.getElementById('stage-content');
       if (palcoContent && !options.keepScroll) {
           palcoContent.scrollLeft = 0;
           palcoContent.scrollTop = 0;
       }
 
       if (!options.syncScale) {
-          requestAnimationFrame(() => ajustarEscalaPalco());
+          requestAnimationFrame(() => {
+              if (!stageCarousel.animating) ajustarEscalaPalco();
+          });
       }
   }
 
   function aplicarEscalaPalco(escala) {
       const container = document.getElementById('stage-a4-container');
       if (!container) return;
-      const paginas = container.querySelectorAll('.a4-page');
-      if (!paginas.length) return;
+      if (!stageCarousel.track) {
+          montarCarrosselPalco(currentIndex, escala);
+          return;
+      }
 
       stageCurrentScale = Math.max(0.25, Math.min(3.5, escala));
-      container.style.width = Math.floor(A4_WIDTH_PX * stageCurrentScale) + 'px';
-      container.style.height = Math.floor(A4_HEIGHT_PX * stageCurrentScale) + 'px';
-      paginas.forEach(p => { p.style.transform = `scale(${stageCurrentScale})`; });
+      const pageW = Math.floor(A4_WIDTH_PX * stageCurrentScale);
+      const pageH = Math.floor(A4_HEIGHT_PX * stageCurrentScale);
+      const stride = calcularStridePalco(pageW);
+
+      container.style.width = pageW + 'px';
+      container.style.height = pageH + 'px';
+      stageCarousel.pageW = pageW;
+      stageCarousel.pageH = pageH;
+      stageCarousel.stride = stride;
+
+      container.querySelectorAll('.a4-page').forEach(p => {
+          p.style.transform = `scale(${stageCurrentScale})`;
+      });
+      if (stageCarousel.prevSlot) {
+          stageCarousel.prevSlot.style.transform = `translate3d(${-stride}px, 0, 0)`;
+          stageCarousel.prevSlot.style.webkitTransform = `translate3d(${-stride}px, 0, 0)`;
+      }
+      if (stageCarousel.nextSlot) {
+          stageCarousel.nextSlot.style.transform = `translate3d(${stride}px, 0, 0)`;
+          stageCarousel.nextSlot.style.webkitTransform = `translate3d(${stride}px, 0, 0)`;
+      }
+      atualizarEstadoZoomPalco();
   }
 
   function ajustarEscalaPalco() {
-      const pagina = document.querySelector('#stage-a4-container .a4-page');
-      if (!pagina) return;
-      if (stageTurnState) finalizarViradaImediata();
+      if (!document.body.classList.contains('palco-ativo')) return;
+      if (stageCarousel.animating) finalizarSlidePalcoImediato(true);
       aplicarEscalaPalco(calcularEscalaPadraoPalco());
   }
 
   /* ==========================================
-     MOTOR DE VIRAR PÁGINA (ESTILO LIVRO / KINDLE) NO MODO PALCO
+     MOTOR DE TRANSIÇÃO FLUIDA (ESTILO APPLE LIVROS)
      ========================================== */
-  function cancelarViradaPalco() {
-      if (!stageTurnState) return;
-      if (stageTurnState.animFrameId) {
-          cancelAnimationFrame(stageTurnState.animFrameId);
-      }
-      const stageContent = document.getElementById('stage-content');
-      if (stageContent) stageContent.classList.remove('is-turning-page');
-      stageTurnState = null;
-  }
+  function concluirSlidePalco(targetDir, velocidadePxMs = 0) {
+      if (!stageCarousel.track) return;
 
-  function finalizarViradaImediata() {
-      if (!stageTurnState) return;
-      const st = stageTurnState;
-      const destino = (st.committing && st.hasTarget) ? st.targetIndex : currentIndex;
-      cancelarViradaPalco();
-      selecionarMusicaPalco(destino, { syncScale: true, scrollList: destino !== currentIndex });
-  }
+      const stride = stageCarousel.stride || calcularStridePalco(stageCarousel.pageW || 360);
+      const targetIndex = currentIndex + targetDir;
+      const vaiTrocar = (targetDir !== 0 && targetIndex >= 0 && targetIndex < songs.length);
+      const destinoX = vaiTrocar ? (-targetDir * stride) : 0;
 
-  function iniciarCamadasVirada(dir) {
-      cancelarViradaPalco();
+      const distRestante = Math.abs(destinoX - stageCarousel.dx);
+      const v = Math.abs(velocidadePxMs || 0);
+      const baseMs = Math.max(150, Math.min(290, (distRestante / Math.max(stride, 1)) * 280));
+      const durationMs = (v > 0.65) ? Math.max(145, Math.round(baseMs * 0.78)) : Math.round(baseMs);
 
-      const container = document.getElementById('stage-a4-container');
-      const stageContent = document.getElementById('stage-content');
-      if (!container || !stageContent) return null;
+      stageCarousel.animating = true;
+      stageCarousel.pendingTarget = vaiTrocar ? targetIndex : currentIndex;
+      definirSlidingVisual(true);
 
-      let tooltip = document.getElementById('chord-tooltip');
-      if (tooltip) tooltip.classList.remove('show');
+      const track = stageCarousel.track;
+      let finalizado = false;
 
-      const targetIndex = currentIndex + dir;
-      const hasTarget = (targetIndex >= 0 && targetIndex < songs.length);
-      const escala = stageCurrentScale || calcularEscalaPadraoPalco();
+      const aoTerminar = () => {
+          if (finalizado) return;
+          finalizado = true;
+          limparTimerSnapPalco();
+          track.removeEventListener('transitionend', onTransEnd);
 
-      const w = Math.floor(A4_WIDTH_PX * escala);
-      const h = Math.floor(A4_HEIGHT_PX * escala);
-      container.style.width = w + 'px';
-      container.style.height = h + 'px';
-      container.innerHTML = '';
+          const novoIdx = vaiTrocar ? targetIndex : currentIndex;
+          stageCarousel.animating = false;
+          stageCarousel.pendingTarget = null;
+          definirSlidingVisual(false);
 
-      const canScroll = (stageContent.scrollWidth > stageContent.clientWidth + 4) ||
-                        (stageContent.scrollHeight > stageContent.clientHeight + 4);
-      if (!canScroll) {
-          stageContent.classList.add('is-turning-page');
-      }
-
-      // Se estamos na primeira ou última música, prepara efeito elástico sutil
-      if (!hasTarget) {
-          const singleSlot = document.createElement('div');
-          singleSlot.className = 'stage-page-turn';
-          const front = document.createElement('div');
-          front.className = 'stage-page-front';
-          const curPage = clonarPaginaA4ParaPalco(currentIndex, escala);
-          if (curPage) front.appendChild(curPage);
-          const lighting = document.createElement('div');
-          lighting.className = 'stage-turn-lighting';
-          front.appendChild(lighting);
-          singleSlot.appendChild(front);
-          container.appendChild(singleSlot);
-
-          stageTurnState = {
-              dir,
-              hasTarget: false,
-              targetIndex: currentIndex,
-              progress: 0,
-              committing: false,
-              animFrameId: null,
-              turnEl: singleSlot,
-              lightingEl: lighting,
-              spineEl: null,
-              underShadowEl: null
-          };
-          atualizarVisualVirada(0);
-          return stageTurnState;
-      }
-
-      // dir === 1 (próxima): próxima página fica por baixo, atual vira por cima para a esquerda
-      // dir === -1 (anterior): atual fica por baixo, anterior volta da esquerda por cima
-      const underIdx = (dir === 1) ? targetIndex : currentIndex;
-      const turnIdx  = (dir === 1) ? currentIndex : targetIndex;
-
-      const underSlot = document.createElement('div');
-      underSlot.className = 'stage-page-slot stage-page-under';
-      const underPage = clonarPaginaA4ParaPalco(underIdx, escala);
-      if (underPage) underSlot.appendChild(underPage);
-      const underShadow = document.createElement('div');
-      underShadow.className = 'stage-under-shadow';
-      underSlot.appendChild(underShadow);
-
-      const turnSlot = document.createElement('div');
-      turnSlot.className = 'stage-page-turn';
-
-      const front = document.createElement('div');
-      front.className = 'stage-page-front';
-      const turnPage = clonarPaginaA4ParaPalco(turnIdx, escala);
-      if (turnPage) front.appendChild(turnPage);
-      const lighting = document.createElement('div');
-      lighting.className = 'stage-turn-lighting';
-      const spine = document.createElement('div');
-      spine.className = 'stage-page-spine';
-      front.appendChild(lighting);
-      front.appendChild(spine);
-
-      const back = document.createElement('div');
-      back.className = 'stage-page-back';
-
-      turnSlot.appendChild(front);
-      turnSlot.appendChild(back);
-
-      container.appendChild(underSlot);
-      container.appendChild(turnSlot);
-
-      stageTurnState = {
-          dir,
-          hasTarget: true,
-          targetIndex,
-          progress: 0,
-          committing: false,
-          animFrameId: null,
-          turnEl: turnSlot,
-          lightingEl: lighting,
-          spineEl: spine,
-          underShadowEl: underShadow
+          if (vaiTrocar) {
+              currentIndex = novoIdx;
+              atualizarItemAtivoListaPalco(currentIndex, true);
+              montarCarrosselPalco(currentIndex, calcularEscalaPadraoPalco());
+          } else {
+              posicionarTrilhoCarrossel(0, false);
+          }
       };
 
-      atualizarVisualVirada(0);
-      return stageTurnState;
-  }
-
-  function atualizarVisualVirada(progress) {
-      if (!stageTurnState) return;
-      const st = stageTurnState;
-      const p = Math.max(0, Math.min(1, progress));
-      st.progress = p;
-
-      if (!st.hasTarget) {
-          // Resistência elástica suave indicando início ou fim do repertório
-          if (st.dir === 1) {
-              const theta = Math.pow(p, 0.7) * 14;
-              st.turnEl.style.transform = `rotateY(${-theta.toFixed(2)}deg)`;
-              if (st.lightingEl) st.lightingEl.style.opacity = (theta / 45).toFixed(3);
-          } else {
-              const nudge = Math.pow(p, 0.7) * 18;
-              st.turnEl.style.transform = `translateX(${nudge.toFixed(1)}px)`;
+      const onTransEnd = (ev) => {
+          if (ev.target === track && (ev.propertyName === 'transform' || ev.propertyName === '-webkit-transform')) {
+              aoTerminar();
           }
-          return;
-      }
+      };
 
-      // Curva natural de virada 3D: 0° (fechada) até 125° (aberta para a esquerda)
-      const theta = (st.dir === 1)
-          ? Math.pow(p, 0.85) * 125
-          : Math.pow(1 - p, 0.85) * 125;
+      track.addEventListener('transitionend', onTransEnd);
+      limparTimerSnapPalco();
+      stageCarousel.snapTimer = setTimeout(aoTerminar, durationMs + 70);
 
-      const rad = theta * Math.PI / 180;
-      const sinT = Math.sin(Math.min(rad, Math.PI));
-      const leafOpacity = (theta <= 95) ? 1 : Math.max(0, 1 - (theta - 95) / 30);
-
-      st.turnEl.style.transform = `rotateY(${-theta.toFixed(2)}deg)`;
-      st.turnEl.style.opacity = leafOpacity.toFixed(3);
-
-      if (st.lightingEl) {
-          st.lightingEl.style.opacity = Math.min(1, sinT * 0.95).toFixed(3);
-      }
-      if (st.spineEl) {
-          st.spineEl.style.opacity = Math.min(1, sinT).toFixed(3);
-      }
-      if (st.underShadowEl) {
-          const shadowBase = (theta >= 95) ? 0 : Math.max(0, 1 - theta / 95);
-          const fadeInStart = (theta < 8) ? (theta / 8) : 1;
-          st.underShadowEl.style.opacity = (shadowBase * fadeInStart).toFixed(3);
-      }
-  }
-
-  function concluirAnimacaoVirada(shouldCommit) {
-      if (!stageTurnState) return;
-      const st = stageTurnState;
-      const commit = !!(shouldCommit && st.hasTarget);
-      st.committing = commit;
-
-      const startP = st.progress;
-      const endP = commit ? 1 : 0;
-      const delta = Math.abs(endP - startP);
-      const duration = Math.max(130, Math.min(340, delta * 360));
-      const startTime = performance.now();
-
-      if (st.animFrameId) cancelAnimationFrame(st.animFrameId);
-
-      function step(now) {
-          if (stageTurnState !== st) return;
-          const t = Math.min(1, (now - startTime) / duration);
-          const eased = 1 - Math.pow(1 - t, 3);
-          atualizarVisualVirada(startP + (endP - startP) * eased);
-
-          if (t < 1) {
-              st.animFrameId = requestAnimationFrame(step);
-          } else {
-              const destino = commit ? st.targetIndex : currentIndex;
-              cancelarViradaPalco();
-              selecionarMusicaPalco(destino, {
-                  syncScale: true,
-                  keepScale: !commit,
-                  keepScroll: !commit,
-                  scrollList: commit
-              });
-          }
-      }
-
-      st.animFrameId = requestAnimationFrame(step);
+      posicionarTrilhoCarrossel(destinoX, true, durationMs);
   }
 
   function virarPaginaPalco(dir) {
       if (!document.body.classList.contains('palco-ativo')) return;
-      if (stageTurnState) finalizarViradaImediata();
+      if (stageCarousel.animating) finalizarSlidePalcoImediato(true);
 
       const targetIndex = currentIndex + dir;
-      if (targetIndex < 0 || targetIndex >= songs.length) return;
+      if (targetIndex < 0 || targetIndex >= songs.length) {
+          // Pequeno feedback elástico no início ou fim do repertório
+          if (!stageCarousel.track) return;
+          definirSlidingVisual(true);
+          posicionarTrilhoCarrossel(-dir * 26, true, 120);
+          setTimeout(() => concluirSlidePalco(0, 0), 125);
+          return;
+      }
 
-      const st = iniciarCamadasVirada(dir);
-      if (!st) return;
-      concluirAnimacaoVirada(true);
+      if (!stageCarousel.track) {
+          montarCarrosselPalco(currentIndex, calcularEscalaPadraoPalco());
+      }
+      definirSlidingVisual(true);
+      void stageCarousel.track.offsetWidth;
+      concluirSlidePalco(dir, 0.45);
   }
 
   /* ==========================================
-     GESTOS (TOQUE + MOUSE), PAN, ZOOM E ATALHOS NO MODO PALCO
+     GESTOS UNIVERSAIS (DEDO NO CELULAR/TABLET + MOUSE NO PC)
      ========================================== */
   document.addEventListener('DOMContentLoaded', () => {
       const stageContent = document.getElementById('stage-content');
       if (!stageContent) return;
 
-      const isInteractiveTarget = (target) => {
+      // Não bloqueia .chord no início do toque/clique: assim o gesto funciona em
+      // QUALQUER ponto da tela (meio, cantos, sobre acordes ou letra).
+      // Toque/clique parado continua abrindo o diagrama do acorde normalmente.
+      const isControlTarget = (target) => {
           return !!(target && (
               target.closest('a') ||
               target.closest('button') ||
-              target.closest('#chord-tooltip') ||
-              target.classList.contains('chord')
+              target.closest('#chord-tooltip')
           ));
       };
 
-      const getTurnDistance = () => {
-          const container = document.getElementById('stage-a4-container');
-          const baseW = container ? container.clientWidth : stageContent.clientWidth;
-          return Math.max(200, Math.min(baseW * 0.82, 520));
-      };
+      const estaComZoom = () => stageContent.classList.contains('is-zoomed');
 
-      const podeVirarHorizontal = (dx) => {
-          const canScrollX = stageContent.scrollWidth > stageContent.clientWidth + 4;
-          if (!canScrollX) return true;
-          if (dx < 0 && stageContent.scrollLeft >= stageContent.scrollWidth - stageContent.clientWidth - 2) return true;
+      const podeDeslizarNaBorda = (dx) => {
+          if (!estaComZoom()) return true;
+          const maxScrollX = stageContent.scrollWidth - stageContent.clientWidth;
+          if (maxScrollX <= 4) return true;
+          if (dx < 0 && stageContent.scrollLeft >= maxScrollX - 2) return true;
           if (dx > 0 && stageContent.scrollLeft <= 2) return true;
           return false;
+      };
+
+      const aplicarArrastoComResistencia = (rawDx) => {
+          const stride = stageCarousel.stride || 400;
+          const noInicio = (currentIndex === 0 && rawDx > 0);
+          const noFim = (currentIndex === songs.length - 1 && rawDx < 0);
+          let visualDx = rawDx;
+          if (noInicio || noFim) {
+              visualDx = Math.sign(rawDx) * Math.min(88, Math.pow(Math.abs(rawDx), 0.72) * 2.2);
+          } else {
+              visualDx = Math.max(-stride, Math.min(stride, rawDx));
+          }
+          posicionarTrilhoCarrossel(visualDx, false);
+      };
+
+      const registrarAmostra = (samples, x, now) => {
+          samples.push({ x, t: now });
+          while (samples.length > 6 || (samples.length > 2 && now - samples[0].t > 100)) {
+              samples.shift();
+          }
+      };
+
+      const calcularVelocidade = (samples) => {
+          if (!samples || samples.length < 2) return 0;
+          const last = samples[samples.length - 1];
+          let ref = samples[0];
+          for (let i = samples.length - 2; i >= 0; i--) {
+              if (last.t - samples[i].t >= 25) {
+                  ref = samples[i];
+                  break;
+              }
+          }
+          const dt = last.t - ref.t;
+          if (dt <= 0) return 0;
+          return (last.x - ref.x) / dt;
+      };
+
+      const decidirDirecaoFinal = (totalDx, velocity, cancelled) => {
+          if (cancelled || Math.abs(totalDx) < 8) return 0;
+          const dir = totalDx < 0 ? 1 : -1;
+          const targetIdx = currentIndex + dir;
+          if (targetIdx < 0 || targetIdx >= songs.length) return 0;
+
+          const velNaDirecao = (dir === 1) ? -velocity : velocity;
+          const limiarDistancia = Math.min((stageCarousel.pageW || 360) * 0.16, 85);
+
+          if (Math.abs(totalDx) >= limiarDistancia) return dir;
+          if (velNaDirecao >= 0.22 && Math.abs(totalDx) >= 16) return dir;
+          return 0;
       };
 
       // ---- 1) COMPUTADOR: SEGURAR BOTÃO ESQUERDO DO MOUSE E ARRASTAR ----
@@ -3130,50 +3169,34 @@ body.palco-ativo {
           const dx = e.clientX - mouseSession.startX;
           const dy = e.clientY - mouseSession.startY;
           const now = performance.now();
-          const dt = Math.max(1, now - mouseSession.lastTime);
-          mouseSession.velocity = (e.clientX - mouseSession.lastX) / dt;
+          registrarAmostra(mouseSession.samples, e.clientX, now);
           mouseSession.lastX = e.clientX;
-          mouseSession.lastTime = now;
 
           if (mouseSession.mode === 'pending') {
-              if (Math.hypot(dx, dy) < 8) return;
+              if (Math.hypot(dx, dy) < 6) return;
 
-              stageIgnoreNextClickUntil = Date.now() + 300;
+              stageIgnoreNextClickUntil = Date.now() + 400;
               let tooltip = document.getElementById('chord-tooltip');
               if (tooltip) tooltip.classList.remove('show');
 
-              const horizontalDominant = Math.abs(dx) >= Math.abs(dy) * 1.1;
-              if (horizontalDominant && podeVirarHorizontal(dx)) {
-                  mouseSession.mode = 'turn';
-                  const dir = dx < 0 ? 1 : -1;
-                  iniciarCamadasVirada(dir);
+              const zoomed = estaComZoom();
+              const ratio = zoomed ? 1.15 : 0.6;
+              if (Math.abs(dx) >= Math.abs(dy) * ratio && podeDeslizarNaBorda(dx)) {
+                  mouseSession.mode = 'slide';
+                  definirSlidingVisual(true);
+              } else if (zoomed) {
+                  mouseSession.mode = 'pan';
                   stageContent.style.cursor = 'grabbing';
               } else {
-                  const canScrollX = stageContent.scrollWidth > stageContent.clientWidth + 4;
-                  const canScrollY = stageContent.scrollHeight > stageContent.clientHeight + 4;
-                  if (canScrollX || canScrollY) {
-                      mouseSession.mode = 'pan';
-                      stageContent.style.cursor = 'grabbing';
-                  } else {
-                      mouseSession.mode = 'ignore';
-                  }
+                  mouseSession.mode = 'ignore';
               }
           }
 
-          if (mouseSession.mode === 'turn') {
-              if (Math.abs(dx) >= 4) {
-                  const desiredDir = dx < 0 ? 1 : -1;
-                  if (!stageTurnState || stageTurnState.dir !== desiredDir) {
-                      iniciarCamadasVirada(desiredDir);
-                  }
-                  const progress = Math.abs(dx) / getTurnDistance();
-                  atualizarVisualVirada(progress);
-              } else if (stageTurnState) {
-                  atualizarVisualVirada(0);
-              }
+          if (mouseSession.mode === 'slide') {
+              aplicarArrastoComResistencia(dx);
           } else if (mouseSession.mode === 'pan') {
-              stageContent.scrollLeft = mouseSession.scrollLeft - (dx * 1.35);
-              stageContent.scrollTop = mouseSession.scrollTop - (dy * 1.35);
+              stageContent.scrollLeft = mouseSession.scrollLeft - (dx * 1.25);
+              stageContent.scrollTop = mouseSession.scrollTop - (dy * 1.25);
           }
       };
 
@@ -3185,19 +3208,16 @@ body.palco-ativo {
           window.removeEventListener('mousemove', onWindowMouseMove);
           window.removeEventListener('mouseup', onWindowMouseUp);
           window.removeEventListener('blur', onWindowBlur);
-          stageContent.style.cursor = 'pointer';
+          stageContent.style.cursor = '';
 
-          if (session.mode === 'turn' && stageTurnState) {
-              stageIgnoreNextClickUntil = Date.now() + 300;
+          if (session.mode === 'slide') {
+              stageIgnoreNextClickUntil = Date.now() + 400;
               const totalDx = session.lastX - session.startX;
-              const velInDir = (stageTurnState.dir === 1) ? -session.velocity : session.velocity;
-              const shouldCommit = !cancelled && (
-                  stageTurnState.progress >= 0.22 ||
-                  (velInDir > 0.30 && Math.abs(totalDx) >= 32)
-              );
-              concluirAnimacaoVirada(shouldCommit);
+              const vel = calcularVelocidade(session.samples);
+              const dir = decidirDirecaoFinal(totalDx, vel, cancelled);
+              concluirSlidePalco(dir, vel);
           } else if (session.mode === 'pan' || session.mode === 'ignore') {
-              stageIgnoreNextClickUntil = Date.now() + 300;
+              stageIgnoreNextClickUntil = Date.now() + 350;
           }
       };
 
@@ -3205,18 +3225,18 @@ body.palco-ativo {
       const onWindowBlur = () => finishMouseSession(true);
 
       stageContent.addEventListener('mousedown', (e) => {
-          if (e.button !== 0) return; // Somente botão esquerdo do mouse
-          if (isInteractiveTarget(e.target)) return;
-          if (stageTurnState) finalizarViradaImediata();
+          if (e.button !== 0) return; // Apenas botão esquerdo do mouse
+          if (isControlTarget(e.target)) return;
+          if (stageCarousel.animating) finalizarSlidePalcoImediato(true);
 
           e.preventDefault();
+          const now = performance.now();
           mouseSession = {
               mode: 'pending',
               startX: e.clientX,
               startY: e.clientY,
               lastX: e.clientX,
-              lastTime: performance.now(),
-              velocity: 0,
+              samples: [{ x: e.clientX, t: now }],
               scrollLeft: stageContent.scrollLeft,
               scrollTop: stageContent.scrollTop
           };
@@ -3226,36 +3246,36 @@ body.palco-ativo {
           window.addEventListener('blur', onWindowBlur);
       });
 
-      // ---- 2) CELULAR E TABLET: PASSAR O DEDO PARA VIRAR PÁGINA ----
+      // ---- 2) CELULAR E TABLET: DESLIZAR O DEDO EM QUALQUER PONTO DA TELA ----
       let touchSession = null;
 
       stageContent.addEventListener('touchstart', (e) => {
           if (e.touches.length !== 1) {
-              if (touchSession && touchSession.mode === 'turn') {
-                  concluirAnimacaoVirada(false);
+              if (touchSession && touchSession.mode === 'slide') {
+                  concluirSlidePalco(0, 0);
               }
               touchSession = null;
               return;
           }
-          if (isInteractiveTarget(e.target)) return;
-          if (window.visualViewport && window.visualViewport.scale > 1.05) return;
-          if (stageTurnState) finalizarViradaImediata();
+          if (isControlTarget(e.target)) return;
+          if (window.visualViewport && window.visualViewport.scale > 1.08) return;
+          if (stageCarousel.animating) finalizarSlidePalcoImediato(true);
 
           const t = e.touches[0];
+          const now = performance.now();
           touchSession = {
               mode: 'pending',
               startX: t.clientX,
               startY: t.clientY,
               lastX: t.clientX,
-              lastTime: performance.now(),
-              velocity: 0
+              samples: [{ x: t.clientX, t: now }]
           };
       }, { passive: true });
 
       stageContent.addEventListener('touchmove', (e) => {
           if (!touchSession) return;
           if (e.touches.length !== 1) {
-              if (touchSession.mode === 'turn') concluirAnimacaoVirada(false);
+              if (touchSession.mode === 'slide') concluirSlidePalco(0, 0);
               touchSession = null;
               return;
           }
@@ -3264,37 +3284,30 @@ body.palco-ativo {
           const dx = t.clientX - touchSession.startX;
           const dy = t.clientY - touchSession.startY;
           const now = performance.now();
-          const dt = Math.max(1, now - touchSession.lastTime);
-          touchSession.velocity = (t.clientX - touchSession.lastX) / dt;
+          registrarAmostra(touchSession.samples, t.clientX, now);
           touchSession.lastX = t.clientX;
-          touchSession.lastTime = now;
 
           if (touchSession.mode === 'pending') {
-              if (Math.hypot(dx, dy) < 10) return;
+              if (Math.hypot(dx, dy) < 5) return;
 
-              if (Math.abs(dx) > Math.abs(dy) * 1.15 && podeVirarHorizontal(dx)) {
-                  touchSession.mode = 'turn';
-                  stageIgnoreNextClickUntil = Date.now() + 350;
-                  const dir = dx < 0 ? 1 : -1;
-                  iniciarCamadasVirada(dir);
+              const zoomed = estaComZoom();
+              // Sem zoom não há rolagem vertical: aceita arcos naturais do polegar!
+              const ratio = zoomed ? 1.15 : 0.6;
+              if (Math.abs(dx) >= Math.abs(dy) * ratio && podeDeslizarNaBorda(dx)) {
+                  touchSession.mode = 'slide';
+                  stageIgnoreNextClickUntil = Date.now() + 420;
+                  let tooltip = document.getElementById('chord-tooltip');
+                  if (tooltip) tooltip.classList.remove('show');
+                  definirSlidingVisual(true);
               } else {
                   touchSession = null;
                   return;
               }
           }
 
-          if (touchSession.mode === 'turn') {
+          if (touchSession.mode === 'slide') {
               e.preventDefault();
-              if (Math.abs(dx) >= 4) {
-                  const desiredDir = dx < 0 ? 1 : -1;
-                  if (!stageTurnState || stageTurnState.dir !== desiredDir) {
-                      iniciarCamadasVirada(desiredDir);
-                  }
-                  const progress = Math.abs(dx) / getTurnDistance();
-                  atualizarVisualVirada(progress);
-              } else if (stageTurnState) {
-                  atualizarVisualVirada(0);
-              }
+              aplicarArrastoComResistencia(dx);
           }
       }, { passive: false });
 
@@ -3303,15 +3316,12 @@ body.palco-ativo {
           const session = touchSession;
           touchSession = null;
 
-          if (session.mode === 'turn' && stageTurnState) {
-              stageIgnoreNextClickUntil = Date.now() + 350;
+          if (session.mode === 'slide') {
+              stageIgnoreNextClickUntil = Date.now() + 420;
               const totalDx = session.lastX - session.startX;
-              const velInDir = (stageTurnState.dir === 1) ? -session.velocity : session.velocity;
-              const shouldCommit = !cancelled && (
-                  stageTurnState.progress >= 0.22 ||
-                  (velInDir > 0.30 && Math.abs(totalDx) >= 32)
-              );
-              concluirAnimacaoVirada(shouldCommit);
+              const vel = calcularVelocidade(session.samples);
+              const dir = decidirDirecaoFinal(totalDx, vel, cancelled);
+              concluirSlidePalco(dir, vel);
           }
       };
 
@@ -3322,7 +3332,7 @@ body.palco-ativo {
       stageContent.addEventListener('wheel', (e) => {
           if (!document.documentElement.classList.contains('is-desktop')) return; 
           e.preventDefault(); 
-          if (stageTurnState) finalizarViradaImediata();
+          if (stageCarousel.animating) finalizarSlidePalcoImediato(true);
           
           const zoomDirection = Math.sign(e.deltaY);
           const novoZoom = stageCurrentScale + (zoomDirection < 0 ? 0.1 : -0.1);
