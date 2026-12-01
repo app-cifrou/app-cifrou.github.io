@@ -1051,8 +1051,9 @@ body.palco-ativo {
                       <div><b>Importação Universal:</b> <span style="opacity: 0.85;">Cole o link do Cifra Club, Cifras.com.br ou Banana Cifras acima e clique em "Puxar".</span></div>
                       <div><b>Transposição:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
                       <div><b>Capotraste:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
-                      <div><b>Separar partes:</b> <span style="opacity: 0.85;">Digite <b>--</b> (2 traços) ou <b>__</b> (2 underlines) numa linha vazia para criar uma linha separando as partes da música.</span></div>
-                      <div><b>Criar colunas:</b> <span style="opacity: 0.85;">Digite <b>|</b> (barra vertical) numa linha vazia para dividir Lado Esquerdo e Direito! Para forçar o encerramento das colunas em qualquer ponto, use <b>===</b> numa linha vazia.</span></div>
+                      <div><b>Separar partes (na coluna atual):</b> <span style="opacity: 0.85;">Digite <b>--</b> (2 traços) ou <b>__</b> (2 underlines) numa linha vazia para traçar uma linha respeitando a coluna onde está (página inteira em coluna única, ou apenas dentro da coluna 1/2 quando dividido).</span></div>
+                      <div><b>Linha na página inteira (encerrar/alternar colunas):</b> <span style="opacity: 0.85;">Digite <b>---</b> (3 traços) ou <b>___</b> (3 underlines) numa linha vazia para traçar sempre uma linha na página toda, encerrando duas colunas e voltando para coluna única (ou isolando um trecho antes de abrir colunas). Pode ser usado várias vezes na mesma música!</span></div>
+                      <div><b>Criar colunas:</b> <span style="opacity: 0.85;">Digite <b>|</b> (barra vertical) numa linha vazia para dividir aquele trecho em Lado Esquerdo e Direito. Combine com <b>---</b> ou <b>___</b> para alternar livremente entre 1 e 2 colunas.</span></div>
                       <div><b>Deixar o texto Negrito:</b> <span style="opacity: 0.85;">Digite <b>[b]</b> acima da linha de início do trecho que você quer deixar negrito e depois digite <b>[/b]</b> abaixo da linha no fim do trecho que deseja deixar em destaque.</span></div>
                   </div>
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #0284c7;">
@@ -1562,8 +1563,11 @@ body.palco-ativo {
       let globalIsBold = false;
       const lines = text.split('\n');
 
-      const isFullWidthRule = l => /^={2,}$/.test(l.trim());
-      const isDividerLine = l => /^(-{2,}|_{2,})$/.test(l.trim());
+      // --- ou ___ (3 ou mais): linha na página toda (encerra/isola blocos de colunas; mantém === para cifras antigas)
+      const isFullWidthRule = l => /^(-{3,}|_{3,}|={2,})$/.test(l.trim());
+      // -- ou __ (exatamente 2): linha que respeita a coluna atual (página toda se 1 coluna, ou só dentro da coluna 1/2)
+      const isColumnDividerLine = l => /^(--|__)$/.test(l.trim());
+      // | ou ||: divide a seção atual em duas colunas (esquerda e direita)
       const isPipeLine = l => /^\|{1,2}$/.test(l.trim());
 
       function splitBy(arr, predicate) {
@@ -1594,7 +1598,7 @@ body.palco-ativo {
               if (trimmed.toLowerCase() === '[/b]') { globalIsBold = false; continue; }
               if (isPipeLine(currentLine)) { continue; }
 
-              if (isDividerLine(currentLine) || isFullWidthRule(currentLine)) {
+              if (isColumnDividerLine(currentLine) || isFullWidthRule(currentLine)) {
                   out = out.replace(/\n+$/, '');
                   out += '<hr class="divider">';
                   while (i + 1 < copy.length && copy[i + 1].trim() === '') {
@@ -1622,33 +1626,30 @@ body.palco-ativo {
       }
 
       function renderChunk(chunkLines) {
-          const pipeIndices = [];
+          let pipeIdx = -1;
           for (let i = 0; i < chunkLines.length; i++) {
-              if (isPipeLine(chunkLines[i])) pipeIndices.push(i);
+              if (isPipeLine(chunkLines[i])) {
+                  pipeIdx = i;
+                  break;
+              }
           }
 
-          // Bloco normal em largura total (sem "|")
-          if (pipeIndices.length === 0) {
+          // Bloco em coluna única (sem "|"): qualquer "--" ou "__" ocupa a página inteira
+          if (pipeIdx === -1) {
               return processLines(chunkLines);
           }
 
-          // Múltiplos "|" com "--": separa seções horizontais primeiro
-          if (pipeIndices.length > 1 && chunkLines.some(isDividerLine)) {
-              const subSections = splitBy(chunkLines, isDividerLine);
-              return subSections.map(sec => renderChunk(sec)).join('<hr class="divider">');
-          }
-
-          // Um "|": duas colunas (esquerda e direita). Um "--" fica dentro da coluna
-          // em que foi digitado. Quem encerra as colunas é só o "===" (tratado abaixo).
-          const pIdx = pipeIndices[0];
+          // Bloco com "|": duas colunas (esquerda e direita).
+          // Qualquer "--" ou "__" permanece restrito à coluna em que foi digitado.
           return '<div class="split-block">' +
-              '<div class="split-col">' + processLines(chunkLines.slice(0, pIdx)) + '</div>' +
+              '<div class="split-col">' + processLines(chunkLines.slice(0, pipeIdx)) + '</div>' +
               '<div class="split-col-divider"></div>' +
-              '<div class="split-col">' + processLines(chunkLines.slice(pIdx + 1)) + '</div>' +
+              '<div class="split-col">' + processLines(chunkLines.slice(pipeIdx + 1)) + '</div>' +
               '</div>';
       }
 
-      // "===" força sempre uma linha horizontal de página inteira (encerra colunas)
+      // "---" ou "___" força sempre uma linha horizontal na página inteira,
+      // encerrando blocos de duas colunas e permitindo alternar entre 1 e 2 colunas quantas vezes quiser.
       const majorChunks = splitBy(lines, isFullWidthRule);
       return majorChunks.map(chunk => renderChunk(chunk)).join('<hr class="divider">');
   }
@@ -2102,7 +2103,7 @@ body.palco-ativo {
                 </div>
                 
                 <div class="doc-body">
-                    <div class="cifra-content">${introHtml}${parseChords(song.content, song.transposeSteps || 0)}</div>
+                    <div class="cifra-content">${(() => { const p = parseChords(song.content, song.transposeSteps || 0); return ((introHtml && p.startsWith('<hr')) ? introHtml.replace(/\n+$/, '') : introHtml) + p; })()}</div>
                 </div>
             </div>
             <div class="doc-footer">Copyright &copy; 2026 Cifrou. Todos os direitos reservados.</div>`;
