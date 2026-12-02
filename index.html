@@ -306,165 +306,6 @@
   body.theme-red .chord { color: #dc2626 !important; font-weight: bold !important; }
   body.theme-red .dark-mode .chord { color: #f87171 !important; font-weight: bold !important; }
 
-  /* =======================================================
-     BARRA DE FORMATAÇÃO (NEGRITO E MARCA-TEXTO)
-     ======================================================= */
-  .editor-label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-  }
-  .editor-label-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-  }
-  .format-toolbar {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-  }
-  .fmt-btn {
-      height: 32px;
-      min-width: 32px;
-      padding: 0 8px;
-      border: 1px solid rgba(128, 128, 128, 0.25);
-      border-radius: 6px;
-      background: transparent;
-      color: #1e293b;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s;
-  }
-  .fmt-btn:hover {
-      background: rgba(128, 128, 128, 0.14);
-  }
-  .hl-split-wrapper {
-      position: relative;
-      display: inline-flex;
-  }
-  .hl-split-btn {
-      display: inline-flex;
-      align-items: stretch;
-      height: 32px;
-      border: 1px solid rgba(128, 128, 128, 0.25);
-      border-bottom: 3px solid var(--hl-active, #bae6fd);
-      border-radius: 6px;
-      overflow: hidden;
-      background: rgba(128, 128, 128, 0.08);
-  }
-  .hl-main-btn,
-  .hl-arrow-btn {
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      color: #1e293b;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s;
-      margin: 0;
-  }
-  .hl-main-btn {
-      padding: 0 8px;
-      border-right: 1px solid rgba(128, 128, 128, 0.2);
-  }
-  .hl-arrow-btn {
-      padding: 0 6px;
-  }
-  .hl-main-btn:hover,
-  .hl-arrow-btn:hover {
-      background: rgba(128, 128, 128, 0.16);
-  }
-  .hl-svg-fill {
-      fill: var(--hl-active, #bae6fd);
-  }
-  .hl-svg-collar {
-      fill: #ffffff;
-  }
-  body.dark-mode .hl-svg-collar,
-  [data-theme="dark"] .hl-svg-collar {
-      fill: #1f2937;
-  }
-  .hl-dropdown {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      z-index: 999;
-      display: none;
-      grid-template-columns: repeat(4, 26px);
-      gap: 6px;
-      padding: 8px;
-      border-radius: 8px;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  }
-  body.dark-mode .hl-dropdown,
-  [data-theme="dark"] .hl-dropdown {
-      background: #1e293b;
-      border-color: rgba(255, 255, 255, 0.14);
-  }
-  .hl-dropdown.open {
-      display: grid;
-  }
-  .hl-swatch {
-      width: 26px;
-      height: 26px;
-      padding: 0;
-      border-radius: 6px;
-      border: 1px solid rgba(0, 0, 0, 0.18);
-      background: var(--swatch);
-      cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s;
-  }
-  .hl-swatch:hover {
-      transform: scale(1.1);
-  }
-  .hl-swatch.active {
-      box-shadow: 0 0 0 2px #0f172a;
-  }
-  body.dark-mode .hl-swatch.active,
-  [data-theme="dark"] .hl-swatch.active {
-      box-shadow: 0 0 0 2px #f8fafc;
-  }
-
-  /* RENDERIZAÇÃO DO MARCA-TEXTO (PREVIEW, PALCO E PDF) */
-  .hl-mark {
-      padding: 0 3px;
-      border-radius: 3px;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
-      color-adjust: exact !important;
-  }
-  .hl-azul     { background-color: #bae6fd; }
-  .hl-rosa     { background-color: #fbcfe8; }
-  .hl-vermelho { background-color: #fec2c2; }
-  .hl-roxo     { background-color: #ddd6fe; }
-  .hl-amarelo  { background-color: #fef08a; }
-  .hl-verde    { background-color: #bbf7d0; }
-  .hl-cinza    { background-color: #e2e8f0; }
-
-  /* Versão translúcida no Modo Escuro / Palco */
-  .dark-mode .hl-azul,     body.dark-mode .hl-azul,     [data-theme="dark"] .hl-azul     { background-color: rgba(56, 189, 248, 0.32); }
-  .dark-mode .hl-rosa,     body.dark-mode .hl-rosa,     [data-theme="dark"] .hl-rosa     { background-color: rgba(244, 114, 182, 0.32); }
-  .dark-mode .hl-vermelho, body.dark-mode .hl-vermelho, [data-theme="dark"] .hl-vermelho { background-color: rgba(248, 113, 113, 0.34); }
-  .dark-mode .hl-roxo,     body.dark-mode .hl-roxo,     [data-theme="dark"] .hl-roxo     { background-color: rgba(167, 139, 250, 0.34); }
-  .dark-mode .hl-amarelo,  body.dark-mode .hl-amarelo,  [data-theme="dark"] .hl-amarelo  { background-color: rgba(250, 204, 21, 0.34); }
-  .dark-mode .hl-verde,    body.dark-mode .hl-verde,    [data-theme="dark"] .hl-verde    { background-color: rgba(74, 222, 128, 0.30); }
-  .dark-mode .hl-cinza,    body.dark-mode .hl-cinza,    [data-theme="dark"] .hl-cinza    { background-color: rgba(156, 163, 175, 0.34); }
-
   /* ESTILOS DE COPYRIGHT */
   .app-footer { text-align: center; padding: 15px 0 5px 0; margin-top: 10px; color: #64748b; font-size: 13px; font-weight: 500; }
   .doc-footer { position: absolute; bottom: 8px; left: 0; width: 100%; text-align: center; font-size: 7.5pt; color: #94a3b8; font-family: system-ui, sans-serif; font-weight: 600; }
@@ -531,21 +372,6 @@
     body.theme-blue .dark-mode .chord { color: #38bdf8 !important; font-weight: bold !important; }
     body.theme-red .chord { color: #dc2626 !important; font-weight: bold !important; }
     body.theme-red .dark-mode .chord { color: #f87171 !important; font-weight: bold !important; }
-    .hl-mark { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-    .hl-azul { background-color: #bae6fd !important; }
-    .hl-rosa { background-color: #fbcfe8 !important; }
-    .hl-vermelho { background-color: #fec2c2 !important; }
-    .hl-roxo { background-color: #ddd6fe !important; }
-    .hl-amarelo { background-color: #fef08a !important; }
-    .hl-verde { background-color: #bbf7d0 !important; }
-    .hl-cinza { background-color: #e2e8f0 !important; }
-    .dark-mode .hl-azul { background-color: rgba(56, 189, 248, 0.32) !important; }
-    .dark-mode .hl-rosa { background-color: rgba(244, 114, 182, 0.32) !important; }
-    .dark-mode .hl-vermelho { background-color: rgba(248, 113, 113, 0.34) !important; }
-    .dark-mode .hl-roxo { background-color: rgba(167, 139, 250, 0.34) !important; }
-    .dark-mode .hl-amarelo { background-color: rgba(250, 204, 21, 0.34) !important; }
-    .dark-mode .hl-verde { background-color: rgba(74, 222, 128, 0.30) !important; }
-    .dark-mode .hl-cinza { background-color: rgba(156, 163, 175, 0.34) !important; }
   }
 
   /* =======================================================
@@ -750,66 +576,8 @@
       
       <div class="text-areas">
         <div class="form-group">
-          <div class="editor-label-row">
-              <div class="editor-label-left">
-                  <label style="margin: 0;">Letra e Cifras</label>
-                  <div class="format-toolbar">
-                      <!-- Atalho Negrito -->
-                      <button
-                        type="button"
-                        class="fmt-btn fmt-bold"
-                        title="Negrito (Ctrl+B)"
-                        onmousedown="event.preventDefault()"
-                        onclick="aplicarNegrito()"
-                      >
-                        <strong>B</strong>
-                      </button>
-
-                      <!-- Botão Dividido Marca-Texto -->
-                      <div class="hl-split-wrapper" id="hlSplitWrapper">
-                        <div class="hl-split-btn" id="hlSplitBtn" style="--hl-active: #bae6fd;">
-                          <!-- Lado esquerdo: aplica a cor ativa com 1 clique -->
-                          <button
-                            type="button"
-                            class="hl-main-btn"
-                            title="Aplicar marca-texto"
-                            onmousedown="event.preventDefault()"
-                            onclick="aplicarMarcaTexto()"
-                          >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                              <rect x="7" y="2.5" width="10" height="5.5" class="hl-svg-fill" />
-                              <rect x="6.5" y="8" width="11" height="3" rx="1.2" class="hl-svg-collar" />
-                              <path d="M9 11h6v5.5L9 20V11z" class="hl-svg-fill" />
-                            </svg>
-                          </button>
-
-                          <!-- Lado direito: abre o seletor compacto de cores -->
-                          <button
-                            type="button"
-                            class="hl-arrow-btn"
-                            title="Escolher cor do marca-texto"
-                            onmousedown="event.preventDefault()"
-                            onclick="toggleMenuCores(event)"
-                          >
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                              <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                          </button>
-                        </div>
-
-                        <!-- Menu suspenso com as 7 cores -->
-                        <div class="hl-dropdown" id="hlDropdown">
-                          <button type="button" class="hl-swatch" data-cor="azul" title="Azul" style="--swatch: #bae6fd;" onmousedown="event.preventDefault()" onclick="selecionarCorMarcaTexto('azul', '#bae6fd')"></button>
-                          <button type="button" class="hl-swatch" data-cor="rosa" title="Rosa" style="--swatch: #fbcfe8;" onmousedown="event.preventDefault()" onclick="selecionarCorMarcaTexto('rosa', '#fbcfe8')"></button>
-                          <button type="button" class="hl-swatch" data-cor="vermelho" title="Vermelho" style="--swatch: #fec2c2;" onmousedown="event.preventDefault()" onclick="selecionarCorMarcaTexto('vermelho', '#fec2c2')"></button>
-                          <button type="button" class="hl-swatch" data-cor="roxo" title="Roxo" style="--swatch: #ddd6fe;" onmousedown="event.preventDefault()" onclick="selecionarCorMarcaTexto('roxo', '#ddd6fe')"></button>
-                          <button type="button" class="hl-swatch" data-cor="amarelo" title="Amarelo" style="--swatch: #fef08a;" onmousedown="event.preventDefault()" onclick="selecionarCorMarcaTexto('amarelo', '#fef08a')"></button>
-                          <button type="button" class="hl-swatch" data-cor="verde" title="Verde" style="--swatch: #bbf7d0;" onmousedown="event.preventDefault()" onclick="selecionarCorMarcaTexto('verde', '#bbf7d0')"></button>
-                          <button type="button" class="hl-swatch" data-cor="cinza" title="Cinza" style="--swatch: #e2e8f0;" onmousedown="event.preventDefault()" onclick="selecionarCorMarcaTexto('cinza', '#e2e8f0')"></button>
-                        </div>
-                      </div>
-                  </div>
-              </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label style="margin: 0;">Letra e Cifras</label>
               <button type="button" onclick="mostrarAjuda()" style="background: transparent; border: none; color: #0284c7; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0;">
                   💡 Dicas e Ajuda
               </button>
@@ -1378,8 +1146,7 @@ body.palco-ativo {
                       <div><b>Separar partes (na coluna atual):</b> <span style="opacity: 0.85;">Digite <b>--</b> (2 traços) ou <b>__</b> (2 underlines) numa linha vazia para traçar uma linha respeitando a coluna onde está (página inteira em coluna única, ou apenas dentro da coluna 1/2 quando dividido).</span></div>
                       <div><b>Linha na página inteira (encerrar/alternar colunas):</b> <span style="opacity: 0.85;">Digite <b>---</b> (3 traços) ou <b>___</b> (3 underlines) numa linha vazia para traçar sempre uma linha na página toda, encerrando duas colunas e voltando para coluna única (ou isolando um trecho antes de abrir colunas). Pode ser usado várias vezes na mesma música!</span></div>
                       <div><b>Criar colunas:</b> <span style="opacity: 0.85;">Digite <b>|</b> (barra vertical) numa linha vazia para dividir aquele trecho em Lado Esquerdo e Direito. Combine com <b>---</b> ou <b>___</b> para alternar livremente entre 1 e 2 colunas.</span></div>
-                      <div><b>Deixar o texto Negrito:</b> <span style="opacity: 0.85;">Selecione o trecho e clique no botão <b>B</b> (ou pressione <b>Ctrl+B</b>), ou envolva o texto/bloco com <b>[b]...[/b]</b>.</span></div>
-                      <div><b>Marca-Texto Colorido:</b> <span style="opacity: 0.85;">Selecione o trecho e clique no botão de marca-texto (use a setinha para trocar entre 7 cores suaves), ou digite <b>[m:cor]...[/m]</b> (azul, rosa, vermelho, roxo, amarelo, verde ou cinza). Pode combinar com negrito!</span></div>
+                      <div><b>Deixar o texto Negrito:</b> <span style="opacity: 0.85;">Digite <b>[b]</b> acima da linha de início do trecho que você quer deixar negrito e depois digite <b>[/b]</b> abaixo da linha no fim do trecho que deseja deixar em destaque.</span></div>
                   </div>
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #0284c7;">
                       <b>Colagem Inteligente (Sem Bloqueios):</b><br><span style="opacity: 0.85;">Se o botão "Puxar" for bloqueado pelo site, abra a cifra no navegador, copie TUDO e volte ao app para tocar em "Colar". A sujeira e as propagandas são removidas automaticamente, e, quando o navegador copia a página formatada, o título, o artista e o tom também são preenchidos!</span>
@@ -1822,11 +1589,8 @@ body.palco-ativo {
       return chordRegex.test(cleanW);
   }
 
-  const FORMAT_TAG_REGEX = /(\[\/?b\]|\[m:(?:azul|rosa|vermelho|roxo|amarelo|verde|cinza)\]|\[\/m\])/gi;
-
   function isChordLineStr(line) {
-      const semTags = line.replace(FORMAT_TAG_REGEX, '');
-      const trimmed = semTags.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
+      const trimmed = line.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').trim();
       if (!trimmed || trimmed.startsWith('[')) return false; 
       const words = trimmed.split(/\s+/);
       const chords = words.filter(isChord);
@@ -1855,24 +1619,21 @@ body.palco-ativo {
 
   function transposeLineText(line, steps) {
       if (steps === 0) return line;
-      return line.split(FORMAT_TAG_REGEX).map((part, idx) => {
-          if (idx % 2 === 1) return part;
-          const wordExtractor = /(\S+)(\s*)/g;
-          return part.replace(wordExtractor, (match, word, spaces) => {
-              if (!isChord(word)) return match; 
-              let newChord = transposeSingleChord(word, steps);
-              let diff = newChord.length - word.length;
-              let newSpaces = spaces;
-              
-              if (diff > 0 && newSpaces.length > 0) {
-                  let spacesToRemove = Math.min(diff, newSpaces.length - 1);
-                  newSpaces = newSpaces.slice(spacesToRemove);
-              } else if (diff < 0) {
-                  newSpaces = newSpaces + ' '.repeat(-diff);
-              }
-              return newChord + newSpaces;
-          });
-      }).join('');
+      const wordExtractor = /(\S+)(\s*)/g;
+      return line.replace(wordExtractor, (match, word, spaces) => {
+          if (!isChord(word)) return match; 
+          let newChord = transposeSingleChord(word, steps);
+          let diff = newChord.length - word.length;
+          let newSpaces = spaces;
+          
+          if (diff > 0 && newSpaces.length > 0) {
+              let spacesToRemove = Math.min(diff, newSpaces.length - 1);
+              newSpaces = newSpaces.slice(spacesToRemove);
+          } else if (diff < 0) {
+              newSpaces = newSpaces + ' '.repeat(-diff);
+          }
+          return newChord + newSpaces;
+      });
   }
 
   function limparTablaturas(texto) {
@@ -1892,7 +1653,6 @@ body.palco-ativo {
       if (!text) return '';
       text = text.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/\t/g, '    ');
       let globalIsBold = false;
-      let globalHlColor = null;
       const lines = text.split('\n');
 
       // --- ou ___ (3 ou mais): linha na página toda (encerra/isola blocos de colunas; mantém === para cifras antigas)
@@ -1901,65 +1661,6 @@ body.palco-ativo {
       const isColumnDividerLine = l => /^(--|__)$/.test(l.trim());
       // | ou ||: divide a seção atual em duas colunas (esquerda e direita)
       const isPipeLine = l => /^\|{1,2}$/.test(l.trim());
-
-      function applyFormatTag(tag) {
-          const low = tag.toLowerCase();
-          if (low === '[b]') { globalIsBold = true; return; }
-          if (low === '[/b]') { globalIsBold = false; return; }
-          if (low === '[/m]') { globalHlColor = null; return; }
-          const m = low.match(/^\[m:(azul|rosa|vermelho|roxo|amarelo|verde|cinza)\]$/);
-          if (m) globalHlColor = m[1];
-      }
-
-      function renderFormattedLine(rawLine, isChordLine) {
-          const parts = rawLine.split(FORMAT_TAG_REGEX);
-          let lineHtml = '';
-          let openHl = null;
-          let openBold = false;
-
-          const closeOpen = () => {
-              if (openBold) { lineHtml += '</b>'; openBold = false; }
-              if (openHl) { lineHtml += '</span>'; openHl = null; }
-          };
-
-          const syncOpen = () => {
-              const needBold = globalIsBold && !isChordLine;
-              if (openHl !== globalHlColor || openBold !== needBold) {
-                  closeOpen();
-                  if (globalHlColor) {
-                      lineHtml += `<span class="hl-mark hl-${globalHlColor}">`;
-                      openHl = globalHlColor;
-                  }
-                  if (needBold) {
-                      lineHtml += '<b>';
-                      openBold = true;
-                  }
-              }
-          };
-
-          for (let p = 0; p < parts.length; p++) {
-              const part = parts[p];
-              if (!part) continue;
-              if (p % 2 === 1) {
-                  applyFormatTag(part);
-                  continue;
-              }
-              syncOpen();
-              let safePart = part
-                  .replace(/&/g, '&amp;')
-                  .replace(/</g, '&lt;')
-                  .replace(/>/g, '&gt;')
-                  .replace(/\*(.*?)\*/g, '<b>$1</b>');
-              if (isChordLine) {
-                  safePart = safePart.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
-                      return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
-                  });
-              }
-              lineHtml += safePart;
-          }
-          closeOpen();
-          return lineHtml;
-      }
 
       function splitBy(arr, predicate) {
           const parts = [];
@@ -1985,11 +1686,8 @@ body.palco-ativo {
               let currentLine = copy[i].replace(/\s+$/, '');
               const trimmed = currentLine.trim();
 
-              if (trimmed && trimmed.replace(FORMAT_TAG_REGEX, '').trim() === '') {
-                  const onlyTags = trimmed.match(FORMAT_TAG_REGEX) || [];
-                  onlyTags.forEach(applyFormatTag);
-                  continue;
-              }
+              if (trimmed.toLowerCase() === '[b]') { globalIsBold = true; continue; }
+              if (trimmed.toLowerCase() === '[/b]') { globalIsBold = false; continue; }
               if (isPipeLine(currentLine)) { continue; }
 
               if (isColumnDividerLine(currentLine) || isFullWidthRule(currentLine)) {
@@ -2005,7 +1703,16 @@ body.palco-ativo {
 
               let isChordLine = isChordLineStr(currentLine);
               let finalLine = isChordLine ? transposeLineText(currentLine, steps).replace(/\s+$/, '') : currentLine;
-              out += `${renderFormattedLine(finalLine, isChordLine)}\n`;
+              let safeLine = finalLine.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*(.*?)\*/g, '<b>$1</b>');
+
+              if (isChordLine) {
+                  let colorizedLine = safeLine.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
+                      return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
+                  });
+                  out += `${colorizedLine}\n`;
+              } else {
+                  out += globalIsBold ? `<b>${safeLine}</b>\n` : `${safeLine}\n`;
+              }
           }
           return out.replace(/\n+$/, '');
       }
@@ -3649,183 +3356,6 @@ body.palco-ativo {
           }
       }
   });
-  /* ==========================================
-     BARRA DE FORMATAÇÃO: NEGRITO E MARCA-TEXTO
-     ========================================== */
-  const EDITOR_ID = 'i-content';
-
-  const CORES_HL = {
-      azul: '#bae6fd',
-      rosa: '#fbcfe8',
-      vermelho: '#fec2c2',
-      roxo: '#ddd6fe',
-      amarelo: '#fef08a',
-      verde: '#bbf7d0',
-      cinza: '#e2e8f0'
-  };
-
-  let corMarcaTextoAtual = safeStorageGet('cifrou_hl_cor') || 'azul';
-  if (!CORES_HL[corMarcaTextoAtual]) corMarcaTextoAtual = 'azul';
-
-  function atualizarVisualBotaoHL() {
-      const hex = CORES_HL[corMarcaTextoAtual] || CORES_HL.azul;
-      const splitBtn = document.getElementById('hlSplitBtn');
-      if (splitBtn) splitBtn.style.setProperty('--hl-active', hex);
-
-      document.querySelectorAll('.hl-swatch').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.cor === corMarcaTextoAtual);
-      });
-  }
-
-  function envolverSelecao(tagInicio, tagFim, permitirToggle = false) {
-      const textarea = document.getElementById(EDITOR_ID);
-      if (!textarea) return;
-
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      const valor = textarea.value;
-      const selecionado = valor.substring(start, end);
-
-      if (permitirToggle && selecionado.startsWith(tagInicio) && selecionado.endsWith(tagFim)) {
-          const limpo = selecionado.slice(tagInicio.length, -tagFim.length);
-          textarea.value = valor.substring(0, start) + limpo + valor.substring(end);
-          textarea.focus();
-          textarea.setSelectionRange(start, start + limpo.length);
-      } else if (
-          permitirToggle &&
-          start >= tagInicio.length &&
-          valor.substring(start - tagInicio.length, start) === tagInicio &&
-          valor.substring(end, end + tagFim.length) === tagFim
-      ) {
-          textarea.value =
-              valor.substring(0, start - tagInicio.length) +
-              selecionado +
-              valor.substring(end + tagFim.length);
-          textarea.focus();
-          textarea.setSelectionRange(start - tagInicio.length, end - tagInicio.length);
-      } else {
-          const novoTrecho = tagInicio + selecionado + tagFim;
-          textarea.value = valor.substring(0, start) + novoTrecho + valor.substring(end);
-          textarea.focus();
-          if (selecionado.length > 0) {
-              textarea.setSelectionRange(start + tagInicio.length, end + tagInicio.length);
-          } else {
-              textarea.setSelectionRange(start + tagInicio.length, start + tagInicio.length);
-          }
-      }
-
-      textarea.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  function aplicarNegrito() {
-      envolverSelecao('[b]', '[/b]', true);
-  }
-
-  function aplicarMarcaTexto(cor = corMarcaTextoAtual) {
-      const textarea = document.getElementById(EDITOR_ID);
-      if (!textarea) return;
-
-      const corValida = CORES_HL[cor] ? cor : 'azul';
-      const tagInicio = `[m:${corValida}]`;
-      const tagFim = '[/m]';
-
-      const start = textarea.selectionStart;
-      const end = textarea.selectionEnd;
-      const valor = textarea.value;
-      const selecionado = valor.substring(start, end);
-
-      // Caso 1: seleção já inclui [m:algumaCor]...[/m] por dentro
-      const innerMatch = selecionado.match(/^\[m:(azul|rosa|vermelho|roxo|amarelo|verde|cinza)\]([\s\S]*)\[\/m\]$/i);
-      if (innerMatch) {
-          const corExistente = innerMatch[1].toLowerCase();
-          const miolo = innerMatch[2];
-          if (corExistente === corValida) {
-              textarea.value = valor.substring(0, start) + miolo + valor.substring(end);
-              textarea.focus();
-              textarea.setSelectionRange(start, start + miolo.length);
-          } else {
-              const novoTrecho = tagInicio + miolo + tagFim;
-              textarea.value = valor.substring(0, start) + novoTrecho + valor.substring(end);
-              textarea.focus();
-              textarea.setSelectionRange(start + tagInicio.length, start + tagInicio.length + miolo.length);
-          }
-          textarea.dispatchEvent(new Event('input', { bubbles: true }));
-          return;
-      }
-
-      // Caso 2: as tags [m:cor] e [/m] estão imediatamente por fora da seleção
-      const antes = valor.substring(0, start);
-      const depois = valor.substring(end);
-      const outerMatch = antes.match(/\[m:(azul|rosa|vermelho|roxo|amarelo|verde|cinza)\]$/i);
-      if (outerMatch && depois.toLowerCase().startsWith('[/m]')) {
-          const corExistente = outerMatch[1].toLowerCase();
-          const oldOpenLen = outerMatch[0].length;
-          if (corExistente === corValida) {
-              textarea.value =
-                  valor.substring(0, start - oldOpenLen) +
-                  selecionado +
-                  valor.substring(end + 4);
-              textarea.focus();
-              textarea.setSelectionRange(start - oldOpenLen, end - oldOpenLen);
-          } else {
-              textarea.value =
-                  valor.substring(0, start - oldOpenLen) +
-                  tagInicio +
-                  selecionado +
-                  tagFim +
-                  valor.substring(end + 4);
-              textarea.focus();
-              const newStart = start - oldOpenLen + tagInicio.length;
-              textarea.setSelectionRange(newStart, newStart + selecionado.length);
-          }
-          textarea.dispatchEvent(new Event('input', { bubbles: true }));
-          return;
-      }
-
-      // Caso 3: aplica normalmente
-      envolverSelecao(tagInicio, tagFim, false);
-  }
-
-  function toggleMenuCores(event) {
-      if (event) event.stopPropagation();
-      const dd = document.getElementById('hlDropdown');
-      if (dd) dd.classList.toggle('open');
-  }
-
-  function selecionarCorMarcaTexto(cor, hex) {
-      corMarcaTextoAtual = CORES_HL[cor] ? cor : 'azul';
-      safeStorageSet('cifrou_hl_cor', corMarcaTextoAtual);
-      atualizarVisualBotaoHL();
-      const dd = document.getElementById('hlDropdown');
-      if (dd) dd.classList.remove('open');
-
-      const textarea = document.getElementById(EDITOR_ID);
-      if (textarea && textarea.selectionEnd > textarea.selectionStart) {
-          aplicarMarcaTexto(corMarcaTextoAtual);
-      }
-  }
-
-  document.addEventListener('click', (e) => {
-      const wrapper = document.getElementById('hlSplitWrapper');
-      if (wrapper && !wrapper.contains(e.target)) {
-          const dd = document.getElementById('hlDropdown');
-          if (dd) dd.classList.remove('open');
-      }
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-      atualizarVisualBotaoHL();
-      const textarea = document.getElementById(EDITOR_ID);
-      if (textarea) {
-          textarea.addEventListener('keydown', (e) => {
-              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
-                  e.preventDefault();
-                  aplicarNegrito();
-              }
-          });
-      }
-  });
-
 </script>
 </body>
 </html>
