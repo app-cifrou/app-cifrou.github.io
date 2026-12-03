@@ -457,6 +457,478 @@
     #i-cifra { flex: 1 1 100% !important; }
     #btn-fetch, #btn-colar { flex: 1 1 0 !important; }
   }
+
+  /* =======================================================
+     EDITOR VISUAL NA FOLHA A4 (ESTILO EDITOR DE PDF)
+     ======================================================= */
+  .ve-toolbar.no-print {
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto 12px auto;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 50;
+  }
+  .ve-toolbar-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+  }
+  .ve-tools-group {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+  }
+  .ve-toolbar.is-editing .ve-tools-group {
+      display: flex;
+  }
+  .ve-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      user-select: none;
+      -webkit-user-select: none;
+  }
+  .ve-btn:hover { background: #e2e8f0; }
+  .ve-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .ve-btn.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+  }
+  .ve-btn-toggle.active {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
+  }
+  .ve-split-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: stretch;
+  }
+  .ve-split-main {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: none;
+      padding-right: 8px;
+  }
+  .ve-split-caret {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      padding: 6px 7px;
+      min-width: 26px;
+  }
+  .ve-color-bar {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+  }
+  .ve-hl-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.2);
+      padding: 10px;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 225px;
+  }
+  .ve-hl-popover.show { display: flex; }
+  .ve-color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+  }
+  .ve-swatch {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+      transition: transform 0.12s;
+  }
+  .ve-swatch:hover { transform: scale(1.12); }
+  .ve-swatch.selected {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px #38bdf8;
+  }
+  .ve-mode-row {
+      display: flex;
+      gap: 4px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+  }
+  .ve-mode-row .ve-btn {
+      flex: 1;
+      font-size: 12px;
+      min-height: 30px;
+      padding: 4px 6px;
+  }
+  .ve-subbar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #475569;
+  }
+  .ve-subbar.show { display: flex; }
+  .ve-subbar .ve-btn {
+      min-height: 28px;
+      padding: 4px 9px;
+      font-size: 12px;
+  }
+  .ve-hint {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+  }
+
+  /* Cores suaves do marca-texto (Modo Claro e Modo Escuro) */
+  mark.ve-hl {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      margin: 0;
+      border-radius: 2px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+  }
+  b.ve-b { font-weight: 700; }
+
+  .ve-hl-yellow { background-color: rgba(250, 204, 21, 0.42) !important; }
+  .ve-hl-green  { background-color: rgba(74, 222, 128, 0.36) !important; }
+  .ve-hl-blue   { background-color: rgba(56, 189, 248, 0.34) !important; }
+  .ve-hl-pink   { background-color: rgba(244, 114, 182, 0.34) !important; }
+  .ve-hl-red    { background-color: rgba(248, 113, 113, 0.34) !important; }
+  .ve-hl-purple { background-color: rgba(192, 132, 252, 0.34) !important; }
+  .ve-hl-gray   { background-color: rgba(148, 163, 184, 0.36) !important; }
+
+  .dark-mode .ve-hl-yellow { background-color: rgba(250, 204, 21, 0.30) !important; }
+  .dark-mode .ve-hl-green  { background-color: rgba(74, 222, 128, 0.28) !important; }
+  .dark-mode .ve-hl-blue   { background-color: rgba(56, 189, 248, 0.30) !important; }
+  .dark-mode .ve-hl-pink   { background-color: rgba(244, 114, 182, 0.30) !important; }
+  .dark-mode .ve-hl-red    { background-color: rgba(248, 113, 113, 0.30) !important; }
+  .dark-mode .ve-hl-purple { background-color: rgba(192, 132, 252, 0.30) !important; }
+  .dark-mode .ve-hl-gray   { background-color: rgba(148, 163, 184, 0.32) !important; }
+
+  /* Linhas, Intro e estrutura limpa da folha */
+  .ve-intro { margin-bottom: 1.22em; }
+  .ve-intro.ve-intro-tight { margin-bottom: 0.25em; }
+  .ve-line {
+      min-height: 1.22em;
+      white-space: pre;
+      position: relative;
+  }
+  .ve-trim-empty { display: none !important; }
+
+  /* Folha A4 em modo de Edição Visual */
+  .a4-page.ve-active {
+      outline: 3px solid #0284c7;
+      outline-offset: 2px;
+  }
+  .a4-page.ve-active .chord {
+      cursor: text;
+      text-decoration: none !important;
+      background: transparent !important;
+  }
+  .a4-page.ve-active.ve-tool-line .ve-line,
+  .a4-page.ve-active.ve-tool-paint .ve-line,
+  .a4-page.ve-active.ve-tool-eraser .ve-line {
+      cursor: pointer;
+  }
+  .a4-page.ve-active.ve-tool-line .ve-line:hover,
+  .a4-page.ve-active.ve-tool-paint .ve-line:hover {
+      box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.35);
+      border-radius: 2px;
+  }
+  .a4-page.ve-active.ve-tool-eraser .ve-line:hover {
+      box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.08);
+      border-radius: 2px;
+  }
+  .a4-page.ve-active.ve-tool-paint .cifra-content {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+  }
+  .a4-page.ve-active.ve-tool-line .cifra-content,
+  .a4-page.ve-active.ve-tool-eraser .cifra-content {
+      user-select: none;
+      -webkit-user-select: none;
+  }
+
+  /* Guias clicáveis entre linhas (altura 0 no fluxo para não alterar Auto-Fit) */
+  .ve-gap {
+      display: none;
+      position: relative;
+      height: 0;
+      width: 100%;
+      z-index: 25;
+  }
+  .a4-page.ve-active.ve-tool-gap .ve-gap {
+      display: block;
+  }
+  .ve-gap-hit {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -10px;
+      height: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+  }
+  .ve-gap-hit::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      border-top: 2px dashed rgba(2, 132, 199, 0.38);
+      opacity: 0.35;
+      transition: opacity 0.12s, border-color 0.12s;
+  }
+  .ve-gap-pill {
+      position: relative;
+      z-index: 2;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 3px 9px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.12s, transform 0.12s;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+      white-space: nowrap;
+  }
+  .ve-gap-hit:hover::before,
+  .ve-gap-hit:active::before {
+      opacity: 1;
+      border-top-color: #0284c7;
+  }
+  .ve-gap-hit:hover .ve-gap-pill,
+  .ve-gap-hit:active .ve-gap-pill {
+      opacity: 1;
+      transform: scale(1);
+  }
+
+  /* Controles discretos nas divisórias e quebras de coluna existentes */
+  .ve-divider-wrap {
+      position: relative;
+      width: 100%;
+  }
+  .ve-ctrl {
+      display: none;
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 2px 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      font-family: system-ui, sans-serif;
+      white-space: nowrap;
+  }
+  .a4-page.ve-active .ve-ctrl { display: inline-flex; }
+  .ve-ctrl-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+  }
+  .ve-ctrl-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      cursor: pointer;
+      line-height: 1.2;
+  }
+  .ve-ctrl-btn:hover { background: #cbd5e1; }
+  .ve-ctrl-del {
+      background: #fee2e2;
+      color: #dc2626;
+      padding: 2px 6px;
+  }
+  .ve-ctrl-del:hover { background: #fecaca; }
+
+  .split-col-divider { position: relative; }
+  .ve-split-remove {
+      display: none;
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      background: #dc2626;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      font-family: system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      line-height: 1.1;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+  .a4-page.ve-active .ve-split-remove { display: inline-flex; align-items: center; }
+
+  .ve-col-end-badge {
+      display: none;
+      position: relative;
+      height: 0;
+      width: 100%;
+      z-index: 30;
+  }
+  .a4-page.ve-active .ve-col-end-badge { display: block; }
+  .ve-col-end-inner {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+  }
+  .ve-col-end-inner::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      border-top: 1px dashed #8b5cf6;
+  }
+  .ve-col-end-pill {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f5f3ff;
+      color: #6d28d9;
+      border: 1px solid #c4b5fd;
+      border-radius: 999px;
+      font-family: system-ui, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+  }
+
+  /* Menu flutuante ao selecionar texto na folha A4 */
+  .ve-float-menu {
+      position: fixed;
+      z-index: 10000001;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 6px 8px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-family: system-ui, sans-serif;
+      border: 1px solid #334155;
+      max-width: calc(100vw - 16px);
+      flex-wrap: wrap;
+      justify-content: center;
+  }
+  .ve-float-menu.show { display: flex; }
+  .ve-float-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 4px 8px;
+      min-height: 28px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+  }
+  .ve-float-btn:hover { background: #334155; }
+  .ve-float-btn.danger { color: #fca5a5; border-color: #7f1d1d; }
+  .ve-float-swatch {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+  }
+  .ve-float-swatch:hover { transform: scale(1.15); }
+
+  /* Oculta controles visuais na impressão e no PDF do iOS PWA */
+  body.ve-exporting-pdf .ve-ui-only,
+  body.ve-exporting-pdf .ve-toolbar,
+  body.ve-exporting-pdf #ve-float-menu { display: none !important; }
+  body.ve-exporting-pdf .a4-page.ve-active { outline: none !important; }
+
+  @media print {
+      .ve-toolbar, #ve-float-menu, .ve-ui-only { display: none !important; }
+      .a4-page.ve-active { outline: none !important; }
+      mark.ve-hl {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color-adjust: exact !important;
+      }
+  }
+
 </style>
 </head>
 <body class="theme-orange">
@@ -595,8 +1067,50 @@
 
 <div class="preview-section">
     <div class="preview-title no-print">👇 Pré Visualização da Música 👇</div>
+
+    <!-- BARRA DE EDIÇÃO VISUAL NA FOLHA A4 -->
+    <div id="ve-toolbar" class="ve-toolbar no-print">
+        <div class="ve-toolbar-main">
+            <button type="button" id="ve-btn-toggle" class="ve-btn ve-btn-toggle" onclick="veToggleEditMode()">✏️ Editar Visual</button>
+
+            <div class="ve-tools-group" id="ve-tools-group">
+                <button type="button" id="ve-btn-bold" class="ve-btn" onmousedown="event.preventDefault()" onclick="veOnBoldBtn()" title="Negrito na seleção ou clique na linha (Ctrl+B)"><b>B</b></button>
+
+                <div class="ve-split-wrap" id="ve-hl-wrap">
+                    <button type="button" id="ve-btn-hl" class="ve-btn ve-split-main" onmousedown="event.preventDefault()" onclick="veOnHighlightMainBtn()" title="Marca-texto">
+                        🖍️ <span id="ve-hl-color-bar" class="ve-color-bar"></span>
+                    </button>
+                    <button type="button" id="ve-btn-hl-caret" class="ve-btn ve-split-caret" onmousedown="event.preventDefault()" onclick="veToggleHlPopover(event)" title="Escolher cor e modo">▾</button>
+
+                    <div id="ve-hl-popover" class="ve-hl-popover" onclick="event.stopPropagation()">
+                        <div class="ve-color-row" id="ve-popover-colors"></div>
+                        <div class="ve-mode-row">
+                            <button type="button" id="ve-hl-mode-select" class="ve-btn" onmousedown="event.preventDefault()" onclick="veSetHlMode('select')">🔍 Seleção</button>
+                            <button type="button" id="ve-hl-mode-brush" class="ve-btn" onmousedown="event.preventDefault()" onclick="veSetHlMode('brush')">🖌️ Pincel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="ve-btn-divider" class="ve-btn" onclick="veSelectTool('divider')" title="Inserir ou remover linha divisória">— Linha</button>
+                <button type="button" id="ve-btn-columns" class="ve-btn" onclick="veSelectTool('columns')" title="Dividir em 2 colunas ou voltar para 1 coluna">|| Colunas</button>
+                <button type="button" id="ve-btn-eraser" class="ve-btn" onclick="veSelectTool('eraser')" title="Borracha: clique para remover formatação">🧹</button>
+                <button type="button" id="ve-btn-undo" class="ve-btn" onclick="veUndo()" title="Desfazer último ajuste visual (Ctrl+Z)" disabled>↩️</button>
+            </div>
+        </div>
+
+        <div id="ve-subbar" class="ve-subbar"></div>
+    </div>
+
     <div class="a4-wrapper" id="a4-wrapper"></div>
 </div>
+
+<!-- MENU FLUTUANTE DE SELEÇÃO NA FOLHA A4 -->
+<div id="ve-float-menu" class="ve-float-menu no-print" onmousedown="event.preventDefault()">
+    <button type="button" class="ve-float-btn" onclick="veApplySelectionBold()"><b>B</b></button>
+    <div id="ve-float-colors" style="display:flex; align-items:center; gap:5px;"></div>
+    <button type="button" class="ve-float-btn danger" onclick="veApplySelectionRemove()">Remover</button>
+</div>
+
 
 <!-- ESTRUTURA DO MODO PALCO -->
 <div id="stage-mode-overlay" class="stage-overlay">
@@ -1089,8 +1603,13 @@ body.palco-ativo {
       posicionarTooltip(tooltip, elementClicado);
   }
 
-  document.addEventListener('click', function(e) {
-      if (e.target.classList.contains('chord')) {
+    document.addEventListener('click', function(e) {
+      const chordEl = e.target.closest ? e.target.closest('.chord') : null;
+      if (chordEl) {
+          const inStage = !!e.target.closest('#stage-mode-overlay');
+          if (!inStage && typeof veState !== 'undefined' && veState.enabled) {
+              return;
+          }
           if (typeof stageIgnoreNextClickUntil !== 'undefined' && Date.now() < stageIgnoreNextClickUntil) {
               e.preventDefault();
               e.stopPropagation();
@@ -1098,14 +1617,15 @@ body.palco-ativo {
           }
           e.preventDefault();
           e.stopPropagation();
-          mostrarAcorde(e.target.innerText.trim(), e.target);
-      } else if (e.target.closest('#chord-tooltip')) {
+          mostrarAcorde(chordEl.innerText.trim(), chordEl);
+      } else if (e.target.closest && e.target.closest('#chord-tooltip')) {
           // Mantém aberto ao clicar dentro do balão
       } else {
           let tooltip = document.getElementById('chord-tooltip');
           if (tooltip) tooltip.classList.remove('show');
       }
   });
+
 
   window.addEventListener('scroll', function() {
       let tooltip = document.getElementById('chord-tooltip');
@@ -1125,7 +1645,7 @@ body.palco-ativo {
   let isDirty = false;
   let stageCurrentScale = 1;
 
-  window.mostrarAjuda = function() {
+    window.mostrarAjuda = function() {
       let existente = document.getElementById('custom-help-modal');
       if (existente) existente.remove();
 
@@ -1134,19 +1654,21 @@ body.palco-ativo {
       overlay.className = 'custom-alert-overlay' + (isDarkMode ? ' dark-mode' : '');
 
       overlay.innerHTML = `
-          <div class="custom-alert-box" style="max-width: 450px; text-align: left;">
+          <div class="custom-alert-box" style="max-width: 480px; text-align: left;">
               <div style="font-size: 18px; font-weight: bold; margin-bottom: 5px; color: #38bdf8; display: flex; align-items: center; gap: 8px;">
                   💡 Dicas e Ajuda
               </div>
               <div style="font-size: 14px; line-height: 1.5; color: inherit; display: flex; flex-direction: column; gap: 12px;">
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #d97706; display: flex; flex-direction: column; gap: 8px;">
                       <div><b>Importação Universal:</b> <span style="opacity: 0.85;">Cole o link do Cifra Club, Cifras.com.br ou Banana Cifras acima e clique em "Puxar".</span></div>
-                      <div><b>Transposição:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
-                      <div><b>Capotraste:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" exibidas na página de visualização serão ajustados automaticamente.</span></div>
-                      <div><b>Separar partes (na coluna atual):</b> <span style="opacity: 0.85;">Digite <b>--</b> (2 traços) ou <b>__</b> (2 underlines) numa linha vazia para traçar uma linha respeitando a coluna onde está (página inteira em coluna única, ou apenas dentro da coluna 1/2 quando dividido).</span></div>
-                      <div><b>Linha na página inteira (encerrar/alternar colunas):</b> <span style="opacity: 0.85;">Digite <b>---</b> (3 traços) ou <b>___</b> (3 underlines) numa linha vazia para traçar sempre uma linha na página toda, encerrando duas colunas e voltando para coluna única (ou isolando um trecho antes de abrir colunas). Pode ser usado várias vezes na mesma música!</span></div>
-                      <div><b>Criar colunas:</b> <span style="opacity: 0.85;">Digite <b>|</b> (barra vertical) numa linha vazia para dividir aquele trecho em Lado Esquerdo e Direito. Combine com <b>---</b> ou <b>___</b> para alternar livremente entre 1 e 2 colunas.</span></div>
-                      <div><b>Deixar o texto Negrito:</b> <span style="opacity: 0.85;">Digite <b>[b]</b> acima da linha de início do trecho que você quer deixar negrito e depois digite <b>[/b]</b> abaixo da linha no fim do trecho que deseja deixar em destaque.</span></div>
+                      <div><b>Letra e Cifras (Texto Limpo):</b> <span style="opacity: 0.85;">Use o campo de edição apenas para a letra e os acordes, sem precisar digitar códigos de formatação.</span></div>
+                      <div><b>Transposição e Capotraste:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" são ajustados automaticamente, preservando seus destaques, negritos, colunas e divisórias.</span></div>
+                  </div>
+                  <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #8b5cf6; display: flex; flex-direction: column; gap: 8px;">
+                      <div><b>✏️ Edição Visual na Folha A4:</b> <span style="opacity: 0.85;">Ative o botão <b>Editar Visual</b> acima da pré-visualização para formatar direto na folha (os diagramas de acordes pausam enquanto você edita e voltam ao desligar).</span></div>
+                      <div><b>Negrito (B) e Marca-texto:</b> <span style="opacity: 0.85;">Selecione qualquer palavra ou frase na folha para abrir o menu rápido (ou use <b>Ctrl+B / Cmd+B</b>). No celular ou tablet, ative a ferramenta desejada e toque direto na linha.</span></div>
+                      <div><b>Linhas (—) e Colunas (||):</b> <span style="opacity: 0.85;">Com a ferramenta ativa, clique nas guias <b>+ Inserir aqui</b> entre as linhas para criar divisórias (na coluna ou página inteira) ou alternar entre 1 e 2 colunas. Clique no <b>✕</b> para remover.</span></div>
+                      <div><b>Borracha (🧹) e Desfazer (↩️):</b> <span style="opacity: 0.85;">Apague marcações pontuais, limpe toda a formatação da música ou desfaça os últimos ajustes. A fonte se reajusta sozinha para caber em 1 página A4 e tudo fica salvo no repertório (.json).</span></div>
                   </div>
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #0284c7;">
                       <b>Colagem Inteligente (Sem Bloqueios):</b><br><span style="opacity: 0.85;">Se o botão "Puxar" for bloqueado pelo site, abra a cifra no navegador, copie TUDO e volte ao app para tocar em "Colar". A sujeira e as propagandas são removidas automaticamente, e, quando o navegador copia a página formatada, o título, o artista e o tom também são preenchidos!</span>
@@ -1159,6 +1681,7 @@ body.palco-ativo {
       document.body.appendChild(overlay);
       setTimeout(() => overlay.classList.add('show'), 10);
   };
+
 
   window.fecharAjuda = function() {
       let overlay = document.getElementById('custom-help-modal');
@@ -1301,6 +1824,7 @@ body.palco-ativo {
               const parsed = JSON.parse(saved);
               if (Array.isArray(parsed) && parsed.length > 0) {
                   songs = parsed;
+                  if (typeof veMigrateAllSongs === 'function') veMigrateAllSongs();
                   isDirty = false; 
                   return true;
               }
@@ -1385,7 +1909,9 @@ body.palco-ativo {
               const loadedSongs = JSON.parse(content);
               
               if (Array.isArray(loadedSongs) && loadedSongs.length > 0 && typeof loadedSongs[0] === 'object') { 
-                  songs = loadedSongs; 
+                  songs = loadedSongs;
+                  if (typeof veMigrateAllSongs === 'function') veMigrateAllSongs();
+                  if (typeof veResetUndo === 'function') veResetUndo();
                   currentIndex = 0; 
                   
                   document.getElementById('project-name').value = nomeExtraido;
@@ -1472,6 +1998,9 @@ body.palco-ativo {
       let pName = document.getElementById('project-name').value.trim() || "Meu Repertório";
       let safeFileName = pName.replace(/[\\/:*?"<>|]/g, '_');
 
+      if (typeof veHideFloatMenu === 'function') veHideFloatMenu();
+      if (typeof veCloseHlPopover === 'function') veCloseHlPopover();
+
       autoFitText();
 
       const wrapper = document.getElementById('a4-wrapper');
@@ -1487,6 +2016,8 @@ body.palco-ativo {
           const oldText = btn.innerHTML;
           btn.innerHTML = "⏳ Gerando PDF...";
           btn.disabled = true;
+
+          document.body.classList.add('ve-exporting-pdf');
 
           prepararWrapperParaImpressao();
           wrapper.style.width = A4_WIDTH_PX + 'px';
@@ -1504,6 +2035,7 @@ body.palco-ativo {
           });
 
           const restaurarPosPdf = () => {
+              document.body.classList.remove('ve-exporting-pdf');
               wrapper.style.gap = '';
               pages.forEach((p, idx) => {
                   p.style.removeProperty('height');
@@ -1649,101 +2181,141 @@ body.palco-ativo {
       return blocosLimpos.join('\n\n');
   }
 
-  function parseChords(text, steps = 0) {
+    function parseChords(text, steps = 0, formatting = null, isInteractive = false) {
       if (!text) return '';
       text = text.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/\t/g, '    ');
-      let globalIsBold = false;
       const lines = text.split('\n');
+      const totalLines = lines.length;
+      const fmt = veNormalizeFormatting(formatting, totalLines);
 
-      // --- ou ___ (3 ou mais): linha na página toda (encerra/isola blocos de colunas; mantém === para cifras antigas)
-      const isFullWidthRule = l => /^(-{3,}|_{3,}|={2,})$/.test(l.trim());
-      // -- ou __ (exatamente 2): linha que respeita a coluna atual (página toda se 1 coluna, ou só dentro da coluna 1/2)
-      const isColumnDividerLine = l => /^(--|__)$/.test(l.trim());
-      // | ou ||: divide a seção atual em duas colunas (esquerda e direita)
-      const isPipeLine = l => /^\|{1,2}$/.test(l.trim());
+      const fullDivMap = new Set();
+      const colDivMap = new Set();
+      fmt.dividers.forEach(d => {
+          if (d.scope === 'full') fullDivMap.add(d.before);
+          else colDivMap.add(d.before);
+      });
+      const splitSet = new Set(fmt.splits);
+      const colEndSet = new Set(fmt.colEnds);
 
-      function splitBy(arr, predicate) {
-          const parts = [];
-          let cur = [];
-          for (let i = 0; i < arr.length; i++) {
-              if (predicate(arr[i])) {
-                  parts.push(cur);
-                  cur = [];
-              } else {
-                  cur.push(arr[i]);
-              }
-          }
-          parts.push(cur);
-          return parts;
+      // Fronteiras de seção (divisórias de página inteira ou encerramento de colunas)
+      const cutMap = new Map();
+      fullDivMap.forEach(idx => {
+          if (idx > 0 && idx < totalLines) cutMap.set(idx, 'full-div');
+      });
+      colEndSet.forEach(idx => {
+          if (idx > 0 && idx < totalLines && !cutMap.has(idx)) cutMap.set(idx, 'col-end');
+      });
+      const cuts = Array.from(cutMap.keys()).sort((a, b) => a - b);
+
+      const sections = [];
+      let secStart = 0;
+      cuts.forEach(cutIdx => {
+          sections.push({ start: secStart, end: cutIdx, endType: cutMap.get(cutIdx), cutIdx });
+          secStart = cutIdx;
+      });
+      sections.push({ start: secStart, end: totalLines, endType: null, cutIdx: null });
+
+      function buildGapHtml(lineIdx) {
+          if (!isInteractive || lineIdx <= 0 || lineIdx >= totalLines) return '';
+          return `<div class="ve-gap ve-ui-only"><div class="ve-gap-hit" data-gap-line="${lineIdx}"><span class="ve-gap-pill">+ Inserir aqui</span></div></div>`;
       }
 
-      function processLines(linesArray) {
-          const copy = linesArray.slice();
-          while (copy.length > 0 && copy[0].trim() === '') copy.shift();
-          while (copy.length > 0 && copy[copy.length - 1].trim() === '') copy.pop();
-          let out = '';
-          for (let i = 0; i < copy.length; i++) {
-              let currentLine = copy[i].replace(/\s+$/, '');
-              const trimmed = currentLine.trim();
+      function buildDividerHtml(lineIdx, scope) {
+          const isFull = scope === 'full';
+          if (!isInteractive) return '<hr class="divider">';
+          const tag = isFull ? 'Página inteira' : 'Coluna';
+          const toggleLabel = isFull ? '⇄ Coluna' : '⇄ Página';
+          return `<div class="ve-divider-wrap" data-div-before="${lineIdx}">` +
+              `<hr class="divider">` +
+              `<div class="ve-ctrl ve-ui-only">` +
+                  `<span class="ve-ctrl-tag">${tag}</span>` +
+                  `<button type="button" class="ve-ctrl-btn" data-ve-action="toggle-div" data-div-before="${lineIdx}">${toggleLabel}</button>` +
+                  `<button type="button" class="ve-ctrl-btn ve-ctrl-del" data-ve-action="del-div" data-div-before="${lineIdx}" title="Remover linha">✕</button>` +
+              `</div></div>`;
+      }
 
-              if (trimmed.toLowerCase() === '[b]') { globalIsBold = true; continue; }
-              if (trimmed.toLowerCase() === '[/b]') { globalIsBold = false; continue; }
-              if (isPipeLine(currentLine)) { continue; }
+      function buildColEndBadgeHtml(lineIdx) {
+          if (!isInteractive) return '';
+          return `<div class="ve-col-end-badge ve-ui-only"><div class="ve-col-end-inner">` +
+              `<span class="ve-col-end-pill">1 Coluna / Fim da divisão ` +
+              `<button type="button" class="ve-ctrl-btn ve-ctrl-del" data-ve-action="del-col-end" data-end-before="${lineIdx}" title="Remover quebra">✕</button>` +
+              `</span></div></div>`;
+      }
 
-              if (isColumnDividerLine(currentLine) || isFullWidthRule(currentLine)) {
-                  out = out.replace(/\n+$/, '');
-                  out += '<hr class="divider">';
-                  while (i + 1 < copy.length && copy[i + 1].trim() === '') {
-                      i++;
-                  }
+      function renderRange(startIdx, endIdx) {
+          const trimmed = new Set();
+          let firstVis = startIdx;
+          while (firstVis < endIdx && lines[firstVis].trim() === '' && !colDivMap.has(firstVis)) {
+              trimmed.add(firstVis);
+              firstVis++;
+          }
+          let lastVis = endIdx - 1;
+          while (lastVis >= firstVis && lines[lastVis].trim() === '' && !colDivMap.has(lastVis)) {
+              trimmed.add(lastVis);
+              lastVis--;
+          }
+          for (let i = firstVis; i <= lastVis; i++) {
+              if (colDivMap.has(i)) {
+                  let p = i - 1;
+                  while (p >= firstVis && lines[p].trim() === '' && !colDivMap.has(p)) { trimmed.add(p); p--; }
+                  let n = i;
+                  while (n <= lastVis && lines[n].trim() === '' && (n === i || !colDivMap.has(n))) { trimmed.add(n); n++; }
+              }
+          }
+
+          let html = '';
+          let prevWasRendered = false;
+          for (let i = startIdx; i < endIdx; i++) {
+              const hasColDiv = (i > startIdx) && colDivMap.has(i);
+              if (hasColDiv) {
+                  html += buildDividerHtml(i, 'col');
+                  prevWasRendered = false;
+              }
+              if (trimmed.has(i)) {
+                  html += `<div class="ve-line ve-trim-empty" data-line="${i}"></div>`;
                   continue;
               }
-
-              if (!trimmed) { out += '\n'; continue; }
-
-              let isChordLine = isChordLineStr(currentLine);
-              let finalLine = isChordLine ? transposeLineText(currentLine, steps).replace(/\s+$/, '') : currentLine;
-              let safeLine = finalLine.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\*(.*?)\*/g, '<b>$1</b>');
-
-              if (isChordLine) {
-                  let colorizedLine = safeLine.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
-                      return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
-                  });
-                  out += `${colorizedLine}\n`;
-              } else {
-                  out += globalIsBold ? `<b>${safeLine}</b>\n` : `${safeLine}\n`;
+              if (prevWasRendered && !hasColDiv) {
+                  html += buildGapHtml(i);
               }
+              html += `<div class="ve-line" data-line="${i}">${veRenderLineHtml(lines[i], i, steps, fmt)}</div>`;
+              prevWasRendered = true;
           }
-          return out.replace(/\n+$/, '');
+          return html;
       }
 
-      function renderChunk(chunkLines) {
-          let pipeIdx = -1;
-          for (let i = 0; i < chunkLines.length; i++) {
-              if (isPipeLine(chunkLines[i])) {
-                  pipeIdx = i;
-                  break;
-              }
+      let out = '';
+      if (fullDivMap.has(0)) out += buildDividerHtml(0, 'full');
+
+      sections.forEach((sec, sIdx) => {
+          let splitAt = -1;
+          for (let i = sec.start + 1; i < sec.end; i++) {
+              if (splitSet.has(i)) { splitAt = i; break; }
           }
 
-          // Bloco em coluna única (sem "|"): qualquer "--" ou "__" ocupa a página inteira
-          if (pipeIdx === -1) {
-              return processLines(chunkLines);
+          if (sIdx > 0 && sections[sIdx - 1].endType === 'col-end') {
+              out += buildColEndBadgeHtml(sections[sIdx - 1].cutIdx);
           }
 
-          // Bloco com "|": duas colunas (esquerda e direita).
-          // Qualquer "--" ou "__" permanece restrito à coluna em que foi digitado.
-          return '<div class="split-block">' +
-              '<div class="split-col">' + processLines(chunkLines.slice(0, pipeIdx)) + '</div>' +
-              '<div class="split-col-divider"></div>' +
-              '<div class="split-col">' + processLines(chunkLines.slice(pipeIdx + 1)) + '</div>' +
-              '</div>';
-      }
+          if (splitAt === -1) {
+              out += renderRange(sec.start, sec.end);
+          } else {
+              const splitRemoveBtn = isInteractive
+                  ? `<button type="button" class="ve-split-remove ve-ui-only" data-ve-action="del-split" data-split-before="${splitAt}" title="Remover divisão em colunas">✕</button>`
+                  : '';
+              out += `<div class="split-block">` +
+                  `<div class="split-col">${renderRange(sec.start, splitAt)}</div>` +
+                  `<div class="split-col-divider">${splitRemoveBtn}</div>` +
+                  `<div class="split-col">${renderRange(splitAt, sec.end)}</div>` +
+                  `</div>`;
+          }
 
-      // "---" ou "___" força sempre uma linha horizontal na página inteira,
-      // encerrando blocos de duas colunas e permitindo alternar entre 1 e 2 colunas quantas vezes quiser.
-      const majorChunks = splitBy(lines, isFullWidthRule);
-      return majorChunks.map(chunk => renderChunk(chunk)).join('<hr class="divider">');
+          if (sec.endType === 'full-div') {
+              out += buildDividerHtml(sec.cutIdx, 'full');
+          }
+      });
+
+      return out;
   }
 
   function filterSongs() {
@@ -1981,6 +2553,8 @@ body.palco-ativo {
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
           clonePage.classList.add('autofit-measure');
+          clonePage.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap');
+          clonePage.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
 
           clonePage.style.position = 'fixed';
           clonePage.style.top = '0';
@@ -2114,9 +2688,10 @@ body.palco-ativo {
       });
   }
 
-  function renderPreview(syncFit = false) {
+    function renderPreview(syncFit = false) {
       const wrapper = document.getElementById('a4-wrapper');
       wrapper.innerHTML = '';
+      if (typeof veHideFloatMenu === 'function') veHideFloatMenu();
       
       songs.forEach((song, idx) => {
           const page = document.createElement('div');
@@ -2140,16 +2715,16 @@ body.palco-ativo {
           let totalToneSteps = (song.transposeSteps || 0) + capoValue;
           if (displayTone && totalToneSteps !== 0) displayTone = transposeSingleChord(displayTone, totalToneSteps);
           
-          let introHtml = '';
+          let introBlockHtml = '';
           if (song.intro && song.intro.trim() !== '') {
               let cleanIntroLines = song.intro.replace(/\t/g, '    ').split('\n');
               let processedIntroLines = [];
               
               for (let i = 0; i < cleanIntroLines.length; i++) {
-                  let cleanIntro = cleanIntroLines[i].replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/^\[?Intro\]?:?\s*/i, '').trim();
+                  let cleanIntro = cleanIntroLines[i].replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/^[?Intro]?:?\s*/i, '').trim();
                   if (cleanIntro === '') continue;
                   
-                  let transposedIntro = transposeLineText(cleanIntro, song.transposeSteps || 0).replace(/\s+$/, '');
+                  let transposedIntro = transposeLineText(cleanIntro, song.transposeSteps || 0).replace(/\s+\$/, '');
                   let safeIntro = escapeHtml(transposedIntro);
                   let colorizedIntro = safeIntro.replace(/(\S+)(\s*)/g, (match, word, spaces) => {
                       return isChord(word) ? `<span class="chord">${word}</span>${spaces}` : match;
@@ -2162,9 +2737,15 @@ body.palco-ativo {
                   }
               }
               if (processedIntroLines.length > 0) {
-                  introHtml = processedIntroLines.join('\n') + '\n\n';
+                  introBlockHtml = processedIntroLines.join('\n');
               }
           }
+
+          const bodyHtml = parseChords(song.content, song.transposeSteps || 0, song.formatting, idx === currentIndex);
+          const startsWithDivider = bodyHtml.startsWith('<hr') || bodyHtml.startsWith('<div class="ve-divider-wrap"');
+          const introHtml = introBlockHtml
+              ? `<div class="ve-intro${startsWithDivider ? ' ve-intro-tight' : ''}">${introBlockHtml}</div>`
+              : '';
           
           page.innerHTML = `
             <div class="a4-content-area">
@@ -2195,12 +2776,14 @@ body.palco-ativo {
                 </div>
                 
                 <div class="doc-body">
-                    <div class="cifra-content">${(() => { const p = parseChords(song.content, song.transposeSteps || 0); return ((introHtml && p.startsWith('<hr')) ? introHtml.replace(/\n+$/, '') : introHtml) + p; })()}</div>
+                    <div class="cifra-content">${introHtml}${bodyHtml}</div>
                 </div>
             </div>
             <div class="doc-footer">Copyright &copy; 2026 Cifrou. Todos os direitos reservados.</div>`;
           wrapper.appendChild(page);
       });
+
+      if (typeof veApplyPageClasses === 'function') veApplyPageClasses();
       
       if (syncFit) {
           autoFitText();
@@ -2211,8 +2794,11 @@ body.palco-ativo {
 
   function selectSong(index) {
       if (index < 0 || index >= songs.length) index = 0;
+      const changedSong = (currentIndex !== index);
       currentIndex = index;
       const song = songs[index];
+      if (!song.formatting) song.formatting = veCreateEmptyFormatting();
+
       document.getElementById('i-title').value = song.title || '';
       document.getElementById('i-artist').value = song.artist || '';
       document.getElementById('i-tone').value = song.tone || '';
@@ -2225,6 +2811,9 @@ body.palco-ativo {
       let steps = song.transposeSteps || 0;
       document.getElementById('i-transpose-val').innerText = (steps > 0 ? '+' : '') + steps;
       document.getElementById('i-transpose-val').style.color = steps !== 0 ? '#dc2626' : '#0284c7';
+
+      if (changedSong && typeof veResetUndo === 'function') veResetUndo();
+      if (typeof veUpdateToolbarUI === 'function') veUpdateToolbarUI();
       
       updateYouTubePlayer(song.video || ''); 
       renderSongList();
@@ -2233,6 +2822,15 @@ body.palco-ativo {
 
   function saveCurrentSong() {
       if (songs.length === 0) return;
+      const prevSong = songs[currentIndex] || {};
+      const oldContent = prevSong.content || '';
+      const newContent = document.getElementById('i-content').value.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+      let fmt = veNormalizeFormatting(prevSong.formatting, oldContent.split('\n').length);
+
+      if (oldContent !== newContent) {
+          fmt = veSyncFormattingOnContentChange(oldContent, newContent, fmt);
+      }
+
       songs[currentIndex] = {
           title: document.getElementById('i-title').value, 
           artist: document.getElementById('i-artist').value,
@@ -2241,8 +2839,9 @@ body.palco-ativo {
           intro: document.getElementById('i-intro').value, 
           cifra: document.getElementById('i-cifra').value,
           video: document.getElementById('i-video').value, 
-          content: document.getElementById('i-content').value.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, ''), 
-          transposeSteps: songs[currentIndex].transposeSteps || 0
+          content: newContent, 
+          transposeSteps: prevSong.transposeSteps || 0,
+          formatting: fmt
       };
       
       updateYouTubePlayer(songs[currentIndex].video); 
@@ -2269,8 +2868,9 @@ body.palco-ativo {
 
   function deleteSong(index) {
       if (songs.length <= 1) {
-          songs = [{ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 }];
+          songs = [{ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0, formatting: veCreateEmptyFormatting() }];
           currentIndex = 0;
+          if (typeof veResetUndo === 'function') veResetUndo();
           selectSong(0);
           autoSaveToMemory(true);
           return;
@@ -2282,10 +2882,11 @@ body.palco-ativo {
       } else if (currentIndex > index) {
           currentIndex--;
       }
-      
+      if (typeof veResetUndo === 'function') veResetUndo();
       selectSong(currentIndex);
       autoSaveToMemory(true);
   }
+
 
   /* ==========================================
      MOTOR DE EXTRAÇÃO WEB (PARALELO)
@@ -2386,6 +2987,8 @@ body.palco-ativo {
       if (web || introHasChords) campo('i-intro').value = introChords.join('\n').trim();
 
       songs[currentIndex].transposeSteps = 0;
+      songs[currentIndex].formatting = veCreateEmptyFormatting();
+      if (typeof veResetUndo === 'function') veResetUndo();
       document.getElementById('i-transpose-val').innerText = '0';
       document.getElementById('i-transpose-val').style.color = '#0284c7';
 
@@ -2684,6 +3287,7 @@ body.palco-ativo {
       if (!loadFromMemory()) {
           songs.push({ title: 'Nova Música', artist: '', tone: '', capo: '', intro: '', cifra: '', video: '', content: '', transposeSteps: 0 });
       }
+      if (typeof veInit === 'function') veInit();
       selectSong(0); 
       isDirty = false;
   };
@@ -2782,6 +3386,8 @@ body.palco-ativo {
       if (!paginasA4[index]) return null;
       const paginaClonada = paginasA4[index].cloneNode(true);
       paginaClonada.classList.remove('hidden-preview');
+      paginaClonada.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap');
+      paginaClonada.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
       paginaClonada.style.zoom = '';
       paginaClonada.style.transform = `scale(${escala})`;
       return paginaClonada;
@@ -3356,6 +3962,1199 @@ body.palco-ativo {
           }
       }
   });
+  /* ==============================================================
+     EDITOR VISUAL NA FOLHA A4 — PARTE 1: DADOS, SYNC E RENDER
+     ============================================================== */
+  const VE_COLORS = [
+      { id: 'yellow', name: 'Amarelo',  hex: '#facc15' },
+      { id: 'green',  name: 'Verde',    hex: '#4ade80' },
+      { id: 'blue',   name: 'Azul',     hex: '#38bdf8' },
+      { id: 'pink',   name: 'Rosa',     hex: '#f472b6' },
+      { id: 'red',    name: 'Vermelho', hex: '#f87171' },
+      { id: 'purple', name: 'Roxo',     hex: '#c084fc' },
+      { id: 'gray',   name: 'Cinza',    hex: '#94a3b8' }
+  ];
+
+  const veState = {
+      enabled: false,
+      tool: 'select',          // 'select' | 'bold' | 'hl-select' | 'hl-brush' | 'divider' | 'columns' | 'eraser'
+      hlColor: 'yellow',
+      hlMode: 'select',        // 'select' | 'brush'
+      dividerScope: 'col',     // 'col' | 'full'
+      colAction: 'split'       // 'split' | 'end'
+  };
+
+  let veUndoStack = [];
+  let veLastSelectionRanges = [];
+  let veBrushStroke = null;
+  let veInitialized = false;
+
+  function veCreateEmptyFormatting() {
+      return { bold: {}, highlights: {}, dividers: [], splits: [], colEnds: [] };
+  }
+
+  function veCloneFormatting(fmt) {
+      return JSON.parse(JSON.stringify(veNormalizeFormatting(fmt)));
+  }
+
+  function veMergeIntervals(list) {
+      if (!Array.isArray(list) || list.length === 0) return [];
+      const sorted = list
+          .filter(p => Array.isArray(p) && p.length >= 2 && p[1] > p[0])
+          .map(p => [Math.max(0, p[0]), p[1]])
+          .sort((a, b) => a[0] - b[0]);
+      if (sorted.length === 0) return [];
+      const merged = [sorted[0]];
+      for (let i = 1; i < sorted.length; i++) {
+          const prev = merged[merged.length - 1];
+          if (sorted[i][0] <= prev[1]) prev[1] = Math.max(prev[1], sorted[i][1]);
+          else merged.push(sorted[i]);
+      }
+      return merged;
+  }
+
+  function veSubtractIntervals(list, cutStart, cutEnd, lineLen) {
+      const out = [];
+      for (const [rawS, rawE] of list) {
+          const s = Math.max(0, rawS);
+          const e = (typeof lineLen === 'number' && rawE > lineLen) ? lineLen : rawE;
+          if (e <= cutStart || s >= cutEnd) {
+              if (e > s) out.push([s, e]);
+          } else {
+              if (s < cutStart) out.push([s, cutStart]);
+              if (e > cutEnd) out.push([cutEnd, e]);
+          }
+      }
+      return out;
+  }
+
+  function veNormalizeFormatting(fmt, totalLines = Infinity) {
+      const base = veCreateEmptyFormatting();
+      if (!fmt || typeof fmt !== 'object') return base;
+
+      if (fmt.bold && typeof fmt.bold === 'object') {
+          Object.keys(fmt.bold).forEach(k => {
+              const idx = parseInt(k, 10);
+              if (Number.isInteger(idx) && idx >= 0 && idx < totalLines) {
+                  const m = veMergeIntervals(fmt.bold[k]);
+                  if (m.length > 0) base.bold[idx] = m;
+              }
+          });
+      }
+
+      if (fmt.highlights && typeof fmt.highlights === 'object') {
+          Object.keys(fmt.highlights).forEach(k => {
+              const idx = parseInt(k, 10);
+              if (Number.isInteger(idx) && idx >= 0 && idx < totalLines && Array.isArray(fmt.highlights[k])) {
+                  const cleaned = fmt.highlights[k]
+                      .filter(h => h && typeof h.start === 'number' && typeof h.end === 'number' && h.end > h.start && h.color)
+                      .map(h => ({ start: Math.max(0, h.start), end: h.end, color: h.color }))
+                      .sort((a, b) => a.start - b.start);
+                  if (cleaned.length > 0) base.highlights[idx] = cleaned;
+              }
+          });
+      }
+
+      if (Array.isArray(fmt.dividers)) {
+          const map = new Map();
+          fmt.dividers.forEach(d => {
+              if (d && Number.isInteger(d.before) && d.before >= 0 && d.before < totalLines) {
+                  map.set(d.before, d.scope === 'full' ? 'full' : 'col');
+              }
+          });
+          base.dividers = Array.from(map.entries())
+              .sort((a, b) => a[0] - b[0])
+              .map(([before, scope]) => ({ before, scope }));
+      }
+
+      if (Array.isArray(fmt.splits)) {
+          const s = new Set();
+          fmt.splits.forEach(v => {
+              if (Number.isInteger(v) && v > 0 && v < totalLines) s.add(v);
+          });
+          base.splits = Array.from(s).sort((a, b) => a - b);
+      }
+
+      if (Array.isArray(fmt.colEnds)) {
+          const e = new Set();
+          fmt.colEnds.forEach(v => {
+              if (Number.isInteger(v) && v > 0 && v < totalLines) e.add(v);
+          });
+          base.colEnds = Array.from(e).sort((a, b) => a - b);
+      }
+
+      return base;
+  }
+
+  // Migra cifras antigas (com [b], --, ---, |, *negrito*) para o objeto formatting e deixa o texto limpo
+  function veMigrateLegacySong(song) {
+      if (!song || song.formatting) {
+          if (song) song.formatting = veNormalizeFormatting(song.formatting);
+          return;
+      }
+      const raw = (song.content || '').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+      const fmt = veCreateEmptyFormatting();
+      if (!raw) { song.formatting = fmt; return; }
+
+      const oldLines = raw.split('\n');
+      const hasLegacy = oldLines.some(l => {
+          const t = l.trim();
+          return /^\[\/?b\]$/i.test(t) || /^(-{2,}|_{2,}|={2,}|\|{1,2})$/.test(t) || /\*[^*\n]+\*/.test(l);
+      });
+      if (!hasLegacy) { song.formatting = fmt; return; }
+
+      const cleanLines = [];
+      let inBold = false;
+      for (let i = 0; i < oldLines.length; i++) {
+          const line = oldLines[i];
+          const t = line.trim();
+          if (/^\[b\]$/i.test(t)) { inBold = true; continue; }
+          if (/^\[\/b\]$/i.test(t)) { inBold = false; continue; }
+          if (/^(-{3,}|_{3,}|={2,})$/.test(t)) {
+              fmt.dividers.push({ before: cleanLines.length, scope: 'full' });
+              continue;
+          }
+          if (/^(--|__)$/.test(t)) {
+              fmt.dividers.push({ before: cleanLines.length, scope: 'col' });
+              continue;
+          }
+          if (/^\|{1,2}$/.test(t)) {
+              fmt.splits.push(cleanLines.length);
+              continue;
+          }
+
+          let cleaned = line;
+          const inlineBold = [];
+          if (/\*[^*\n]+\*/.test(cleaned)) {
+              let out = '', last = 0, m;
+              const rx = /\*([^*\n]+)\*/g;
+              while ((m = rx.exec(cleaned)) !== null) {
+                  out += cleaned.slice(last, m.index);
+                  const s = out.length;
+                  out += m[1];
+                  inlineBold.push([s, out.length]);
+                  last = m.index + m[0].length;
+              }
+              out += cleaned.slice(last);
+              cleaned = out;
+          }
+
+          const newIdx = cleanLines.length;
+          cleanLines.push(cleaned);
+          if (inBold && cleaned.trim() !== '' && !isChordLineStr(cleaned)) {
+              fmt.bold[newIdx] = [[0, 999999]];
+          } else if (inlineBold.length > 0) {
+              fmt.bold[newIdx] = inlineBold;
+          }
+      }
+
+      song.content = cleanLines.join('\n');
+      song.formatting = veNormalizeFormatting(fmt, cleanLines.length);
+  }
+
+  function veMigrateAllSongs() {
+      songs.forEach(s => veMigrateLegacySong(s));
+  }
+
+  // Sincroniza marcações, divisórias e colunas quando linhas são adicionadas/apagadas na letra
+  function veSyncFormattingOnContentChange(oldText, newText, fmt) {
+      const oldLines = (oldText || '').split('\n');
+      const newLines = (newText || '').split('\n');
+      const oldLen = oldLines.length;
+      const newLen = newLines.length;
+
+      let prefix = 0;
+      while (prefix < oldLen && prefix < newLen && oldLines[prefix] === newLines[prefix]) prefix++;
+
+      let suffix = 0;
+      while (
+          suffix < (oldLen - prefix) &&
+          suffix < (newLen - prefix) &&
+          oldLines[oldLen - 1 - suffix] === newLines[newLen - 1 - suffix]
+      ) suffix++;
+
+      const oldEnd = oldLen - suffix;
+      const newEnd = newLen - suffix;
+      const delta = newLen - oldLen;
+
+      function mapLineIndex(idx) {
+          if (idx < prefix) return idx;
+          if (idx >= oldEnd) return idx + delta;
+          const rel = idx - prefix;
+          if (rel < (newEnd - prefix)) return prefix + rel;
+          return -1;
+      }
+
+      function mapBoundaryIndex(idx) {
+          if (idx < prefix) return idx;
+          if (idx >= oldEnd) return idx + delta;
+          if (delta < 0) return Math.min(prefix, newLen - 1);
+          return prefix + Math.min(idx - prefix, newEnd - prefix);
+      }
+
+      function shiftCharRanges(oldLine, newLine, ranges, isObj) {
+          if (oldLine === newLine) return ranges;
+          let cp = 0;
+          while (cp < oldLine.length && cp < newLine.length && oldLine[cp] === newLine[cp]) cp++;
+          let cs = 0;
+          while (
+              cs < (oldLine.length - cp) &&
+              cs < (newLine.length - cp) &&
+              oldLine[oldLine.length - 1 - cs] === newLine[newLine.length - 1 - cs]
+          ) cs++;
+          const oEnd = oldLine.length - cs;
+          const cDelta = newLine.length - oldLine.length;
+
+          const mapPos = (p) => {
+              if (p >= 999999) return 999999;
+              if (p <= cp) return p;
+              if (p >= oEnd) return Math.max(cp, p + cDelta);
+              return Math.max(cp, Math.min(newLine.length, p + Math.min(0, cDelta)));
+          };
+
+          return ranges.map(r => {
+              if (isObj) {
+                  const ns = mapPos(r.start), ne = mapPos(r.end);
+                  return ne > ns ? { start: ns, end: ne, color: r.color } : null;
+              } else {
+                  const ns = mapPos(r[0]), ne = mapPos(r[1]);
+                  return ne > ns ? [ns, ne] : null;
+              }
+          }).filter(Boolean);
+      }
+
+      const next = veCreateEmptyFormatting();
+
+      Object.keys(fmt.bold || {}).forEach(k => {
+          const oldIdx = parseInt(k, 10);
+          const newIdx = mapLineIndex(oldIdx);
+          if (newIdx >= 0 && newIdx < newLen) {
+              const shifted = shiftCharRanges(oldLines[oldIdx] || '', newLines[newIdx] || '', fmt.bold[k], false);
+              if (shifted.length > 0) next.bold[newIdx] = shifted;
+          }
+      });
+
+      Object.keys(fmt.highlights || {}).forEach(k => {
+          const oldIdx = parseInt(k, 10);
+          const newIdx = mapLineIndex(oldIdx);
+          if (newIdx >= 0 && newIdx < newLen) {
+              const shifted = shiftCharRanges(oldLines[oldIdx] || '', newLines[newIdx] || '', fmt.highlights[k], true);
+              if (shifted.length > 0) next.highlights[newIdx] = shifted;
+          }
+      });
+
+      (fmt.dividers || []).forEach(d => {
+          const nb = mapBoundaryIndex(d.before);
+          if (nb >= 0 && nb < newLen) next.dividers.push({ before: nb, scope: d.scope });
+      });
+      (fmt.splits || []).forEach(s => {
+          const ns = mapBoundaryIndex(s);
+          if (ns > 0 && ns < newLen) next.splits.push(ns);
+      });
+      (fmt.colEnds || []).forEach(e => {
+          const ne = mapBoundaryIndex(e);
+          if (ne > 0 && ne < newLen) next.colEnds.push(ne);
+      });
+
+      return veNormalizeFormatting(next, newLen);
+  }
+
+  // Renderiza uma única linha combinando transposição de acordes + negrito + marca-texto por caractere
+  function veRenderLineHtml(rawLine, lineIdx, steps, fmt) {
+      const cleanLine = (rawLine || '').replace(/\s+$/, '');
+      if (cleanLine.trim() === '') return '';
+
+      const isChordL = isChordLineStr(cleanLine);
+      const displayLine = isChordL ? transposeLineText(cleanLine, steps).replace(/\s+$/, '') : cleanLine;
+      const L = displayLine.length;
+
+      const boldList = (fmt.bold[lineIdx] || [])
+          .map(([s, e]) => [Math.max(0, s), Math.min(L, e)])
+          .filter(([s, e]) => e > s);
+      const hlList = (fmt.highlights[lineIdx] || [])
+          .map(h => ({ start: Math.max(0, h.start), end: Math.min(L, h.end), color: h.color }))
+          .filter(h => h.end > h.start);
+
+      function formatSlice(sliceText, baseOffset) {
+          const sliceEnd = baseOffset + sliceText.length;
+          if (boldList.length === 0 && hlList.length === 0) return escapeHtml(sliceText);
+
+          const pts = new Set([baseOffset, sliceEnd]);
+          boldList.forEach(([s, e]) => {
+              if (s > baseOffset && s < sliceEnd) pts.add(s);
+              if (e > baseOffset && e < sliceEnd) pts.add(e);
+          });
+          hlList.forEach(h => {
+              if (h.start > baseOffset && h.start < sliceEnd) pts.add(h.start);
+              if (h.end > baseOffset && h.end < sliceEnd) pts.add(h.end);
+          });
+
+          const sorted = Array.from(pts).sort((a, b) => a - b);
+          let html = '';
+          for (let i = 0; i < sorted.length - 1; i++) {
+              const p = sorted[i], q = sorted[i + 1];
+              let seg = escapeHtml(displayLine.slice(p, q));
+              const isBold = boldList.some(([s, e]) => p >= s && q <= e);
+              const hl = hlList.find(h => p >= h.start && q <= h.end);
+              if (isBold) seg = `<b class="ve-b">${seg}</b>`;
+              if (hl) seg = `<mark class="ve-hl ve-hl-${hl.color}">${seg}</mark>`;
+              html += seg;
+          }
+          return html;
+      }
+
+      if (!isChordL) return formatSlice(displayLine, 0);
+
+      let out = '', pos = 0;
+      displayLine.replace(/(\s+)|(\S+)/g, (tok, sp, wd) => {
+          const inner = formatSlice(tok, pos);
+          out += (wd && isChord(wd)) ? `<span class="chord">${inner}</span>` : inner;
+          pos += tok.length;
+          return tok;
+      });
+      return out;
+  }
+  /* ==============================================================
+     EDITOR VISUAL NA FOLHA A4 — PARTE 2: BARRA, MENU E INTERAÇÕES
+     ============================================================== */
+  function veGetCurrentSong() {
+      if (!songs || !songs.length || !songs[currentIndex]) return null;
+      const song = songs[currentIndex];
+      if (!song.formatting) song.formatting = veCreateEmptyFormatting();
+      return song;
+  }
+
+  function veGetActivePage() {
+      return document.querySelector('#a4-wrapper .a4-page:not(.hidden-preview)');
+  }
+
+  function veGetColorObj(colorId) {
+      return VE_COLORS.find(c => c.id === colorId) || VE_COLORS[0];
+  }
+
+  function veResetUndo() {
+      veUndoStack = [];
+      veLastSelectionRanges = [];
+      veHideFloatMenu();
+      veUpdateToolbarUI();
+  }
+
+  function vePushUndo(snapshot) {
+      veUndoStack.push(snapshot);
+      if (veUndoStack.length > 50) veUndoStack.shift();
+  }
+
+  function veCommitFormatting(mutator) {
+      const song = veGetCurrentSong();
+      if (!song) return false;
+      const lines = (song.content || '').split('\n');
+      const before = veCloneFormatting(song.formatting);
+      const draft = veCloneFormatting(song.formatting);
+
+      mutator(draft, lines);
+      const after = veNormalizeFormatting(draft, lines.length);
+
+      if (JSON.stringify(before) === JSON.stringify(after)) return false;
+
+      vePushUndo(before);
+      song.formatting = after;
+      autoSaveToMemory(true);
+      veUpdateToolbarUI();
+      renderPreview(true);
+      return true;
+  }
+
+  function veUndo() {
+      if (!veUndoStack.length) return;
+      const song = veGetCurrentSong();
+      if (!song) return;
+      const prev = veUndoStack.pop();
+      const totalLines = (song.content || '').split('\n').length;
+      song.formatting = veNormalizeFormatting(prev, totalLines);
+      veHideFloatMenu();
+      autoSaveToMemory(true);
+      veUpdateToolbarUI();
+      renderPreview(true);
+  }
+
+  /* ---------- LÓGICA DE INTERVALOS (NEGRITO E MARCA-TEXTO) ---------- */
+  function veMergeHighlights(list) {
+      if (!Array.isArray(list) || !list.length) return [];
+      const sorted = list
+          .filter(h => h && h.end > h.start && h.color)
+          .sort((a, b) => a.start - b.start);
+      if (!sorted.length) return [];
+      const out = [{ start: sorted[0].start, end: sorted[0].end, color: sorted[0].color }];
+      for (let i = 1; i < sorted.length; i++) {
+          const prev = out[out.length - 1];
+          const cur = sorted[i];
+          if (cur.color === prev.color && cur.start <= prev.end) {
+              prev.end = Math.max(prev.end, cur.end);
+          } else {
+              out.push({ start: cur.start, end: cur.end, color: cur.color });
+          }
+      }
+      return out;
+  }
+
+  function veSubtractHighlights(list, cutStart, cutEnd, lineLen) {
+      const out = [];
+      for (const h of (list || [])) {
+          const s = Math.max(0, h.start);
+          const e = (typeof lineLen === 'number' && h.end > lineLen) ? lineLen : h.end;
+          if (e <= cutStart || s >= cutEnd) {
+              if (e > s) out.push({ start: s, end: e, color: h.color });
+          } else {
+              if (s < cutStart) out.push({ start: s, end: cutStart, color: h.color });
+              if (e > cutEnd) out.push({ start: cutEnd, end: e, color: h.color });
+          }
+      }
+      return out;
+  }
+
+  function veIsBoldCovered(boldList, start, end) {
+      if (!boldList || !boldList.length) return false;
+      return boldList.some(([s, e]) => s <= start && e >= end);
+  }
+
+  function veIsHlCovered(hlList, start, end, color) {
+      if (!hlList || !hlList.length) return false;
+      return hlList.some(h => h.color === color && h.start <= start && h.end >= end);
+  }
+
+  function veApplyBoldOnRanges(ranges) {
+      if (!ranges || !ranges.length) return false;
+      return veCommitFormatting((fmt) => {
+          const allBold = ranges.every(r => veIsBoldCovered(fmt.bold[r.line], r.start, r.end));
+          ranges.forEach(r => {
+              const cur = fmt.bold[r.line] || [];
+              if (allBold) {
+                  const next = veSubtractIntervals(cur, r.start, r.end, r.len);
+                  if (next.length) fmt.bold[r.line] = next;
+                  else delete fmt.bold[r.line];
+              } else {
+                  fmt.bold[r.line] = veMergeIntervals([...cur, [r.start, r.end]]);
+              }
+          });
+      });
+  }
+
+  function veApplyHighlightOnRanges(ranges, colorId) {
+      if (!ranges || !ranges.length) return false;
+      return veCommitFormatting((fmt) => {
+          const allSame = ranges.every(r => veIsHlCovered(fmt.highlights[r.line], r.start, r.end, colorId));
+          ranges.forEach(r => {
+              const cur = fmt.highlights[r.line] || [];
+              let next = veSubtractHighlights(cur, r.start, r.end, r.len);
+              if (!allSame) {
+                  next.push({ start: r.start, end: r.end, color: colorId });
+              }
+              next = veMergeHighlights(next);
+              if (next.length) fmt.highlights[r.line] = next;
+              else delete fmt.highlights[r.line];
+          });
+      });
+  }
+
+  function veRemoveFormattingOnRanges(ranges) {
+      if (!ranges || !ranges.length) return false;
+      return veCommitFormatting((fmt) => {
+          ranges.forEach(r => {
+              if (fmt.bold[r.line]) {
+                  const nb = veSubtractIntervals(fmt.bold[r.line], r.start, r.end, r.len);
+                  if (nb.length) fmt.bold[r.line] = nb;
+                  else delete fmt.bold[r.line];
+              }
+              if (fmt.highlights[r.line]) {
+                  const nh = veMergeHighlights(veSubtractHighlights(fmt.highlights[r.line], r.start, r.end, r.len));
+                  if (nh.length) fmt.highlights[r.line] = nh;
+                  else delete fmt.highlights[r.line];
+              }
+          });
+      });
+  }
+
+  /* ---------- LEITURA DE SELEÇÃO DIRETA NA FOLHA A4 ---------- */
+  function veGetSelectionLineRanges() {
+      const page = veGetActivePage();
+      if (!page) return [];
+      const contentEl = page.querySelector('.cifra-content');
+      if (!contentEl) return [];
+
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return [];
+
+      const range = sel.getRangeAt(0);
+      if (!contentEl.contains(range.commonAncestorContainer) && !range.intersectsNode(contentEl)) {
+          return [];
+      }
+
+      const results = [];
+      const lineEls = contentEl.querySelectorAll('.ve-line:not(.ve-trim-empty)');
+
+      lineEls.forEach(lineEl => {
+          if (!range.intersectsNode(lineEl)) return;
+          const lineIdx = parseInt(lineEl.dataset.line, 10);
+          if (!Number.isInteger(lineIdx)) return;
+
+          const fullLen = (lineEl.textContent || '').length;
+          if (fullLen === 0) return;
+
+          let pos = 0;
+          let selStart = null;
+          let selEnd = null;
+          const walker = document.createTreeWalker(lineEl, NodeFilter.SHOW_TEXT);
+          let tn;
+
+          while ((tn = walker.nextNode())) {
+              const len = tn.nodeValue.length;
+              if (len > 0 && range.intersectsNode(tn)) {
+                  let s = 0;
+                  let e = len;
+                  if (tn === range.startContainer) s = range.startOffset;
+                  else if (range.comparePoint(tn, 0) < 0) s = len;
+
+                  if (tn === range.endContainer) e = range.endOffset;
+                  else if (range.comparePoint(tn, len) > 0) e = 0;
+
+                  if (e > s) {
+                      if (selStart === null) selStart = pos + s;
+                      selEnd = pos + e;
+                  }
+              }
+              pos += len;
+          }
+
+          if (selStart !== null && selEnd !== null && selEnd > selStart) {
+              results.push({ line: lineIdx, start: selStart, end: selEnd, len: fullLen });
+          }
+      });
+
+      return results;
+  }
+
+  function veClearDomSelection() {
+      const sel = window.getSelection();
+      if (sel && sel.removeAllRanges) sel.removeAllRanges();
+      veLastSelectionRanges = [];
+  }
+
+  /* ---------- MENU FLUTUANTE DE SELEÇÃO ---------- */
+  function veHideFloatMenu() {
+      const menu = document.getElementById('ve-float-menu');
+      if (menu) menu.classList.remove('show');
+  }
+
+  function veShowFloatMenuForSelection() {
+      if (!veState.enabled) { veHideFloatMenu(); return; }
+      if (veState.tool === 'hl-brush' || veState.tool === 'divider' || veState.tool === 'columns') {
+          veHideFloatMenu();
+          return;
+      }
+
+      const ranges = veGetSelectionLineRanges();
+      if (!ranges.length) {
+          veHideFloatMenu();
+          return;
+      }
+
+      veLastSelectionRanges = ranges;
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) {
+          veHideFloatMenu();
+          return;
+      }
+
+      const menu = document.getElementById('ve-float-menu');
+      if (!menu) return;
+      menu.classList.add('show');
+
+      const mw = menu.offsetWidth || 260;
+      const mh = menu.offsetHeight || 42;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+
+      let left = rect.left + (rect.width / 2) - (mw / 2);
+      left = Math.max(8, Math.min(vw - mw - 8, left));
+
+      let top = rect.top - mh - 10;
+      if (top < 8) {
+          top = Math.min(vh - mh - 8, rect.bottom + 10);
+      }
+
+      menu.style.left = Math.round(left) + 'px';
+      menu.style.top = Math.round(top) + 'px';
+  }
+
+  function veApplySelectionBold() {
+      const ranges = veGetSelectionLineRanges();
+      const target = ranges.length ? ranges : veLastSelectionRanges;
+      if (!target.length) return;
+      veApplyBoldOnRanges(target);
+      veClearDomSelection();
+      veHideFloatMenu();
+  }
+
+  function veApplySelectionHighlight(colorId) {
+      veState.hlColor = colorId;
+      safeStorageSet('jrCifras_veHlColor', colorId);
+      const ranges = veGetSelectionLineRanges();
+      const target = ranges.length ? ranges : veLastSelectionRanges;
+      if (target.length) {
+          veApplyHighlightOnRanges(target, colorId);
+          veClearDomSelection();
+      }
+      veHideFloatMenu();
+      veUpdateToolbarUI();
+  }
+
+  function veApplySelectionRemove() {
+      const ranges = veGetSelectionLineRanges();
+      const target = ranges.length ? ranges : veLastSelectionRanges;
+      if (!target.length) return;
+      veRemoveFormattingOnRanges(target);
+      veClearDomSelection();
+      veHideFloatMenu();
+  }
+
+  /* ---------- BARRA DE FERRAMENTAS, POPOVER E SUBBAR ---------- */
+  function veCloseHlPopover() {
+      const pop = document.getElementById('ve-hl-popover');
+      if (pop) pop.classList.remove('show');
+  }
+
+  function veToggleHlPopover(event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('ve-hl-popover');
+      if (!pop) return;
+      pop.classList.toggle('show');
+      veUpdateToolbarUI();
+  }
+
+  function veSetHlColor(colorId) {
+      veState.hlColor = colorId;
+      safeStorageSet('jrCifras_veHlColor', colorId);
+      veCloseHlPopover();
+
+      const ranges = veGetSelectionLineRanges();
+      if (ranges.length) {
+          veApplyHighlightOnRanges(ranges, colorId);
+          veClearDomSelection();
+          veHideFloatMenu();
+      } else {
+          veState.tool = (veState.hlMode === 'brush') ? 'hl-brush' : 'hl-select';
+      }
+      veApplyPageClasses();
+      veUpdateToolbarUI();
+  }
+
+  function veSetHlMode(mode) {
+      veState.hlMode = (mode === 'brush') ? 'brush' : 'select';
+      safeStorageSet('jrCifras_veHlMode', veState.hlMode);
+      veState.tool = (veState.hlMode === 'brush') ? 'hl-brush' : 'hl-select';
+      veCloseHlPopover();
+      veHideFloatMenu();
+      veApplyPageClasses();
+      veUpdateToolbarUI();
+  }
+
+  function veSetDividerScope(scope) {
+      veState.dividerScope = (scope === 'full') ? 'full' : 'col';
+      veUpdateToolbarUI();
+  }
+
+  function veSetColAction(action) {
+      veState.colAction = (action === 'end') ? 'end' : 'split';
+      veUpdateToolbarUI();
+  }
+
+  function veToggleEditMode() {
+      veState.enabled = !veState.enabled;
+      veCloseHlPopover();
+      veHideFloatMenu();
+
+      if (veState.enabled) {
+          const tooltip = document.getElementById('chord-tooltip');
+          if (tooltip) tooltip.classList.remove('show');
+          veState.tool = 'select';
+      } else {
+          veState.tool = 'select';
+          veClearDomSelection();
+      }
+
+      veApplyPageClasses();
+      veUpdateToolbarUI();
+  }
+
+  function veOnBoldBtn() {
+      if (!veState.enabled) return;
+      veCloseHlPopover();
+      const ranges = veGetSelectionLineRanges();
+      if (ranges.length) {
+          veApplyBoldOnRanges(ranges);
+          veClearDomSelection();
+          veHideFloatMenu();
+          return;
+      }
+      veState.tool = (veState.tool === 'bold') ? 'select' : 'bold';
+      veHideFloatMenu();
+      veApplyPageClasses();
+      veUpdateToolbarUI();
+  }
+
+  function veOnHighlightMainBtn() {
+      if (!veState.enabled) return;
+      veCloseHlPopover();
+      const ranges = veGetSelectionLineRanges();
+      if (ranges.length) {
+          veApplyHighlightOnRanges(ranges, veState.hlColor);
+          veClearDomSelection();
+          veHideFloatMenu();
+          return;
+      }
+      const targetTool = (veState.hlMode === 'brush') ? 'hl-brush' : 'hl-select';
+      veState.tool = (veState.tool === targetTool) ? 'select' : targetTool;
+      veHideFloatMenu();
+      veApplyPageClasses();
+      veUpdateToolbarUI();
+  }
+
+  function veSelectTool(tool) {
+      if (!veState.enabled) return;
+      veCloseHlPopover();
+      veHideFloatMenu();
+      veClearDomSelection();
+      veState.tool = (veState.tool === tool) ? 'select' : tool;
+      veApplyPageClasses();
+      veUpdateToolbarUI();
+  }
+
+  async function veClearAllFormatting() {
+      const song = veGetCurrentSong();
+      if (!song) return;
+      const ok = await customConfirm('Remover todo o negrito, marca-texto, linhas divisórias e colunas desta música?');
+      if (!ok) return;
+      veCommitFormatting((fmt) => {
+          fmt.bold = {};
+          fmt.highlights = {};
+          fmt.dividers = [];
+          fmt.splits = [];
+          fmt.colEnds = [];
+      });
+  }
+
+  function veApplyPageClasses() {
+      const pages = document.querySelectorAll('#a4-wrapper .a4-page');
+      pages.forEach(p => {
+          p.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap');
+      });
+      if (!veState.enabled) return;
+
+      const activePage = veGetActivePage();
+      if (!activePage) return;
+      activePage.classList.add('ve-active');
+
+      if (veState.tool === 'bold') activePage.classList.add('ve-tool-line');
+      else if (veState.tool === 'hl-brush') activePage.classList.add('ve-tool-paint');
+      else if (veState.tool === 'eraser') activePage.classList.add('ve-tool-eraser');
+      else if (veState.tool === 'divider' || veState.tool === 'columns') activePage.classList.add('ve-tool-gap');
+  }
+
+  function veUpdateToolbarUI() {
+      const toolbar = document.getElementById('ve-toolbar');
+      const btnToggle = document.getElementById('ve-btn-toggle');
+      if (!toolbar || !btnToggle) return;
+
+      toolbar.classList.toggle('is-editing', veState.enabled);
+      btnToggle.classList.toggle('active', veState.enabled);
+      btnToggle.innerHTML = veState.enabled ? '✅ Concluir Edição' : '✏️ Editar Visual';
+
+      const colorObj = veGetColorObj(veState.hlColor);
+      const colorBar = document.getElementById('ve-hl-color-bar');
+      if (colorBar) colorBar.style.backgroundColor = colorObj.hex;
+
+      const setAct = (id, cond) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('active', !!cond);
+      };
+
+      setAct('ve-btn-bold', veState.tool === 'bold');
+      const hlActive = (veState.tool === 'hl-select' || veState.tool === 'hl-brush');
+      setAct('ve-btn-hl', hlActive);
+      setAct('ve-btn-hl-caret', hlActive);
+      setAct('ve-btn-divider', veState.tool === 'divider');
+      setAct('ve-btn-columns', veState.tool === 'columns');
+      setAct('ve-btn-eraser', veState.tool === 'eraser');
+      setAct('ve-hl-mode-select', veState.hlMode === 'select');
+      setAct('ve-hl-mode-brush', veState.hlMode === 'brush');
+
+      const btnUndo = document.getElementById('ve-btn-undo');
+      if (btnUndo) btnUndo.disabled = veUndoStack.length === 0;
+
+      document.querySelectorAll('#ve-popover-colors .ve-swatch').forEach(sw => {
+          sw.classList.toggle('selected', sw.dataset.color === veState.hlColor);
+      });
+
+      const subbar = document.getElementById('ve-subbar');
+      if (!subbar) return;
+
+      if (!veState.enabled) {
+          subbar.classList.remove('show');
+          subbar.innerHTML = '';
+          return;
+      }
+
+      subbar.classList.add('show');
+
+      if (veState.tool === 'divider') {
+          subbar.innerHTML =
+              `<button type="button" class="ve-btn${veState.dividerScope === 'col' ? ' active' : ''}" onclick="veSetDividerScope('col')">— Na coluna atual</button>` +
+              `<button type="button" class="ve-btn${veState.dividerScope === 'full' ? ' active' : ''}" onclick="veSetDividerScope('full')">━━ Página inteira</button>` +
+              `<span class="ve-hint">Clique em "+ Inserir aqui" entre as linhas</span>`;
+      } else if (veState.tool === 'columns') {
+          subbar.innerHTML =
+              `<button type="button" class="ve-btn${veState.colAction === 'split' ? ' active' : ''}" onclick="veSetColAction('split')">|| Dividir 2 colunas</button>` +
+              `<button type="button" class="ve-btn${veState.colAction === 'end' ? ' active' : ''}" onclick="veSetColAction('end')">⇕ Encerrar / Separar bloco</button>` +
+              `<span class="ve-hint">Clique em "+ Inserir aqui" entre as linhas</span>`;
+      } else if (veState.tool === 'eraser') {
+          subbar.innerHTML =
+              `<span class="ve-hint">Clique em uma linha, divisória ou quebra para apagar</span>` +
+              `<button type="button" class="ve-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="veClearAllFormatting()">🗑️ Limpar tudo</button>`;
+      } else if (veState.tool === 'bold') {
+          subbar.innerHTML = `<span class="ve-hint">Negrito ativo: toque direto na linha para aplicar/remover (ou selecione texto e aperte Ctrl+B)</span>`;
+      } else if (veState.tool === 'hl-select') {
+          subbar.innerHTML =
+              `<span class="ve-hint">Marca-texto <b>${colorObj.name}</b> (Seleção): arraste nas palavras ou toque em uma linha</span>` +
+              `<button type="button" class="ve-btn" onclick="veSetHlMode('brush')">🖌️ Trocar p/ Pincel</button>`;
+      } else if (veState.tool === 'hl-brush') {
+          subbar.innerHTML =
+              `<span class="ve-hint">Marca-texto <b>${colorObj.name}</b> (Pincel): clique ou deslize sobre as linhas</span>` +
+              `<button type="button" class="ve-btn" onclick="veSetHlMode('select')">🔍 Trocar p/ Seleção</button>`;
+      } else {
+          subbar.innerHTML = `<span class="ve-hint">Arraste sobre qualquer texto na folha para formatar ou ative uma ferramenta acima</span>`;
+      }
+  }
+
+  /* ---------- DIVISÓRIAS E COLUNAS (CLIQUES NA FOLHA) ---------- */
+  function veHandleGapClick(lineIdx) {
+      if (!Number.isInteger(lineIdx) || lineIdx <= 0) return;
+
+      if (veState.tool === 'divider') {
+          const scope = veState.dividerScope;
+          veCommitFormatting((fmt) => {
+              const i = fmt.dividers.findIndex(d => d.before === lineIdx);
+              if (i >= 0) {
+                  if (fmt.dividers[i].scope === scope) fmt.dividers.splice(i, 1);
+                  else fmt.dividers[i].scope = scope;
+              } else {
+                  fmt.dividers.push({ before: lineIdx, scope });
+              }
+          });
+      } else if (veState.tool === 'columns') {
+          if (veState.colAction === 'split') {
+              veCommitFormatting((fmt, lines) => {
+                  const totalLines = lines.length;
+                  const cuts = new Set();
+                  fmt.dividers.forEach(d => { if (d.scope === 'full' && d.before > 0 && d.before < totalLines) cuts.add(d.before); });
+                  fmt.colEnds.forEach(e => { if (e > 0 && e < totalLines) cuts.add(e); });
+
+                  let secStart = 0;
+                  let secEnd = totalLines;
+                  cuts.forEach(c => {
+                      if (c <= lineIdx && c > secStart) secStart = c;
+                      if (c > lineIdx && c < secEnd) secEnd = c;
+                  });
+
+                  if (lineIdx <= secStart) return;
+
+                  const already = fmt.splits.includes(lineIdx);
+                  fmt.splits = fmt.splits.filter(s => s <= secStart || s >= secEnd);
+                  if (!already) fmt.splits.push(lineIdx);
+              });
+          } else {
+              veCommitFormatting((fmt) => {
+                  if (fmt.colEnds.includes(lineIdx)) {
+                      fmt.colEnds = fmt.colEnds.filter(e => e !== lineIdx);
+                  } else {
+                      fmt.colEnds.push(lineIdx);
+                      fmt.splits = fmt.splits.filter(s => s !== lineIdx);
+                  }
+              });
+          }
+      }
+  }
+
+  function veHandleControlAction(btn) {
+      const action = btn.dataset.veAction;
+      if (action === 'toggle-div') {
+          const before = parseInt(btn.dataset.divBefore, 10);
+          veCommitFormatting((fmt) => {
+              const d = fmt.dividers.find(x => x.before === before);
+              if (d) d.scope = (d.scope === 'full') ? 'col' : 'full';
+          });
+      } else if (action === 'del-div') {
+          const before = parseInt(btn.dataset.divBefore, 10);
+          veCommitFormatting((fmt) => {
+              fmt.dividers = fmt.dividers.filter(x => x.before !== before);
+          });
+      } else if (action === 'del-split') {
+          const before = parseInt(btn.dataset.splitBefore, 10);
+          veCommitFormatting((fmt) => {
+              fmt.splits = fmt.splits.filter(x => x !== before);
+          });
+      } else if (action === 'del-col-end') {
+          const before = parseInt(btn.dataset.endBefore, 10);
+          veCommitFormatting((fmt) => {
+              fmt.colEnds = fmt.colEnds.filter(x => x !== before);
+          });
+      }
+  }
+
+  /* ---------- MODO PINCEL (CLICAR OU PASSAR NAS LINHAS) ---------- */
+  function vePaintSingleLineLive(lineEl, song, action, colorId) {
+      if (!lineEl) return false;
+      const lineIdx = parseInt(lineEl.dataset.line, 10);
+      if (!Number.isInteger(lineIdx)) return false;
+
+      const lines = (song.content || '').split('\n');
+      const rawLine = lines[lineIdx] || '';
+      if (rawLine.trim() === '') return false;
+
+      const len = (lineEl.textContent || '').length;
+      if (len === 0) return false;
+
+      const fmt = song.formatting;
+      const beforeStr = JSON.stringify(fmt.highlights[lineIdx] || []);
+
+      if (action === 'erase') {
+          delete fmt.highlights[lineIdx];
+      } else {
+          fmt.highlights[lineIdx] = [{ start: 0, end: 999999, color: colorId }];
+      }
+
+      const afterStr = JSON.stringify(fmt.highlights[lineIdx] || []);
+      if (beforeStr === afterStr) return false;
+
+      lineEl.innerHTML = veRenderLineHtml(rawLine, lineIdx, song.transposeSteps || 0, fmt);
+      return true;
+  }
+
+  /* ---------- INICIALIZAÇÃO E EVENTOS ---------- */
+  function veInit() {
+      if (veInitialized) return;
+      veInitialized = true;
+
+      const savedColor = safeStorageGet('jrCifras_veHlColor');
+      if (savedColor && VE_COLORS.some(c => c.id === savedColor)) veState.hlColor = savedColor;
+
+      const savedMode = safeStorageGet('jrCifras_veHlMode');
+      if (savedMode === 'brush' || savedMode === 'select') veState.hlMode = savedMode;
+
+      // Popula swatches no popover e no menu flutuante
+      const popColors = document.getElementById('ve-popover-colors');
+      const floatColors = document.getElementById('ve-float-colors');
+
+      if (popColors) {
+          popColors.innerHTML = VE_COLORS.map(c =>
+              `<button type="button" class="ve-swatch" data-color="${c.id}" title="${c.name}" style="background:${c.hex};" onmousedown="event.preventDefault()" onclick="veSetHlColor('${c.id}')"></button>`
+          ).join('');
+      }
+      if (floatColors) {
+          floatColors.innerHTML = VE_COLORS.map(c =>
+              `<button type="button" class="ve-float-swatch" data-color="${c.id}" title="${c.name}" style="background:${c.hex};" onclick="veApplySelectionHighlight('${c.id}')"></button>`
+          ).join('');
+      }
+
+      const wrapper = document.getElementById('a4-wrapper');
+      if (wrapper) {
+          // Cliques na folha A4 (controles, guias, linhas)
+          wrapper.addEventListener('click', (e) => {
+              if (!veState.enabled) return;
+
+              const ctrlBtn = e.target.closest('[data-ve-action]');
+              if (ctrlBtn) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  veHandleControlAction(ctrlBtn);
+                  return;
+              }
+
+              const gapHit = e.target.closest('.ve-gap-hit');
+              if (gapHit && (veState.tool === 'divider' || veState.tool === 'columns')) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  veHandleGapClick(parseInt(gapHit.dataset.gapLine, 10));
+                  return;
+              }
+
+              if (veState.tool === 'eraser') {
+                  const divWrap = e.target.closest('.ve-divider-wrap');
+                  if (divWrap) {
+                      e.preventDefault();
+                      const before = parseInt(divWrap.dataset.divBefore, 10);
+                      veCommitFormatting((fmt) => {
+                          fmt.dividers = fmt.dividers.filter(x => x.before !== before);
+                      });
+                      return;
+                  }
+              }
+
+              const lineEl = e.target.closest('.ve-line:not(.ve-trim-empty)');
+              if (!lineEl) return;
+
+              const sel = window.getSelection();
+              if (sel && !sel.isCollapsed) return;
+
+              const lineIdx = parseInt(lineEl.dataset.line, 10);
+              const len = (lineEl.textContent || '').length;
+              if (!Number.isInteger(lineIdx) || len === 0) return;
+
+              if (veState.tool === 'bold') {
+                  veApplyBoldOnRanges([{ line: lineIdx, start: 0, end: 999999, len }]);
+              } else if (veState.tool === 'hl-select') {
+                  veApplyHighlightOnRanges([{ line: lineIdx, start: 0, end: 999999, len }], veState.hlColor);
+              } else if (veState.tool === 'eraser') {
+                  veRemoveFormattingOnRanges([{ line: lineIdx, start: 0, end: 999999, len }]);
+              }
+          });
+
+          // Modo Pincel: clicar ou deslizar dedo/mouse sobre as linhas
+          wrapper.addEventListener('pointerdown', (e) => {
+              if (!veState.enabled || veState.tool !== 'hl-brush') return;
+              if (e.button && e.button !== 0) return;
+              if (e.target.closest('[data-ve-action]')) return;
+
+              const lineEl = e.target.closest('.ve-line:not(.ve-trim-empty)');
+              if (!lineEl) return;
+
+              const song = veGetCurrentSong();
+              if (!song) return;
+
+              e.preventDefault();
+              const lineIdx = parseInt(lineEl.dataset.line, 10);
+              const len = (lineEl.textContent || '').length;
+              const already = veIsHlCovered(song.formatting.highlights[lineIdx], 0, len, veState.hlColor);
+              const action = already ? 'erase' : 'paint';
+
+              veBrushStroke = {
+                  song,
+                  before: veCloneFormatting(song.formatting),
+                  action,
+                  color: veState.hlColor,
+                  visited: new Set([lineIdx]),
+                  changed: false
+              };
+
+              if (vePaintSingleLineLive(lineEl, song, action, veState.hlColor)) {
+                  veBrushStroke.changed = true;
+              }
+          });
+
+          window.addEventListener('pointermove', (e) => {
+              if (!veBrushStroke) return;
+              const el = document.elementFromPoint(e.clientX, e.clientY);
+              const lineEl = el && el.closest ? el.closest('.ve-line:not(.ve-trim-empty)') : null;
+              if (!lineEl) return;
+
+              const activePage = veGetActivePage();
+              if (!activePage || !activePage.contains(lineEl)) return;
+
+              const lineIdx = parseInt(lineEl.dataset.line, 10);
+              if (veBrushStroke.visited.has(lineIdx)) return;
+              veBrushStroke.visited.add(lineIdx);
+
+              if (vePaintSingleLineLive(lineEl, veBrushStroke.song, veBrushStroke.action, veBrushStroke.color)) {
+                  veBrushStroke.changed = true;
+              }
+          });
+
+          const finishBrush = () => {
+              if (!veBrushStroke) return;
+              const st = veBrushStroke;
+              veBrushStroke = null;
+              if (st.changed) {
+                  const totalLines = (st.song.content || '').split('\n').length;
+                  st.song.formatting = veNormalizeFormatting(st.song.formatting, totalLines);
+                  vePushUndo(st.before);
+                  autoSaveToMemory(true);
+                  veUpdateToolbarUI();
+              }
+          };
+          window.addEventListener('pointerup', finishBrush);
+          window.addEventListener('pointercancel', finishBrush);
+
+          // Ao soltar o mouse após arrastar seleção na folha
+          wrapper.addEventListener('mouseup', () => {
+              if (!veState.enabled) return;
+              setTimeout(() => {
+                  const ranges = veGetSelectionLineRanges();
+                  if (!ranges.length) {
+                      veHideFloatMenu();
+                      return;
+                  }
+                  if (veState.tool === 'hl-select') {
+                      veApplyHighlightOnRanges(ranges, veState.hlColor);
+                      veClearDomSelection();
+                      veHideFloatMenu();
+                  } else {
+                      veShowFloatMenuForSelection();
+                  }
+              }, 10);
+          });
+      }
+
+      // Acompanha seleção no celular/tablet e teclado
+      let selTimer = null;
+      document.addEventListener('selectionchange', () => {
+          if (!veState.enabled) return;
+          clearTimeout(selTimer);
+          selTimer = setTimeout(() => {
+              veShowFloatMenuForSelection();
+          }, 120);
+      });
+
+      // Fecha popover e menu flutuante ao clicar fora
+      document.addEventListener('click', (e) => {
+          if (!e.target.closest('#ve-hl-wrap')) veCloseHlPopover();
+          if (veState.enabled && !e.target.closest('#a4-wrapper') && !e.target.closest('#ve-float-menu') && !e.target.closest('#ve-toolbar')) {
+              veHideFloatMenu();
+          }
+      });
+
+      window.addEventListener('scroll', () => { veHideFloatMenu(); }, true);
+      window.addEventListener('resize', () => { veHideFloatMenu(); });
+
+      // Atalhos de teclado na Edição Visual (Ctrl/Cmd+B, Ctrl/Cmd+Z, Esc)
+      document.addEventListener('keydown', (e) => {
+          if (!veState.enabled || document.body.classList.contains('palco-ativo')) return;
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+          if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+              const k = e.key.toLowerCase();
+              if (k === 'b') {
+                  e.preventDefault();
+                  veOnBoldBtn();
+              } else if (k === 'z' && !e.shiftKey) {
+                  e.preventDefault();
+                  veUndo();
+              }
+          } else if (e.key === 'Escape') {
+              veCloseHlPopover();
+              veHideFloatMenu();
+              if (veState.tool !== 'select') {
+                  veState.tool = 'select';
+                  veApplyPageClasses();
+                  veUpdateToolbarUI();
+              }
+          }
+      });
+
+      veUpdateToolbarUI();
+  }
+
 </script>
 </body>
 </html>
