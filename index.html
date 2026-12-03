@@ -669,6 +669,19 @@
       text-decoration: none !important;
       background: transparent !important;
   }
+  .a4-page.ve-active .ve-chord-line,
+  .a4-page.ve-active .ve-chord-line .chord,
+  .a4-page.ve-active .ve-intro,
+  .a4-page.ve-active .ve-intro .chord {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: default !important;
+  }
+  .a4-page.ve-active.ve-tool-line .ve-chord-line:hover,
+  .a4-page.ve-active.ve-tool-paint .ve-chord-line:hover {
+      box-shadow: none;
+  }
+
   .a4-page.ve-active.ve-tool-line .ve-line,
   .a4-page.ve-active.ve-tool-paint .ve-line,
   .a4-page.ve-active.ve-tool-eraser .ve-line {
@@ -2278,7 +2291,9 @@ body.palco-ativo {
               if (prevWasRendered && !hasColDiv) {
                   html += buildGapHtml(i);
               }
-              html += `<div class="ve-line" data-line="${i}">${veRenderLineHtml(lines[i], i, steps, fmt)}</div>`;
+                            const isChordL = isChordLineStr(lines[i]);
+              html += `<div class="ve-line${isChordL ? ' ve-chord-line' : ''}" data-line="${i}">${veRenderLineHtml(lines[i], i, steps, fmt)}</div>`;
+
               prevWasRendered = true;
           }
           return html;
@@ -4489,8 +4504,9 @@ body.palco-ativo {
           return [];
       }
 
-      const results = [];
-      const lineEls = contentEl.querySelectorAll('.ve-line:not(.ve-trim-empty)');
+        const results = [];
+           const lineEls = contentEl.querySelectorAll('.ve-line:not(.ve-trim-empty):not(.ve-chord-line)');
+
 
       lineEls.forEach(lineEl => {
           if (!range.intersectsNode(lineEl)) return;
@@ -4920,7 +4936,8 @@ body.palco-ativo {
 
       const lines = (song.content || '').split('\n');
       const rawLine = lines[lineIdx] || '';
-      if (rawLine.trim() === '') return false;
+               if (rawLine.trim() === '' || isChordLineStr(rawLine)) return false;
+
 
       const len = (lineEl.textContent || '').length;
       if (len === 0) return false;
@@ -5011,13 +5028,16 @@ body.palco-ativo {
               const len = (lineEl.textContent || '').length;
               if (!Number.isInteger(lineIdx) || len === 0) return;
 
-              if (veState.tool === 'bold') {
+                            const isChordLine = lineEl.classList.contains('ve-chord-line');
+
+              if (veState.tool === 'bold' && !isChordLine) {
                   veApplyBoldOnRanges([{ line: lineIdx, start: 0, end: 999999, len }]);
-              } else if (veState.tool === 'hl-select') {
+              } else if (veState.tool === 'hl-select' && !isChordLine) {
                   veApplyHighlightOnRanges([{ line: lineIdx, start: 0, end: 999999, len }], veState.hlColor);
               } else if (veState.tool === 'eraser') {
                   veRemoveFormattingOnRanges([{ line: lineIdx, start: 0, end: 999999, len }]);
               }
+
           });
 
           // Modo Pincel: clicar ou deslizar dedo/mouse sobre as linhas
@@ -5032,10 +5052,11 @@ body.palco-ativo {
               const song = veGetCurrentSong();
               if (!song) return;
 
-              e.preventDefault();
+                            e.preventDefault();
+              const isChordLine = lineEl.classList.contains('ve-chord-line');
               const lineIdx = parseInt(lineEl.dataset.line, 10);
               const len = (lineEl.textContent || '').length;
-              const already = veIsHlCovered(song.formatting.highlights[lineIdx], 0, len, veState.hlColor);
+              const already = !isChordLine && veIsHlCovered(song.formatting.highlights[lineIdx], 0, len, veState.hlColor);
               const action = already ? 'erase' : 'paint';
 
               veBrushStroke = {
@@ -5043,19 +5064,20 @@ body.palco-ativo {
                   before: veCloneFormatting(song.formatting),
                   action,
                   color: veState.hlColor,
-                  visited: new Set([lineIdx]),
+                  visited: new Set(isChordLine ? [] : [lineIdx]),
                   changed: false
               };
 
-              if (vePaintSingleLineLive(lineEl, song, action, veState.hlColor)) {
+              if (!isChordLine && vePaintSingleLineLive(lineEl, song, action, veState.hlColor)) {
                   veBrushStroke.changed = true;
               }
+
           });
 
           window.addEventListener('pointermove', (e) => {
               if (!veBrushStroke) return;
               const el = document.elementFromPoint(e.clientX, e.clientY);
-              const lineEl = el && el.closest ? el.closest('.ve-line:not(.ve-trim-empty)') : null;
+                       const lineEl = el && el.closest ? el.closest('.ve-line:not(.ve-trim-empty):not(.ve-chord-line)') : null;
               if (!lineEl) return;
 
               const activePage = veGetActivePage();
