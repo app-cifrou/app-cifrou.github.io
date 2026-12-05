@@ -707,6 +707,52 @@
       user-select: none;
       -webkit-user-select: none;
   }
+  /* Modo edição direta de texto e cifras na folha A4 */
+  .a4-page.ve-active.ve-tool-text .ve-line,
+  .a4-page.ve-active.ve-tool-text .ve-chord-line,
+  .a4-page.ve-active.ve-tool-text .ve-chord-line .chord {
+      cursor: text !important;
+  }
+  .a4-page.ve-active.ve-tool-text .ve-line:hover:not(.ve-editing-line) {
+      box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.35);
+      background: rgba(2, 132, 199, 0.05);
+      border-radius: 2px;
+  }
+  .ve-line.ve-editing-line {
+      z-index: 40;
+  }
+  .ve-inline-input {
+      display: block;
+      width: 100%;
+      min-width: 100%;
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      background: rgba(2, 132, 199, 0.10);
+      border: none;
+      outline: 1.5px solid #0284c7;
+      border-radius: 3px;
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+      white-space: pre;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+  }
+  .dark-mode .ve-inline-input {
+      background: rgba(56, 189, 248, 0.16);
+      outline-color: #38bdf8;
+  }
+  .ve-chord-line .ve-inline-input { font-weight: 700; }
+  body.theme-orange .ve-chord-line .ve-inline-input { color: #d97706; }
+  body.theme-orange .dark-mode .ve-chord-line .ve-inline-input { color: #fbbf24; }
+  body.theme-blue .ve-chord-line .ve-inline-input { color: #0284c7; }
+  body.theme-blue .dark-mode .ve-chord-line .ve-inline-input { color: #38bdf8; }
+  body.theme-red .ve-chord-line .ve-inline-input { color: #dc2626; }
+  body.theme-red .dark-mode .ve-chord-line .ve-inline-input { color: #f87171; }
 
   /* Guias clicáveis entre linhas (altura 0 no fluxo para não alterar Auto-Fit) */
   .ve-gap {
@@ -1098,7 +1144,8 @@
             <button type="button" id="ve-btn-toggle" class="ve-btn ve-btn-toggle" onclick="veToggleEditMode()">✏️ Editar Visual</button>
 
             <div class="ve-tools-group" id="ve-tools-group">
-                <button type="button" id="ve-btn-bold" class="ve-btn" onmousedown="event.preventDefault()" onclick="veOnBoldBtn()" title="Negrito na seleção ou clique na linha (Ctrl+B)"><b>B</b></button>
+                <button type="button" id="ve-btn-text" class="ve-btn" onclick="veSelectTool('text')" title="Editar letra, cifras e espaçamento direto na folha">✍️ Texto</button>
+		<button type="button" id="ve-btn-bold" class="ve-btn" onmousedown="event.preventDefault()" onclick="veOnBoldBtn()" title="Negrito na seleção ou clique na linha (Ctrl+B)"><b>B</b></button>
 
                 <div class="ve-split-wrap" id="ve-hl-wrap">
                     <button type="button" id="ve-btn-hl" class="ve-btn ve-split-main" onmousedown="event.preventDefault()" onclick="veOnHighlightMainBtn()" title="Marca-texto">
@@ -2022,6 +2069,7 @@ body.palco-ativo {
       let pName = document.getElementById('project-name').value.trim() || "Meu Repertório";
       let safeFileName = pName.replace(/[\\/:*?"<>|]/g, '_');
 
+      if (typeof veFinishLineEdit === 'function') veFinishLineEdit(false);
       if (typeof veHideFloatMenu === 'function') veHideFloatMenu();
       if (typeof veCloseHlPopover === 'function') veCloseHlPopover();
 
@@ -2206,7 +2254,12 @@ body.palco-ativo {
   }
 
     function parseChords(text, steps = 0, formatting = null, isInteractive = false) {
-      if (!text) return '';
+            if (!text) {
+          if (isInteractive && typeof veState !== 'undefined' && veState.enabled && veState.tool === 'text') {
+              return '<div class="ve-line" data-line="0"></div>';
+          }
+          return '';
+      }
       text = text.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/\t/g, '    ');
       const lines = text.split('\n');
       const totalLines = lines.length;
@@ -2288,6 +2341,9 @@ body.palco-ativo {
                   while (n <= lastVis && lines[n].trim() === '' && (n === i || !colDivMap.has(n))) { trimmed.add(n); n++; }
               }
           }
+                         if (isInteractive && typeof veActiveEditLine === 'number' && veActiveEditLine >= startIdx && veActiveEditLine < endIdx) {
+                                 trimmed.delete(veActiveEditLine);
+                  }
 
           let html = '';
           let prevWasRendered = false;
@@ -3357,8 +3413,10 @@ body.palco-ativo {
       snapTimer: null
   };
 
-  function abrirModoPalco() {
+    function abrirModoPalco() {
+      if (typeof veFinishLineEdit === 'function') veFinishLineEdit(false);
       renderPreview(true); 
+ 
       
       document.body.classList.add('palco-ativo');
       
@@ -3432,7 +3490,7 @@ body.palco-ativo {
       if (!paginasA4[index]) return null;
       const paginaClonada = paginasA4[index].cloneNode(true);
       paginaClonada.classList.remove('hidden-preview');
-      paginaClonada.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap');
+      paginaClonada..classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
       paginaClonada.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
       paginaClonada.style.zoom = '';
       paginaClonada.style.transform = `scale(${escala})`;
@@ -4034,6 +4092,9 @@ body.palco-ativo {
   let veLastSelectionRanges = [];
   let veBrushStroke = null;
   let veInitialized = false;
+     let veActiveEditLine = -1;
+     let veEditSession = null;
+
 
   function veCreateEmptyFormatting() {
       return { bold: {}, highlights: {}, dividers: [], splits: [], colEnds: [] };
@@ -4380,19 +4441,22 @@ body.palco-ativo {
       return VE_COLORS.find(c => c.id === colorId) || VE_COLORS[0];
   }
 
-  function veResetUndo() {
-      veUndoStack = [];
-      veLastSelectionRanges = [];
-      veHideFloatMenu();
-      veUpdateToolbarUI();
-  }
+    function veResetUndo() {
+    		  veUndoStack = [];
+    		  veLastSelectionRanges = [];
+    		  veActiveEditLine = -1;
+   		   veEditSession = null;
+   		   veHideFloatMenu();
+   		   veUpdateToolbarUI();
+      }
+
 
   function vePushUndo(snapshot) {
       veUndoStack.push(snapshot);
       if (veUndoStack.length > 50) veUndoStack.shift();
   }
 
-  function veCommitFormatting(mutator) {
+    function veCommitFormatting(mutator) {
       const song = veGetCurrentSong();
       if (!song) return false;
       const lines = (song.content || '').split('\n');
@@ -4404,7 +4468,7 @@ body.palco-ativo {
 
       if (JSON.stringify(before) === JSON.stringify(after)) return false;
 
-      vePushUndo(before);
+      vePushUndo({ content: song.content || '', formatting: before });
       song.formatting = after;
       autoSaveToMemory(true);
       veUpdateToolbarUI();
@@ -4413,17 +4477,29 @@ body.palco-ativo {
   }
 
   function veUndo() {
+      if (veEditSession) veFinishLineEdit(false);
       if (!veUndoStack.length) return;
       const song = veGetCurrentSong();
       if (!song) return;
       const prev = veUndoStack.pop();
-      const totalLines = (song.content || '').split('\n').length;
-      song.formatting = veNormalizeFormatting(prev, totalLines);
+      if (prev && typeof prev === 'object' && 'formatting' in prev) {
+          if (typeof prev.content === 'string') {
+              song.content = prev.content;
+              const ta = document.getElementById('i-content');
+              if (ta) ta.value = song.content;
+          }
+          const totalLines = (song.content || '').split('\n').length;
+          song.formatting = veNormalizeFormatting(prev.formatting, totalLines);
+      } else {
+          const totalLines = (song.content || '').split('\n').length;
+          song.formatting = veNormalizeFormatting(prev, totalLines);
+      }
       veHideFloatMenu();
       autoSaveToMemory(true);
       veUpdateToolbarUI();
       renderPreview(true);
   }
+
 
   /* ---------- LÓGICA DE INTERVALOS (NEGRITO E MARCA-TEXTO) ---------- */
   function veMergeHighlights(list) {
@@ -4596,7 +4672,8 @@ body.palco-ativo {
 
   function veShowFloatMenuForSelection() {
       if (!veState.enabled) { veHideFloatMenu(); return; }
-      if (veState.tool === 'hl-brush' || veState.tool === 'divider' || veState.tool === 'columns') {
+          if (veState.tool === 'hl-brush' || veState.tool === 'divider' || veState.tool === 'columns' || veState.tool === 'text') {
+
           veHideFloatMenu();
           return;
       }
@@ -4721,7 +4798,9 @@ body.palco-ativo {
       veUpdateToolbarUI();
   }
 
-  function veToggleEditMode() {
+    function veToggleEditMode() {
+      const wasText = (veState.tool === 'text');
+      veFinishLineEdit(false);
       veState.enabled = !veState.enabled;
       veCloseHlPopover();
       veHideFloatMenu();
@@ -4733,6 +4812,7 @@ body.palco-ativo {
       } else {
           veState.tool = 'select';
           veClearDomSelection();
+          if (wasText) renderPreview(true);
       }
 
       veApplyPageClasses();
@@ -4741,6 +4821,7 @@ body.palco-ativo {
 
   function veOnBoldBtn() {
       if (!veState.enabled) return;
+      if (veEditSession) { veFinishLineEdit(false); renderPreview(true); }
       veCloseHlPopover();
       const ranges = veGetSelectionLineRanges();
       if (ranges.length) {
@@ -4757,6 +4838,7 @@ body.palco-ativo {
 
   function veOnHighlightMainBtn() {
       if (!veState.enabled) return;
+      if (veEditSession) { veFinishLineEdit(false); renderPreview(true); }
       veCloseHlPopover();
       const ranges = veGetSelectionLineRanges();
       if (ranges.length) {
@@ -4774,10 +4856,15 @@ body.palco-ativo {
 
   function veSelectTool(tool) {
       if (!veState.enabled) return;
+      const wasText = (veState.tool === 'text');
+      veFinishLineEdit(false);
       veCloseHlPopover();
       veHideFloatMenu();
       veClearDomSelection();
       veState.tool = (veState.tool === tool) ? 'select' : tool;
+      if (wasText || veState.tool === 'text') {
+          renderPreview(true);
+      }
       veApplyPageClasses();
       veUpdateToolbarUI();
   }
@@ -4796,10 +4883,10 @@ body.palco-ativo {
       });
   }
 
-    function veApplyPageClasses() {
+      function veApplyPageClasses() {
       const pages = document.querySelectorAll('#a4-wrapper .a4-page');
       pages.forEach(p => {
-          p.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full');
+          p.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
       });
       if (!veState.enabled) return;
 
@@ -4810,6 +4897,7 @@ body.palco-ativo {
       if (veState.tool === 'bold') activePage.classList.add('ve-tool-line');
       else if (veState.tool === 'hl-brush') activePage.classList.add('ve-tool-paint');
       else if (veState.tool === 'eraser') activePage.classList.add('ve-tool-eraser');
+      else if (veState.tool === 'text') activePage.classList.add('ve-tool-text');
       else if (veState.tool === 'divider') {
           activePage.classList.add('ve-tool-gap', 've-tool-divider', veState.dividerScope === 'full' ? 've-div-scope-full' : 've-div-scope-col');
       } else if (veState.tool === 'columns') {
@@ -4835,6 +4923,7 @@ body.palco-ativo {
           if (el) el.classList.toggle('active', !!cond);
       };
 
+      setAct('ve-btn-text', veState.tool === 'text');
       setAct('ve-btn-bold', veState.tool === 'bold');
       const hlActive = (veState.tool === 'hl-select' || veState.tool === 'hl-brush');
       setAct('ve-btn-hl', hlActive);
@@ -4863,7 +4952,9 @@ body.palco-ativo {
 
       subbar.classList.add('show');
 
-      if (veState.tool === 'divider') {
+            if (veState.tool === 'text') {
+                             subbar.innerHTML = `<span class="ve-hint">Clique em qualquer linha de letra ou cifra para editar • <b>Enter</b> cria linha • <b>Backspace</b> no início apaga/junta • <b>↑ ↓</b> navega • <b>Esc</b> cancela</span>`;
+                      } else if (veState.tool === 'divider') {
           subbar.innerHTML =
               `<button type="button" class="ve-btn${veState.dividerScope === 'col' ? ' active' : ''}" onclick="veSetDividerScope('col')">— Na coluna atual</button>` +
               `<button type="button" class="ve-btn${veState.dividerScope === 'full' ? ' active' : ''}" onclick="veSetDividerScope('full')">━━ Página inteira</button>` +
@@ -4997,6 +5088,271 @@ body.palco-ativo {
       return true;
   }
 
+  /* ---------- EDIÇÃO DIRETA DE LETRA E CIFRAS NA FOLHA A4 ---------- */
+  function veDisplayToRawLine(displayText, steps) {
+      const clean = String(displayText || '')
+          .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+          .replace(/\r/g, '');
+      if (steps && isChordLineStr(clean)) {
+          return transposeLineText(clean, -steps);
+      }
+      return clean;
+  }
+
+  function veCommitContentChange(newLines) {
+      const song = veGetCurrentSong();
+      if (!song) return false;
+      const oldContent = song.content || '';
+      const newContent = newLines.join('\n').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+      if (oldContent === newContent) return false;
+
+      const beforeFmt = veCloneFormatting(song.formatting);
+      vePushUndo({ content: oldContent, formatting: beforeFmt });
+
+      song.content = newContent;
+      song.formatting = veSyncFormattingOnContentChange(oldContent, newContent, beforeFmt);
+
+      const ta = document.getElementById('i-content');
+      if (ta) ta.value = newContent;
+
+      autoSaveToMemory(true);
+      veUpdateToolbarUI();
+      return true;
+  }
+
+  function veGetClickedCharOffset(lineEl, clientX, clientY) {
+      try {
+          let range = null;
+          if (document.caretRangeFromPoint) {
+              range = document.caretRangeFromPoint(clientX, clientY);
+          } else if (document.caretPositionFromPoint) {
+              const pos = document.caretPositionFromPoint(clientX, clientY);
+              if (pos) {
+                  range = document.createRange();
+                  range.setStart(pos.offsetNode, pos.offset);
+                  range.collapse(true);
+              }
+          }
+          if (!range || !lineEl.contains(range.startContainer)) return null;
+          const pre = document.createRange();
+          pre.selectNodeContents(lineEl);
+          pre.setEnd(range.startContainer, range.startOffset);
+          return pre.toString().length;
+      } catch (err) {
+          return null;
+      }
+  }
+
+  function veFinishLineEdit(rerender = true) {
+      if (!veEditSession || veEditSession.closing) return false;
+      const session = veEditSession;
+      session.closing = true;
+      veEditSession = null;
+      veActiveEditLine = -1;
+
+      const song = veGetCurrentSong();
+      let changed = false;
+      if (song) {
+          const steps = song.transposeSteps || 0;
+          const curVal = session.input.value;
+          if (curVal !== session.initialDisplay) {
+              const curLines = (song.content || '').split('\n');
+              curLines[session.lineIdx] = veDisplayToRawLine(curVal, steps);
+              changed = veCommitContentChange(curLines);
+          }
+
+          if (rerender && session.lineEl && session.lineEl.isConnected) {
+              const lines = (song.content || '').split('\n');
+              const rawLine = lines[session.lineIdx] || '';
+              const isChordL = isChordLineStr(rawLine);
+              session.lineEl.classList.remove('ve-editing-line');
+              session.lineEl.classList.toggle('ve-chord-line', isChordL);
+              session.lineEl.innerHTML = veRenderLineHtml(rawLine, session.lineIdx, steps, song.formatting);
+              if (changed) autoFitText();
+          }
+      }
+      return changed;
+  }
+
+  function veOpenLineEditor(lineIdx, caretPos = null) {
+      const song = veGetCurrentSong();
+      if (!song) return;
+
+      if (veEditSession) {
+          if (veEditSession.lineIdx === lineIdx) {
+              veEditSession.input.focus();
+              return;
+          }
+          veFinishLineEdit(true);
+      }
+
+      const lines = (song.content || '').split('\n');
+      if (lineIdx < 0) lineIdx = 0;
+      if (lineIdx >= lines.length) lineIdx = lines.length - 1;
+
+      veActiveEditLine = lineIdx;
+
+      let activePage = veGetActivePage();
+      let lineEl = activePage ? activePage.querySelector(`.ve-line[data-line="${lineIdx}"]`) : null;
+      if (!lineEl || lineEl.classList.contains('ve-trim-empty')) {
+          renderPreview(true);
+          activePage = veGetActivePage();
+          lineEl = activePage ? activePage.querySelector(`.ve-line[data-line="${lineIdx}"]`) : null;
+      }
+      if (!lineEl) {
+          veActiveEditLine = -1;
+          return;
+      }
+
+      const steps = song.transposeSteps || 0;
+      const rawLine = lines[lineIdx] || '';
+      const isChordL = isChordLineStr(rawLine);
+      const displayLine = (isChordL && steps !== 0) ? transposeLineText(rawLine, steps) : rawLine;
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 've-inline-input';
+      input.value = displayLine;
+      input.spellcheck = false;
+      input.autocomplete = 'off';
+      input.setAttribute('autocorrect', 'off');
+      input.setAttribute('autocapitalize', 'off');
+
+      lineEl.classList.add('ve-editing-line');
+      lineEl.classList.toggle('ve-chord-line', isChordL);
+      lineEl.innerHTML = '';
+      lineEl.appendChild(input);
+
+      const session = {
+          lineIdx,
+          input,
+          lineEl,
+          initialDisplay: displayLine,
+          closing: false
+      };
+      veEditSession = session;
+
+      input.addEventListener('input', () => {
+          lineEl.classList.toggle('ve-chord-line', isChordLineStr(input.value));
+      });
+
+      input.addEventListener('keydown', (e) => {
+          if (session.closing) return;
+
+          if (e.key === 'Escape') {
+              e.preventDefault();
+              session.closing = true;
+              veEditSession = null;
+              veActiveEditLine = -1;
+              renderPreview(true);
+              return;
+          }
+
+          if (e.key === 'Enter') {
+              e.preventDefault();
+              const pos = input.selectionStart ?? input.value.length;
+              const selEnd = input.selectionEnd ?? pos;
+              const val = input.value;
+              const beforeText = val.slice(0, pos);
+              const afterText = val.slice(selEnd);
+
+              const curSong = veGetCurrentSong();
+              const st = curSong ? (curSong.transposeSteps || 0) : 0;
+              const curLines = (curSong ? curSong.content || '' : '').split('\n');
+              curLines[lineIdx] = veDisplayToRawLine(beforeText, st);
+              curLines.splice(lineIdx + 1, 0, veDisplayToRawLine(afterText, st));
+
+              session.closing = true;
+              veEditSession = null;
+              veActiveEditLine = lineIdx + 1;
+              veCommitContentChange(curLines);
+              renderPreview(true);
+              veOpenLineEditor(lineIdx + 1, 0);
+              return;
+          }
+
+          if (e.key === 'Backspace' && input.selectionStart === 0 && input.selectionEnd === 0) {
+              if (lineIdx === 0) return;
+              e.preventDefault();
+              const curSong = veGetCurrentSong();
+              const st = curSong ? (curSong.transposeSteps || 0) : 0;
+              const curLines = (curSong ? curSong.content || '' : '').split('\n');
+
+              const prevRaw = curLines[lineIdx - 1] || '';
+              const prevDisplay = (isChordLineStr(prevRaw) && st !== 0) ? transposeLineText(prevRaw, st) : prevRaw;
+              const curDisplay = input.value;
+              const newCaret = prevDisplay.length;
+
+              if (curDisplay === '') {
+                  curLines.splice(lineIdx, 1);
+              } else {
+                  curLines[lineIdx - 1] = veDisplayToRawLine(prevDisplay + curDisplay, st);
+                  curLines.splice(lineIdx, 1);
+              }
+
+              session.closing = true;
+              veEditSession = null;
+              veActiveEditLine = lineIdx - 1;
+              veCommitContentChange(curLines);
+              renderPreview(true);
+              veOpenLineEditor(lineIdx - 1, newCaret);
+              return;
+          }
+
+          if (e.key === 'Delete' && input.selectionStart === input.value.length && input.selectionEnd === input.value.length) {
+              const curSong = veGetCurrentSong();
+              const st = curSong ? (curSong.transposeSteps || 0) : 0;
+              const curLines = (curSong ? curSong.content || '' : '').split('\n');
+              if (lineIdx >= curLines.length - 1) return;
+              e.preventDefault();
+
+              const nextRaw = curLines[lineIdx + 1] || '';
+              const nextDisplay = (isChordLineStr(nextRaw) && st !== 0) ? transposeLineText(nextRaw, st) : nextRaw;
+              const curDisplay = input.value;
+              const newCaret = curDisplay.length;
+
+              if (nextDisplay === '') {
+                  curLines[lineIdx] = veDisplayToRawLine(curDisplay, st);
+                  curLines.splice(lineIdx + 1, 1);
+              } else {
+                  curLines[lineIdx] = veDisplayToRawLine(curDisplay + nextDisplay, st);
+                  curLines.splice(lineIdx + 1, 1);
+              }
+
+              session.closing = true;
+              veEditSession = null;
+              veActiveEditLine = lineIdx;
+              veCommitContentChange(curLines);
+              renderPreview(true);
+              veOpenLineEditor(lineIdx, newCaret);
+              return;
+          }
+
+          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              const curSong = veGetCurrentSong();
+              const curLines = (curSong ? curSong.content || '' : '').split('\n');
+              const targetIdx = lineIdx + (e.key === 'ArrowUp' ? -1 : 1);
+              if (targetIdx < 0 || targetIdx >= curLines.length) return;
+              e.preventDefault();
+              const desiredCol = input.selectionStart ?? 0;
+              veFinishLineEdit(true);
+              veOpenLineEditor(targetIdx, desiredCol);
+              return;
+          }
+      });
+
+      input.addEventListener('blur', () => {
+          if (session.closing) return;
+          veFinishLineEdit(true);
+      });
+
+      input.focus({ preventScroll: true });
+      const finalPos = (caretPos !== null && caretPos !== undefined)
+          ? Math.max(0, Math.min(input.value.length, caretPos))
+          : input.value.length;
+      try { input.setSelectionRange(finalPos, finalPos); } catch (err) {}
+  }
+
   /* ---------- INICIALIZAÇÃO E EVENTOS ---------- */
   function veInit() {
       if (veInitialized) return;
@@ -5057,11 +5413,21 @@ body.palco-ativo {
                   }
               }
 
-              const lineEl = e.target.closest('.ve-line:not(.ve-trim-empty)');
+                            const lineEl = e.target.closest('.ve-line:not(.ve-trim-empty)');
               if (!lineEl) return;
+
+              if (veState.tool === 'text') {
+                  if (e.target.closest('.ve-inline-input')) return;
+                  const textLineIdx = parseInt(lineEl.dataset.line, 10);
+                  if (!Number.isInteger(textLineIdx)) return;
+                  const clickedPos = veGetClickedCharOffset(lineEl, e.clientX, e.clientY);
+                  veOpenLineEditor(textLineIdx, clickedPos);
+                  return;
+              }
 
               const sel = window.getSelection();
               if (sel && !sel.isCollapsed) return;
+
 
               const lineIdx = parseInt(lineEl.dataset.line, 10);
               const len = (lineEl.textContent || '').length;
@@ -5138,7 +5504,7 @@ body.palco-ativo {
               if (st.changed) {
                   const totalLines = (st.song.content || '').split('\n').length;
                   st.song.formatting = veNormalizeFormatting(st.song.formatting, totalLines);
-                  vePushUndo(st.before);
+                             vePushUndo({ content: st.song.content || '', formatting: st.before });
                   autoSaveToMemory(true);
                   veUpdateToolbarUI();
               }
