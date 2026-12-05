@@ -2655,7 +2655,7 @@ body.palco-ativo {
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
           clonePage.classList.add('autofit-measure');
-          clonePage.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap');
+                clonePage.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
           clonePage.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
 
           clonePage.style.position = 'fixed';
@@ -3490,7 +3490,8 @@ body.palco-ativo {
       if (!paginasA4[index]) return null;
       const paginaClonada = paginasA4[index].cloneNode(true);
       paginaClonada.classList.remove('hidden-preview');
-      paginaClonada..classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
+      paginaClonada.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
+
       paginaClonada.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
       paginaClonada.style.zoom = '';
       paginaClonada.style.transform = `scale(${escala})`;
