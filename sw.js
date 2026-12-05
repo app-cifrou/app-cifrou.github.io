@@ -1,7 +1,7 @@
 // A CHAVE MÁGICA DA ATUALIZAÇÃO:
 // Sempre que você mexer no index.html e quiser forçar a atualização em todos os celulares, 
 // basta vir aqui e mudar o nome do cache (ex: mude de 'v1' para 'v2', depois 'v3'...).
-const CACHE_NAME = 'setlist-pro-v2.3';
+const CACHE_NAME = 'setlist-pro-v2.4';
 
 // Arquivos que precisam ser salvos para o app abrir sem internet
 const urlsToCache = [
