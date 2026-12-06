@@ -2360,8 +2360,8 @@ body.palco-ativo {
 
                   function renderRange(startIdx, endIdx, allowBottomCol = false) {
           const trimmed = new Set();
-          let firstVis = startIdx;
-          while (firstVis < endIdx && lines[firstVis].trim() === '' && !colDivMap.has(firstVis)) {
+                    let firstVis = startIdx;
+          while (firstVis < endIdx && lines[firstVis].trim() === '' && (firstVis === startIdx || !colDivMap.has(firstVis))) {
               trimmed.add(firstVis);
               firstVis++;
           }
@@ -2443,15 +2443,36 @@ body.palco-ativo {
               out += buildColEndBadgeHtml(sections[sIdx - 1].cutIdx);
           }
 
-          if (splitAt === -1) {
-              const rangeHtml = renderRange(sec.start, sec.end, isLastSec);
-              if (isInteractive) {
-                  const canSplit = veFindSmartSplitLine(lines, sec.start, sec.end, fmt) !== -1;
-                  const hintHtml = canSplit ? '<div class="ve-sec-split-hint ve-ui-only">|| Dividir ao meio</div>' : '';
-                  out += `<div class="ve-sec-block${canSplit ? ' ve-can-split' : ''}" data-sec-start="${sec.start}" data-sec-end="${sec.end}">${hintHtml}${rangeHtml}</div>`;
-              } else {
-                  out += rangeHtml;
+                    if (splitAt === -1) {
+              const subCuts = [];
+              for (let i = sec.start + 1; i < sec.end; i++) {
+                  if (colDivMap.has(i)) subCuts.push(i);
               }
+              const subRanges = [];
+              let subStart = sec.start;
+              subCuts.forEach(c => {
+                  subRanges.push({ start: subStart, end: c, afterDiv: c });
+                  subStart = c;
+              });
+              subRanges.push({ start: subStart, end: sec.end, afterDiv: null });
+
+              subRanges.forEach((sr, srIdx) => {
+                  const isLastSub = (srIdx === subRanges.length - 1);
+                  const rangeHtml = renderRange(sr.start, sr.end, isLastSec && isLastSub);
+                  if (isInteractive) {
+                      const canSplit = veFindSmartSplitLine(lines, sr.start, sr.end, fmt) !== -1;
+                      const hintHtml = canSplit ? '<div class="ve-sec-split-hint ve-ui-only">|| Dividir ao meio</div>' : '';
+                      out += `<div class="ve-sec-block${canSplit ? ' ve-can-split' : ''}" data-sec-start="${sr.start}" data-sec-end="${sr.end}">${hintHtml}${rangeHtml}</div>`;
+                  } else {
+                      out += rangeHtml;
+                  }
+                  if (sr.afterDiv !== null) {
+                      out += buildDividerHtml(sr.afterDiv, 'col');
+                      if (isInteractive && lines.slice(sr.afterDiv, sec.end).some(l => l.trim() !== '')) {
+                          out += buildGapHtml(sr.afterDiv, 've-gap-col-only');
+                      }
+                  }
+              });
           } else {
               const splitRemoveBtn = isInteractive
                   ? `<button type="button" class="ve-split-remove ve-ui-only" data-ve-action="del-split" data-split-before="${splitAt}" title="Remover divisão em colunas">✕</button>`
@@ -4143,7 +4164,7 @@ body.palco-ativo {
       tool: 'select',          // 'select' | 'bold' | 'hl-select' | 'hl-brush' | 'divider' | 'columns' | 'eraser'
       hlColor: 'yellow',
       hlMode: 'select',        // 'select' | 'brush'
-      dividerScope: 'col',     // 'col' | 'full'
+       dividerScope: 'full',    // 'col' | 'full'
                colAction: 'auto'        // 'auto' | 'manual' | 'end'
   };
 
@@ -5118,11 +5139,19 @@ body.palco-ativo {
       return bestCut;
   }
 
-  function veHandleSectionAutoSplit(secStart, secEnd) {
+    function veHandleSectionAutoSplit(secStart, secEnd) {
       if (!Number.isInteger(secStart) || !Number.isInteger(secEnd) || secEnd <= secStart) return;
       veCommitFormatting((fmt, lines) => {
           const mid = veFindSmartSplitLine(lines, secStart, secEnd, fmt);
           if (mid <= secStart || mid >= secEnd) return;
+
+          [secStart, secEnd].forEach(bound => {
+              if (bound > 0 && bound < lines.length) {
+                  const div = fmt.dividers.find(d => d.before === bound);
+                  if (div && div.scope !== 'full') div.scope = 'full';
+              }
+          });
+
           fmt.splits = fmt.splits.filter(s => s <= secStart || s >= secEnd);
           fmt.splits.push(mid);
       });
@@ -5170,16 +5199,38 @@ body.palco-ativo {
           const mid = veFindSmartSplitLine(lines, blockStart, blockEnd, fmt);
           if (mid <= blockStart || mid >= blockEnd) return;
 
-          const hasCutAt = (idx) => {
-              if (idx <= 0 || idx >= totalLines) return true;
-              if (fmt.colEnds.includes(idx)) return true;
-              return fmt.dividers.some(d => d.scope === 'full' && d.before === idx);
+                    const ensureSectionBoundary = (idx, isEnd) => {
+              if (idx <= 0 || idx >= totalLines) return idx;
+              if (fmt.colEnds.includes(idx)) return idx;
+              if (fmt.dividers.some(d => d.scope === 'full' && d.before === idx)) return idx;
+
+              let probe = idx;
+              if (isEnd) {
+                  while (probe < totalLines) {
+                      const colDiv = fmt.dividers.find(d => d.scope !== 'full' && d.before === probe);
+                      if (colDiv) { colDiv.scope = 'full'; return probe; }
+                      if ((lines[probe] || '').trim() !== '') break;
+                      probe++;
+                  }
+              } else {
+                  while (probe > 0) {
+                      const colDiv = fmt.dividers.find(d => d.scope !== 'full' && d.before === probe);
+                      if (colDiv) { colDiv.scope = 'full'; return probe; }
+                      if ((lines[probe - 1] || '').trim() !== '') break;
+                      probe--;
+                  }
+              }
+
+              fmt.colEnds.push(idx);
+              return idx;
           };
 
-          if (hasVisBefore && !hasCutAt(blockStart)) fmt.colEnds.push(blockStart);
-          if (hasVisAfter && !hasCutAt(blockEnd)) fmt.colEnds.push(blockEnd);
+          let finalStart = blockStart;
+          let finalEnd = blockEnd;
+          if (hasVisBefore) finalStart = ensureSectionBoundary(blockStart, false);
+          if (hasVisAfter) finalEnd = ensureSectionBoundary(blockEnd, true);
 
-          fmt.splits = fmt.splits.filter(s => s <= blockStart || s >= blockEnd);
+          fmt.splits = fmt.splits.filter(s => s <= finalStart || s >= finalEnd);
           fmt.splits.push(mid);
       });
 
@@ -5221,12 +5272,30 @@ body.palco-ativo {
                   fmt.dividers.forEach(d => { if (d.scope === 'full' && d.before > 0 && d.before < totalLines) cuts.add(d.before); });
                   fmt.colEnds.forEach(e => { if (e > 0 && e < totalLines) cuts.add(e); });
 
-                  let secStart = 0;
+                                    let secStart = 0;
                   let secEnd = totalLines;
                   cuts.forEach(c => {
                       if (c <= lineIdx && c > secStart) secStart = c;
                       if (c > lineIdx && c < secEnd) secEnd = c;
                   });
+
+                  const hasExistingSplit = fmt.splits.some(s => s > secStart && s < secEnd);
+                  if (!hasExistingSplit) {
+                      const origStart = secStart;
+                      const origEnd = secEnd;
+                      fmt.dividers.forEach(d => {
+                          if (d.scope !== 'full' && d.before > origStart && d.before < origEnd && d.before !== lineIdx) {
+                              if (d.before < lineIdx && d.before > secStart) secStart = d.before;
+                              if (d.before > lineIdx && d.before < secEnd) secEnd = d.before;
+                          }
+                      });
+                      [secStart, secEnd].forEach(bound => {
+                          if (bound > 0 && bound < totalLines) {
+                              const div = fmt.dividers.find(d => d.before === bound);
+                              if (div && div.scope !== 'full') div.scope = 'full';
+                          }
+                      });
+                  }
 
                   if (lineIdx <= secStart) return;
 
