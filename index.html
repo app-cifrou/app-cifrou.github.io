@@ -1177,7 +1177,7 @@
     <!-- BARRA DE EDIÇÃO VISUAL NA FOLHA A4 -->
     <div id="ve-toolbar" class="ve-toolbar no-print">
         <div class="ve-toolbar-main">
-            <button type="button" id="ve-btn-toggle" class="ve-btn ve-btn-toggle" onclick="veToggleEditMode()">✏️ Editar Visual</button>
+            <button type="button" id="ve-btn-toggle" class="ve-btn ve-btn-toggle" onclick="veToggleEditMode()">✏️ Editar</button>
 
             <div class="ve-tools-group" id="ve-tools-group">
                 <button type="button" id="ve-btn-text" class="ve-btn" onclick="veSelectTool('text')" title="Editar letra, cifras e espaçamento direto na folha">✍️ Texto</button>
@@ -1773,7 +1773,7 @@ body.palco-ativo {
                       <div><b>Transposição e Capotraste:</b> <span style="opacity: 0.85;">O "Tom" e as "Cifras" são ajustados automaticamente, preservando seus destaques, negritos, colunas e divisórias.</span></div>
                   </div>
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #8b5cf6; display: flex; flex-direction: column; gap: 8px;">
-                      <div><b>✏️ Edição Visual na Folha A4:</b> <span style="opacity: 0.85;">Ative o botão <b>Editar Visual</b> acima da pré-visualização para formatar direto na folha (os diagramas de acordes pausam enquanto você edita e voltam ao desligar).</span></div>
+                      <div><b>✏️ Edição Visual na Folha A4:</b> <span style="opacity: 0.85;">Ative o botão <b>Editar</b> acima da pré-visualização para formatar direto na folha (os diagramas de acordes pausam enquanto você edita e voltam ao desligar).</span></div>
                       <div><b>Negrito (B) e Marca-texto:</b> <span style="opacity: 0.85;">Selecione qualquer palavra ou frase na folha para abrir o menu rápido (ou use <b>Ctrl+B / Cmd+B</b>). No celular ou tablet, ative a ferramenta desejada e toque direto na linha.</span></div>
                       <div><b>Linhas (—) e Colunas (||):</b> <span style="opacity: 0.85;">Com a ferramenta ativa, clique nas guias <b>+ Inserir aqui</b> entre as linhas para criar divisórias (na coluna ou página inteira) ou alternar entre 1 e 2 colunas. Clique no <b>✕</b> para remover.</span></div>
                       <div><b>Borracha (🧹) e Desfazer (↩️):</b> <span style="opacity: 0.85;">Apague marcações pontuais, limpe toda a formatação da música ou desfaça os últimos ajustes. A fonte se reajusta sozinha para caber em 1 página A4 e tudo fica salvo no repertório (.json).</span></div>
@@ -4994,7 +4994,7 @@ body.palco-ativo {
 
       toolbar.classList.toggle('is-editing', veState.enabled);
       btnToggle.classList.toggle('active', veState.enabled);
-      btnToggle.innerHTML = veState.enabled ? '✅ Concluir Edição' : '✏️ Editar Visual';
+      btnToggle.innerHTML = veState.enabled ? '✅ Concluir Edição' : '✏️ Editar';
 
       const colorObj = veGetColorObj(veState.hlColor);
       const colorBar = document.getElementById('ve-hl-color-bar');
