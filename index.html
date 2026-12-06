@@ -776,6 +776,42 @@
       top: -6px;
   }
 
+  .ve-sec-block {
+      position: relative;
+      width: 100%;
+  }
+  .ve-sec-split-hint {
+      display: none;
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      z-index: 32;
+      background: #0284c7;
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+  }
+  .a4-page.ve-active.ve-tool-col-auto .ve-sec-block.ve-can-split {
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.12s;
+  }
+  .a4-page.ve-active.ve-tool-col-auto .ve-sec-block.ve-can-split:hover {
+      background: rgba(2, 132, 199, 0.06);
+      box-shadow: inset 0 0 0 1.5px rgba(2, 132, 199, 0.55);
+  }
+  .a4-page.ve-active.ve-tool-col-auto .ve-sec-block.ve-can-split:hover .ve-sec-split-hint {
+      display: inline-block;
+  }
+  .ve-gap.ve-gap-col-only { display: none !important; }
+  .a4-page.ve-active.ve-tool-col-gap .ve-gap.ve-gap-col-only { display: block !important; }
+  .a4-page.ve-active.ve-tool-col-gap .ve-gap.ve-gap-in-pair { display: none !important; }
+
   .ve-gap-hit {
       position: absolute;
       left: 0;
@@ -1163,7 +1199,7 @@
                 </div>
 
                 <button type="button" id="ve-btn-divider" class="ve-btn" onclick="veSelectTool('divider')" title="Inserir ou remover linha divisória">— Linha</button>
-                <button type="button" id="ve-btn-columns" class="ve-btn" onclick="veSelectTool('columns')" title="Dividir em 2 colunas ou voltar para 1 coluna">|| Colunas</button>
+                <button type="button" id="ve-btn-columns" class="ve-btn" onmousedown="event.preventDefault()" onclick="veOnColumnsBtn()" title="Dividir em 2 colunas ao meio ou escolher ponto manual">|| Colunas</button>
                 <button type="button" id="ve-btn-eraser" class="ve-btn" onclick="veSelectTool('eraser')" title="Borracha: clique para remover formatação">🧹</button>
                 <button type="button" id="ve-btn-undo" class="ve-btn" onclick="veUndo()" title="Desfazer último ajuste visual (Ctrl+Z)" disabled>↩️</button>
             </div>
@@ -1179,6 +1215,7 @@
 <div id="ve-float-menu" class="ve-float-menu no-print" onmousedown="event.preventDefault()">
     <button type="button" class="ve-float-btn" onclick="veApplySelectionBold()"><b>B</b></button>
     <div id="ve-float-colors" style="display:flex; align-items:center; gap:5px;"></div>
+    <button type="button" class="ve-float-btn" onclick="veApplySelectionColumns()" title="Dividir o trecho selecionado ao meio em 2 colunas">|| 2 Colunas</button>
     <button type="button" class="ve-float-btn danger" onclick="veApplySelectionRemove()">Remover</button>
 </div>
 
@@ -2321,7 +2358,7 @@ body.palco-ativo {
               `</span></div></div>`;
       }
 
-            function renderRange(startIdx, endIdx, allowBottomCol = false) {
+                  function renderRange(startIdx, endIdx, allowBottomCol = false) {
           const trimmed = new Set();
           let firstVis = startIdx;
           while (firstVis < endIdx && lines[firstVis].trim() === '' && !colDivMap.has(firstVis)) {
@@ -2341,28 +2378,43 @@ body.palco-ativo {
                   while (n <= lastVis && lines[n].trim() === '' && (n === i || !colDivMap.has(n))) { trimmed.add(n); n++; }
               }
           }
-                         if (isInteractive && typeof veActiveEditLine === 'number' && veActiveEditLine >= startIdx && veActiveEditLine < endIdx) {
-                                 trimmed.delete(veActiveEditLine);
-                  }
+          if (isInteractive && typeof veActiveEditLine === 'number' && veActiveEditLine >= startIdx && veActiveEditLine < endIdx) {
+              trimmed.delete(veActiveEditLine);
+          }
 
           let html = '';
           let prevWasRendered = false;
+          let hasAnyRendered = false;
+          let lastRenderedIdx = -1;
+          let pendingColDivIdx = null;
+
           for (let i = startIdx; i < endIdx; i++) {
               const hasColDiv = (i > startIdx) && colDivMap.has(i);
               if (hasColDiv) {
                   html += buildDividerHtml(i, 'col');
                   prevWasRendered = false;
+                  pendingColDivIdx = i;
               }
               if (trimmed.has(i)) {
                   html += `<div class="ve-line ve-trim-empty" data-line="${i}"></div>`;
                   continue;
               }
               if (prevWasRendered && !hasColDiv) {
-                  html += buildGapHtml(i);
+                  const inPair = lastRenderedIdx >= 0 &&
+                      isChordLineStr(lines[lastRenderedIdx]) &&
+                      !isChordLineStr(lines[i]) &&
+                      (lines[i] || '').trim() !== '';
+                  html += buildGapHtml(i, inPair ? 've-gap-in-pair' : '');
+              } else if (hasAnyRendered && !prevWasRendered) {
+                  html += buildGapHtml(pendingColDivIdx !== null ? pendingColDivIdx : i, 've-gap-col-only');
               }
+              pendingColDivIdx = null;
+
               const isChordL = isChordLineStr(lines[i]);
               html += `<div class="ve-line${isChordL ? ' ve-chord-line' : ''}" data-line="${i}">${veRenderLineHtml(lines[i], i, steps, fmt)}</div>`;
               prevWasRendered = true;
+              hasAnyRendered = true;
+              lastRenderedIdx = i;
           }
 
           if (allowBottomCol && prevWasRendered) {
@@ -2392,7 +2444,14 @@ body.palco-ativo {
           }
 
           if (splitAt === -1) {
-              out += renderRange(sec.start, sec.end, isLastSec);
+              const rangeHtml = renderRange(sec.start, sec.end, isLastSec);
+              if (isInteractive) {
+                  const canSplit = veFindSmartSplitLine(lines, sec.start, sec.end, fmt) !== -1;
+                  const hintHtml = canSplit ? '<div class="ve-sec-split-hint ve-ui-only">|| Dividir ao meio</div>' : '';
+                  out += `<div class="ve-sec-block${canSplit ? ' ve-can-split' : ''}" data-sec-start="${sec.start}" data-sec-end="${sec.end}">${hintHtml}${rangeHtml}</div>`;
+              } else {
+                  out += rangeHtml;
+              }
           } else {
               const splitRemoveBtn = isInteractive
                   ? `<button type="button" class="ve-split-remove ve-ui-only" data-ve-action="del-split" data-split-before="${splitAt}" title="Remover divisão em colunas">✕</button>`
@@ -2655,7 +2714,7 @@ body.palco-ativo {
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
           clonePage.classList.add('autofit-measure');
-                clonePage.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
+                clonePage.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap');
           clonePage.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
 
           clonePage.style.position = 'fixed';
@@ -3490,8 +3549,7 @@ body.palco-ativo {
       if (!paginasA4[index]) return null;
       const paginaClonada = paginasA4[index].cloneNode(true);
       paginaClonada.classList.remove('hidden-preview');
-      paginaClonada.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
-
+      paginaClonada.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap');
       paginaClonada.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
       paginaClonada.style.zoom = '';
       paginaClonada.style.transform = `scale(${escala})`;
@@ -4086,7 +4144,7 @@ body.palco-ativo {
       hlColor: 'yellow',
       hlMode: 'select',        // 'select' | 'brush'
       dividerScope: 'col',     // 'col' | 'full'
-      colAction: 'split'       // 'split' | 'end'
+               colAction: 'auto'        // 'auto' | 'manual' | 'end'
   };
 
   let veUndoStack = [];
@@ -4673,7 +4731,7 @@ body.palco-ativo {
 
   function veShowFloatMenuForSelection() {
       if (!veState.enabled) { veHideFloatMenu(); return; }
-          if (veState.tool === 'hl-brush' || veState.tool === 'divider' || veState.tool === 'columns' || veState.tool === 'text') {
+             if (veState.tool === 'hl-brush' || veState.tool === 'divider' || veState.tool === 'text' || (veState.tool === 'columns' && veState.colAction !== 'auto')) {
 
           veHideFloatMenu();
           return;
@@ -4794,9 +4852,10 @@ body.palco-ativo {
      }
 
 
-  function veSetColAction(action) {
-      veState.colAction = (action === 'end') ? 'end' : 'split';
-      veUpdateToolbarUI();
+     function veSetColAction(action) {
+                veState.colAction = (action === 'manual' || action === 'end') ? action : 'auto';
+                veApplyPageClasses();
+                veUpdateToolbarUI();
   }
 
     function veToggleEditMode() {
@@ -4884,10 +4943,10 @@ body.palco-ativo {
       });
   }
 
-      function veApplyPageClasses() {
+        function veApplyPageClasses() {
       const pages = document.querySelectorAll('#a4-wrapper .a4-page');
       pages.forEach(p => {
-          p.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text');
+          p.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap');
       });
       if (!veState.enabled) return;
 
@@ -4902,7 +4961,8 @@ body.palco-ativo {
       else if (veState.tool === 'divider') {
           activePage.classList.add('ve-tool-gap', 've-tool-divider', veState.dividerScope === 'full' ? 've-div-scope-full' : 've-div-scope-col');
       } else if (veState.tool === 'columns') {
-          activePage.classList.add('ve-tool-gap');
+          if (veState.colAction === 'auto') activePage.classList.add('ve-tool-col-auto');
+          else activePage.classList.add('ve-tool-gap', 've-tool-col-gap');
       }
   }
 
@@ -4960,11 +5020,12 @@ body.palco-ativo {
               `<button type="button" class="ve-btn${veState.dividerScope === 'col' ? ' active' : ''}" onclick="veSetDividerScope('col')">— Na coluna atual</button>` +
               `<button type="button" class="ve-btn${veState.dividerScope === 'full' ? ' active' : ''}" onclick="veSetDividerScope('full')">━━ Página inteira</button>` +
               `<span class="ve-hint">Clique em "+ Inserir aqui" entre as linhas</span>`;
-      } else if (veState.tool === 'columns') {
+            } else if (veState.tool === 'columns') {
           subbar.innerHTML =
-              `<button type="button" class="ve-btn${veState.colAction === 'split' ? ' active' : ''}" onclick="veSetColAction('split')">|| Dividir 2 colunas</button>` +
-              `<button type="button" class="ve-btn${veState.colAction === 'end' ? ' active' : ''}" onclick="veSetColAction('end')">⇕ Encerrar / Separar bloco</button>` +
-              `<span class="ve-hint">Clique em "+ Inserir aqui" entre as linhas</span>`;
+              `<button type="button" class="ve-btn${veState.colAction === 'auto' ? ' active' : ''}" onclick="veSetColAction('auto')">|| Dividir ao meio</button>` +
+              `<button type="button" class="ve-btn${veState.colAction === 'manual' ? ' active' : ''}" onclick="veSetColAction('manual')">✂️ Ponto manual</button>` +
+              `<button type="button" class="ve-btn${veState.colAction === 'end' ? ' active' : ''}" onclick="veSetColAction('end')">⇕ Separar bloco</button>` +
+              `<span class="ve-hint">${veState.colAction === 'auto' ? 'Clique em um bloco (ou selecione o trecho) para dividir ao meio' : 'Clique em "+ Inserir aqui" entre as estrofes'}</span>`;
       } else if (veState.tool === 'eraser') {
           subbar.innerHTML =
               `<span class="ve-hint">Clique em uma linha, divisória ou quebra para apagar</span>` +
@@ -4985,6 +5046,159 @@ body.palco-ativo {
   }
 
   /* ---------- DIVISÓRIAS E COLUNAS (CLIQUES NA FOLHA) ---------- */
+    function veFindSmartSplitLine(lines, startIdx, endIdx, fmt) {
+      const colDivSet = new Set(
+          (fmt && Array.isArray(fmt.dividers) ? fmt.dividers : [])
+              .filter(d => d.scope !== 'full')
+              .map(d => d.before)
+      );
+
+      let firstVis = startIdx;
+      while (firstVis < endIdx && (lines[firstVis] || '').trim() === '') firstVis++;
+      let lastVis = endIdx - 1;
+      while (lastVis >= firstVis && (lines[lastVis] || '').trim() === '') lastVis--;
+      if (lastVis <= firstVis) return -1;
+
+      // Mantém cada linha de cifras grudada na letra abaixo dela
+      const units = [];
+      let i = firstVis;
+      while (i <= lastVis) {
+          const txt = (lines[i] || '').trim();
+          if (txt === '') { i++; continue; }
+          if (
+              isChordLineStr(lines[i]) &&
+              i + 1 <= lastVis &&
+              (lines[i + 1] || '').trim() !== '' &&
+              !isChordLineStr(lines[i + 1])
+          ) {
+              units.push({ start: i, end: i + 2, weight: 2 });
+              i += 2;
+          } else {
+              units.push({ start: i, end: i + 1, weight: 1 });
+              i += 1;
+          }
+      }
+
+      if (units.length < 2) return -1;
+
+      const totalWeight = units.reduce((acc, u) => acc + u.weight, 0);
+      let accWeight = 0;
+      let bestCut = -1;
+      let bestScore = Infinity;
+
+      for (let u = 0; u < units.length - 1; u++) {
+          accWeight += units[u].weight;
+          const nextStart = units[u + 1].start;
+          const prevEnd = units[u].end;
+          const rightWeight = totalWeight - accWeight;
+
+          let score = Math.abs(accWeight - rightWeight);
+
+          let hasBreak = (nextStart > prevEnd);
+          let breakLine = nextStart;
+          for (let k = prevEnd; k <= nextStart; k++) {
+              if (colDivSet.has(k)) {
+                  hasBreak = true;
+                  breakLine = k;
+                  break;
+              }
+          }
+          if (hasBreak) score -= 2.5;
+
+          const prevLineTxt = (lines[units[u].start] || '').trim();
+          if (prevLineTxt.startsWith('[')) score += 6;
+          if (accWeight < rightWeight) score += 0.1;
+
+          if (score < bestScore) {
+              bestScore = score;
+              bestCut = breakLine;
+          }
+      }
+
+      return bestCut;
+  }
+
+  function veHandleSectionAutoSplit(secStart, secEnd) {
+      if (!Number.isInteger(secStart) || !Number.isInteger(secEnd) || secEnd <= secStart) return;
+      veCommitFormatting((fmt, lines) => {
+          const mid = veFindSmartSplitLine(lines, secStart, secEnd, fmt);
+          if (mid <= secStart || mid >= secEnd) return;
+          fmt.splits = fmt.splits.filter(s => s <= secStart || s >= secEnd);
+          fmt.splits.push(mid);
+      });
+  }
+
+  function veApplySelectionColumns() {
+      const ranges = veGetSelectionLineRanges();
+      const target = ranges.length ? ranges : veLastSelectionRanges;
+      if (!target.length) return;
+
+      veCommitFormatting((fmt, lines) => {
+          const totalLines = lines.length;
+          let selStart = Math.min(...target.map(r => r.line));
+          const selLast = Math.max(...target.map(r => r.line));
+
+          // Inclui a linha de cifras acima da primeira linha de letra selecionada
+          if (selStart > 0 && isChordLineStr(lines[selStart - 1])) {
+              selStart--;
+          }
+          const selEnd = selLast + 1;
+
+          const cuts = new Set();
+          fmt.dividers.forEach(d => { if (d.scope === 'full' && d.before > 0 && d.before < totalLines) cuts.add(d.before); });
+          fmt.colEnds.forEach(e => { if (e > 0 && e < totalLines) cuts.add(e); });
+
+          let secStart = 0;
+          let secEnd = totalLines;
+          cuts.forEach(c => {
+              if (c <= selStart && c > secStart) secStart = c;
+              if (c >= selEnd && c < secEnd) secEnd = c;
+          });
+
+          let hasVisBefore = false;
+          for (let k = secStart; k < selStart; k++) {
+              if ((lines[k] || '').trim() !== '') { hasVisBefore = true; break; }
+          }
+          let hasVisAfter = false;
+          for (let k = selEnd; k < secEnd; k++) {
+              if ((lines[k] || '').trim() !== '') { hasVisAfter = true; break; }
+          }
+
+          const blockStart = hasVisBefore ? selStart : secStart;
+          const blockEnd = hasVisAfter ? selEnd : secEnd;
+
+          const mid = veFindSmartSplitLine(lines, blockStart, blockEnd, fmt);
+          if (mid <= blockStart || mid >= blockEnd) return;
+
+          const hasCutAt = (idx) => {
+              if (idx <= 0 || idx >= totalLines) return true;
+              if (fmt.colEnds.includes(idx)) return true;
+              return fmt.dividers.some(d => d.scope === 'full' && d.before === idx);
+          };
+
+          if (hasVisBefore && !hasCutAt(blockStart)) fmt.colEnds.push(blockStart);
+          if (hasVisAfter && !hasCutAt(blockEnd)) fmt.colEnds.push(blockEnd);
+
+          fmt.splits = fmt.splits.filter(s => s <= blockStart || s >= blockEnd);
+          fmt.splits.push(mid);
+      });
+
+      veClearDomSelection();
+      veHideFloatMenu();
+  }
+
+  function veOnColumnsBtn() {
+      if (!veState.enabled) return;
+      if (veEditSession) { veFinishLineEdit(false); renderPreview(true); }
+      veCloseHlPopover();
+      const ranges = veGetSelectionLineRanges();
+      if (ranges.length) {
+          veApplySelectionColumns();
+          return;
+      }
+      veSelectTool('columns');
+  }
+
   function veHandleGapClick(lineIdx) {
       if (!Number.isInteger(lineIdx) || lineIdx <= 0) return;
 
@@ -5000,7 +5214,7 @@ body.palco-ativo {
               }
           });
       } else if (veState.tool === 'columns') {
-          if (veState.colAction === 'split') {
+          if (veState.colAction === 'manual') {
               veCommitFormatting((fmt, lines) => {
                   const totalLines = lines.length;
                   const cuts = new Set();
@@ -5020,7 +5234,7 @@ body.palco-ativo {
                   fmt.splits = fmt.splits.filter(s => s <= secStart || s >= secEnd);
                   if (!already) fmt.splits.push(lineIdx);
               });
-          } else {
+          } else if (veState.colAction === 'end') {
               veCommitFormatting((fmt) => {
                   if (fmt.colEnds.includes(lineIdx)) {
                       fmt.colEnds = fmt.colEnds.filter(e => e !== lineIdx);
@@ -5402,6 +5616,19 @@ body.palco-ativo {
                   return;
               }
 
+              if (veState.tool === 'columns' && veState.colAction === 'auto') {
+                  const secEl = e.target.closest('.ve-sec-block.ve-can-split');
+                  if (secEl) {
+                      const curSel = window.getSelection();
+                      if (!curSel || curSel.isCollapsed) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          veHandleSectionAutoSplit(parseInt(secEl.dataset.secStart, 10), parseInt(secEl.dataset.secEnd, 10));
+                          return;
+                      }
+                  }
+              }
+
               if (veState.tool === 'eraser') {
                   const divWrap = e.target.closest('.ve-divider-wrap');
                   if (divWrap) {
@@ -5522,13 +5749,16 @@ body.palco-ativo {
                       veHideFloatMenu();
                       return;
                   }
-                  if (veState.tool === 'hl-select') {
+                                    if (veState.tool === 'hl-select') {
                       veApplyHighlightOnRanges(ranges, veState.hlColor);
                       veClearDomSelection();
                       veHideFloatMenu();
+                  } else if (veState.tool === 'columns' && veState.colAction === 'auto') {
+                      veApplySelectionColumns();
                   } else {
                       veShowFloatMenuForSelection();
                   }
+
               }, 10);
           });
       }
