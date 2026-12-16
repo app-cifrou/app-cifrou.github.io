@@ -1018,6 +1018,68 @@
       cursor: pointer;
   }
   .ve-float-swatch:hover { transform: scale(1.15); }
+  /* Camada vetorial de anotações à caneta sobre a folha A4 */
+  .ve-draw-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 45;
+      pointer-events: none;
+      overflow: visible;
+  }
+  .a4-page.ve-active.ve-tool-draw .ve-draw-layer {
+      pointer-events: auto;
+      cursor: crosshair;
+  }
+  .a4-page.ve-active.ve-tool-draw:not(.ve-pen-only) .ve-draw-layer,
+  .a4-page.ve-active.ve-tool-eraser.ve-has-drawings:not(.ve-pen-only) {
+      touch-action: none;
+  }
+  .a4-page.ve-active.ve-tool-draw.ve-pen-only .ve-draw-layer {
+      touch-action: pan-x pan-y pinch-zoom;
+  }
+  .a4-page.ve-active.ve-tool-draw .cifra-content {
+      user-select: none;
+      -webkit-user-select: none;
+  }
+  .ve-stroke {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+  }
+  .ve-stroke-ink    { stroke: #0f172a; }
+  .ve-stroke-blue   { stroke: #0284c7; }
+  .ve-stroke-red    { stroke: #dc2626; }
+  .ve-stroke-green  { stroke: #16a34a; }
+  .ve-stroke-orange { stroke: #d97706; }
+  .ve-stroke-purple { stroke: #7c3aed; }
+
+  .dark-mode .ve-stroke-ink    { stroke: #f8fafc; }
+  .dark-mode .ve-stroke-blue   { stroke: #38bdf8; }
+  .dark-mode .ve-stroke-red    { stroke: #f87171; }
+  .dark-mode .ve-stroke-green  { stroke: #4ade80; }
+  .dark-mode .ve-stroke-orange { stroke: #fbbf24; }
+  .dark-mode .ve-stroke-purple { stroke: #c084fc; }
+
+  .ve-width-dot {
+      display: inline-block;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+  }
+  .ve-icon-eraser {
+      display: block;
+      flex-shrink: 0;
+  }
+  @media print {
+      .ve-draw-layer, .ve-stroke {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+          color-adjust: exact !important;
+      }
+  }
 
   /* Oculta controles visuais na impressão e no PDF do iOS PWA */
   body.ve-exporting-pdf .ve-ui-only,
@@ -1200,7 +1262,8 @@
 
                 <button type="button" id="ve-btn-divider" class="ve-btn" onclick="veSelectTool('divider')" title="Inserir ou remover linha divisória">— Linha</button>
                 <button type="button" id="ve-btn-columns" class="ve-btn" onmousedown="event.preventDefault()" onclick="veOnColumnsBtn()" title="Dividir em 2 colunas ao meio ou escolher ponto manual">|| Colunas</button>
-                <button type="button" id="ve-btn-eraser" class="ve-btn" onclick="veSelectTool('eraser')" title="Borracha: clique para remover formatação">🧹</button>
+                                <button type="button" id="ve-btn-draw" class="ve-btn" onclick="veSelectTool('draw')" title="Escrever e anotar à mão livre na folha">🖊️ Anotar</button>
+                <button type="button" id="ve-btn-eraser" class="ve-btn" onclick="veSelectTool('eraser')" title="Borracha: passe sobre anotações ou clique em marcações para apagar"><svg class="ve-icon-eraser" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg></button>
                 <button type="button" id="ve-btn-undo" class="ve-btn" onclick="veUndo()" title="Desfazer último ajuste visual (Ctrl+Z)" disabled>↩️</button>
             </div>
         </div>
@@ -1776,7 +1839,8 @@ body.palco-ativo {
                       <div><b>✏️ Edição Visual na Folha A4:</b> <span style="opacity: 0.85;">Ative o botão <b>Editar</b> acima da pré-visualização para formatar direto na folha (os diagramas de acordes pausam enquanto você edita e voltam ao desligar).</span></div>
                       <div><b>Negrito (B) e Marca-texto:</b> <span style="opacity: 0.85;">Selecione qualquer palavra ou frase na folha para abrir o menu rápido (ou use <b>Ctrl+B / Cmd+B</b>). No celular ou tablet, ative a ferramenta desejada e toque direto na linha.</span></div>
                       <div><b>Linhas (—) e Colunas (||):</b> <span style="opacity: 0.85;">Com a ferramenta ativa, clique nas guias <b>+ Inserir aqui</b> entre as linhas para criar divisórias (na coluna ou página inteira) ou alternar entre 1 e 2 colunas. Clique no <b>✕</b> para remover.</span></div>
-                      <div><b>Borracha (🧹) e Desfazer (↩️):</b> <span style="opacity: 0.85;">Apague marcações pontuais, limpe toda a formatação da música ou desfaça os últimos ajustes. A fonte se reajusta sozinha para caber em 1 página A4 e tudo fica salvo no repertório (.json).</span></div>
+                                            <div><b>Anotar (🖊️):</b> <span style="opacity: 0.85;">Escreva e faça marcações livres direto sobre a folha com Apple Pencil, caneta ou mouse (use a opção <b>Só Caneta</b> no iPad para apoiar a mão e rolar com o dedo).</span></div>
+                      <div><b>Borracha e Desfazer (↩️):</b> <span style="opacity: 0.85;">Passe a borracha sobre anotações à caneta ou clique em marcações/divisórias para apagar, limpe tudo ou desfaça os últimos ajustes. Tudo fica salvo no repertório (.json).</span></div>
                   </div>
                   <div style="background: rgba(128,128,128,0.1); padding: 12px; border-radius: 8px; border-left: 3px solid #0284c7;">
                       <b>Colagem Inteligente (Sem Bloqueios):</b><br><span style="opacity: 0.85;">Se o botão "Puxar" for bloqueado pelo site, abra a cifra no navegador, copie TUDO e volte ao app para tocar em "Colar". A sujeira e as propagandas são removidas automaticamente, e, quando o navegador copia a página formatada, o título, o artista e o tom também são preenchidos!</span>
@@ -2107,6 +2171,7 @@ body.palco-ativo {
       let safeFileName = pName.replace(/[\\/:*?"<>|]/g, '_');
 
       if (typeof veFinishLineEdit === 'function') veFinishLineEdit(false);
+      if (typeof veSyncDrawStrokeAttrs === 'function') veSyncDrawStrokeAttrs();
       if (typeof veHideFloatMenu === 'function') veHideFloatMenu();
       if (typeof veCloseHlPopover === 'function') veCloseHlPopover();
 
@@ -2735,7 +2800,7 @@ body.palco-ativo {
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
           clonePage.classList.add('autofit-measure');
-                clonePage.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap');
+          classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap', 've-tool-draw', 've-pen-only', 've-has-drawings');
           clonePage.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
 
           clonePage.style.position = 'fixed';
@@ -2957,11 +3022,13 @@ body.palco-ativo {
                   </div>
                 </div>
                 
-                <div class="doc-body">
+                         <div class="doc-body">
                     <div class="cifra-content">${introHtml}${bodyHtml}</div>
                 </div>
             </div>
+            ${typeof veRenderDrawingsLayerHtml === 'function' ? veRenderDrawingsLayerHtml(song.formatting) : ''}
             <div class="doc-footer">Copyright &copy; 2026 Cifrou. Todos os direitos reservados.</div>`;
+
           wrapper.appendChild(page);
       });
 
@@ -3570,7 +3637,7 @@ body.palco-ativo {
       if (!paginasA4[index]) return null;
       const paginaClonada = paginasA4[index].cloneNode(true);
       paginaClonada.classList.remove('hidden-preview');
-      paginaClonada.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap');
+      paginaClonada.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap', 've-tool-draw', 've-pen-only', 've-has-drawings');
       paginaClonada.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
       paginaClonada.style.zoom = '';
       paginaClonada.style.transform = `scale(${escala})`;
@@ -4159,26 +4226,47 @@ body.palco-ativo {
       { id: 'gray',   name: 'Cinza',    hex: '#94a3b8' }
   ];
 
+ const VE_DRAW_COLORS = [
+      { id: 'ink',    name: 'Tinta (Preto/Branco)', light: '#0f172a', dark: '#f8fafc' },
+      { id: 'blue',   name: 'Azul',                 light: '#0284c7', dark: '#38bdf8' },
+      { id: 'red',    name: 'Vermelho',             light: '#dc2626', dark: '#f87171' },
+      { id: 'green',  name: 'Verde',                light: '#16a34a', dark: '#4ade80' },
+      { id: 'orange', name: 'Laranja',              light: '#d97706', dark: '#fbbf24' },
+      { id: 'purple', name: 'Roxo',                 light: '#7c3aed', dark: '#c084fc' }
+  ];
+
+  const VE_DRAW_WIDTHS = [
+      { val: 2,   label: 'Fina',   dot: 5 },
+      { val: 3.5, label: 'Média',  dot: 8 },
+      { val: 6,   label: 'Grossa', dot: 11 }
+  ];
+
   const veState = {
       enabled: false,
-      tool: 'select',          // 'select' | 'bold' | 'hl-select' | 'hl-brush' | 'divider' | 'columns' | 'eraser'
+      tool: 'select',          // 'select' | 'text' | 'bold' | 'hl-select' | 'hl-brush' | 'divider' | 'columns' | 'draw' | 'eraser'
       hlColor: 'yellow',
       hlMode: 'select',        // 'select' | 'brush'
-       dividerScope: 'full',    // 'col' | 'full'
-               colAction: 'auto'        // 'auto' | 'manual' | 'end'
+      dividerScope: 'full',    // 'col' | 'full'
+      colAction: 'auto',       // 'auto' | 'manual' | 'end'
+      drawColor: 'ink',
+      drawWidth: 3.5,
+      penOnly: false
   };
 
   let veUndoStack = [];
   let veLastSelectionRanges = [];
   let veBrushStroke = null;
   let veInitialized = false;
-     let veActiveEditLine = -1;
-     let veEditSession = null;
-
+  let veActiveEditLine = -1;
+  let veEditSession = null;
+  let veDrawStroke = null;
+  let veEraseSession = null;
+  let veEraseSuppressClickUntil = 0;
 
   function veCreateEmptyFormatting() {
-      return { bold: {}, highlights: {}, dividers: [], splits: [], colEnds: [] };
+      return { bold: {}, highlights: {}, dividers: [], splits: [], colEnds: [], drawings: [] };
   }
+
 
   function veCloneFormatting(fmt) {
       return JSON.parse(JSON.stringify(veNormalizeFormatting(fmt)));
@@ -4269,6 +4357,20 @@ body.palco-ativo {
               if (Number.isInteger(v) && v > 0 && v < totalLines) e.add(v);
           });
           base.colEnds = Array.from(e).sort((a, b) => a - b);
+      }
+
+      if (Array.isArray(fmt.drawings)) {
+          const validColors = new Set(VE_DRAW_COLORS.map(c => c.id));
+          base.drawings = fmt.drawings
+              .filter(s => s && Array.isArray(s.points) && s.points.length > 0)
+              .map(s => ({
+                  color: validColors.has(s.color) ? s.color : 'ink',
+                  width: (typeof s.width === 'number' && s.width > 0 && s.width <= 20) ? s.width : 3.5,
+                  points: s.points
+                      .filter(p => Array.isArray(p) && p.length >= 2 && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+                      .map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10])
+              }))
+              .filter(s => s.points.length > 0);
       }
 
       return base;
@@ -4444,6 +4546,10 @@ body.palco-ativo {
           const ne = mapBoundaryIndex(e);
           if (ne > 0 && ne < newLen) next.colEnds.push(ne);
       });
+
+      if (Array.isArray(fmt.drawings)) {
+          next.drawings = JSON.parse(JSON.stringify(fmt.drawings));
+      }
 
       return veNormalizeFormatting(next, newLen);
   }
@@ -4752,7 +4858,7 @@ body.palco-ativo {
 
   function veShowFloatMenuForSelection() {
       if (!veState.enabled) { veHideFloatMenu(); return; }
-             if (veState.tool === 'hl-brush' || veState.tool === 'divider' || veState.tool === 'text' || (veState.tool === 'columns' && veState.colAction !== 'auto')) {
+                   if (veState.tool === 'hl-brush' || veState.tool === 'divider' || veState.tool === 'text' || veState.tool === 'draw' || veState.tool === 'eraser' || (veState.tool === 'columns' && veState.colAction !== 'auto')) {
 
           veHideFloatMenu();
           return;
@@ -4950,10 +5056,10 @@ body.palco-ativo {
       veUpdateToolbarUI();
   }
 
-  async function veClearAllFormatting() {
+    async function veClearAllFormatting() {
       const song = veGetCurrentSong();
       if (!song) return;
-      const ok = await customConfirm('Remover todo o negrito, marca-texto, linhas divisórias e colunas desta música?');
+      const ok = await customConfirm('Remover todo o negrito, marca-texto, linhas divisórias, colunas e anotações à caneta desta música?');
       if (!ok) return;
       veCommitFormatting((fmt) => {
           fmt.bold = {};
@@ -4961,13 +5067,14 @@ body.palco-ativo {
           fmt.dividers = [];
           fmt.splits = [];
           fmt.colEnds = [];
+          fmt.drawings = [];
       });
   }
 
-        function veApplyPageClasses() {
+  function veApplyPageClasses() {
       const pages = document.querySelectorAll('#a4-wrapper .a4-page');
       pages.forEach(p => {
-          p.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap');
+          p.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap', 've-tool-draw', 've-pen-only', 've-has-drawings');
       });
       if (!veState.enabled) return;
 
@@ -4975,10 +5082,19 @@ body.palco-ativo {
       if (!activePage) return;
       activePage.classList.add('ve-active');
 
+      const song = veGetCurrentSong();
+      const hasDrawings = !!(song && song.formatting && Array.isArray(song.formatting.drawings) && song.formatting.drawings.length > 0);
+      if (hasDrawings) activePage.classList.add('ve-has-drawings');
+
       if (veState.tool === 'bold') activePage.classList.add('ve-tool-line');
       else if (veState.tool === 'hl-brush') activePage.classList.add('ve-tool-paint');
-      else if (veState.tool === 'eraser') activePage.classList.add('ve-tool-eraser');
-      else if (veState.tool === 'text') activePage.classList.add('ve-tool-text');
+      else if (veState.tool === 'eraser') {
+          activePage.classList.add('ve-tool-eraser');
+          if (veState.penOnly) activePage.classList.add('ve-pen-only');
+      } else if (veState.tool === 'draw') {
+          activePage.classList.add('ve-tool-draw');
+          if (veState.penOnly) activePage.classList.add('ve-pen-only');
+      } else if (veState.tool === 'text') activePage.classList.add('ve-tool-text');
       else if (veState.tool === 'divider') {
           activePage.classList.add('ve-tool-gap', 've-tool-divider', veState.dividerScope === 'full' ? 've-div-scope-full' : 've-div-scope-col');
       } else if (veState.tool === 'columns') {
@@ -5011,8 +5127,9 @@ body.palco-ativo {
       setAct('ve-btn-hl', hlActive);
       setAct('ve-btn-hl-caret', hlActive);
       setAct('ve-btn-divider', veState.tool === 'divider');
-      setAct('ve-btn-columns', veState.tool === 'columns');
-      setAct('ve-btn-eraser', veState.tool === 'eraser');
+          setAct('ve-btn-columns', veState.tool === 'columns');
+               setAct('ve-btn-draw', veState.tool === 'draw');
+               setAct('ve-btn-eraser', veState.tool === 'eraser');
       setAct('ve-hl-mode-select', veState.hlMode === 'select');
       setAct('ve-hl-mode-brush', veState.hlMode === 'brush');
 
@@ -5047,9 +5164,23 @@ body.palco-ativo {
               `<button type="button" class="ve-btn${veState.colAction === 'manual' ? ' active' : ''}" onclick="veSetColAction('manual')">✂️ Ponto manual</button>` +
               `<button type="button" class="ve-btn${veState.colAction === 'end' ? ' active' : ''}" onclick="veSetColAction('end')">⇕ Separar bloco</button>` +
               `<span class="ve-hint">${veState.colAction === 'auto' ? 'Clique em um bloco (ou selecione o trecho) para dividir ao meio' : 'Clique em "+ Inserir aqui" entre as estrofes'}</span>`;
-      } else if (veState.tool === 'eraser') {
+            } else if (veState.tool === 'draw') {
+          const swatchesHtml = VE_DRAW_COLORS.map(c =>
+              `<button type="button" class="ve-swatch${veState.drawColor === c.id ? ' selected' : ''}" title="${c.name}" style="background:${c.light};" onmousedown="event.preventDefault()" onclick="veSetDrawColor('${c.id}')"></button>`
+          ).join('');
+          const widthsHtml = VE_DRAW_WIDTHS.map(w =>
+              `<button type="button" class="ve-btn${veState.drawWidth === w.val ? ' active' : ''}" title="Espessura ${w.label}" onmousedown="event.preventDefault()" onclick="veSetDrawWidth(${w.val})"><span class="ve-width-dot" style="width:${w.dot}px;height:${w.dot}px;"></span></button>`
+          ).join('');
           subbar.innerHTML =
-              `<span class="ve-hint">Clique em uma linha, divisória ou quebra para apagar</span>` +
+              `<div style="display:inline-flex;align-items:center;gap:5px;">${swatchesHtml}</div>` +
+              `<div style="display:inline-flex;align-items:center;gap:4px;">${widthsHtml}</div>` +
+              `<button type="button" class="ve-btn${veState.penOnly ? ' active' : ''}" onclick="veTogglePenOnly()" title="Quando ligado, apenas a caneta/Apple Pencil escreve e o dedo rola a página">✏️ Só Caneta: ${veState.penOnly ? 'ON' : 'OFF'}</button>`;
+      } else if (veState.tool === 'eraser') {
+          const curSong = veGetCurrentSong();
+          const hasDraw = !!(curSong && curSong.formatting && Array.isArray(curSong.formatting.drawings) && curSong.formatting.drawings.length > 0);
+          subbar.innerHTML =
+              `<span class="ve-hint">Passe sobre anotações à caneta ou clique em marcações/divisórias para apagar</span>` +
+              (hasDraw ? `<button type="button" class="ve-btn" onclick="veClearDrawingsOnly()">Apagar anotações</button>` : '') +
               `<button type="button" class="ve-btn" style="color:#dc2626; border-color:#fca5a5;" onclick="veClearAllFormatting()">🗑️ Limpar tudo</button>`;
       } else if (veState.tool === 'bold') {
           subbar.innerHTML = `<span class="ve-hint">Negrito ativo: toque direto na linha para aplicar/remover (ou selecione texto e aperte Ctrl+B)</span>`;
@@ -5637,6 +5768,332 @@ body.palco-ativo {
       try { input.setSelectionRange(finalPos, finalPos); } catch (err) {}
   }
 
+  /* ---------- ANOTAÇÕES À CANETA (SVG) E BORRACHA POR ARRASTO ---------- */
+  function veIsTabletDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPad/i.test(ua) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+          (/Android/i.test(ua) && !/Mobile/i.test(ua));
+  }
+
+  function veGetDrawColorHex(colorId, dark = false) {
+      const obj = VE_DRAW_COLORS.find(c => c.id === colorId) || VE_DRAW_COLORS[0];
+      return dark ? obj.dark : obj.light;
+  }
+
+  function veStrokeToPathD(points) {
+      if (!Array.isArray(points) || points.length === 0) return '';
+      if (points.length === 1) {
+          const x = points[0][0], y = points[0][1];
+          return `M ${x} ${y} L ${(x + 0.1).toFixed(1)} ${y}`;
+      }
+      if (points.length === 2) {
+          return `M ${points[0][0]} ${points[0][1]} L ${points[1][0]} ${points[1][1]}`;
+      }
+      let d = `M ${points[0][0]} ${points[0][1]}`;
+      for (let i = 1; i < points.length - 1; i++) {
+          const mx = ((points[i][0] + points[i + 1][0]) / 2).toFixed(1);
+          const my = ((points[i][1] + points[i + 1][1]) / 2).toFixed(1);
+          d += ` Q ${points[i][0]} ${points[i][1]} ${mx} ${my}`;
+      }
+      const last = points[points.length - 1];
+      d += ` L ${last[0]} ${last[1]}`;
+      return d;
+  }
+
+  function veRenderDrawingsPathsHtml(fmt) {
+      const list = (fmt && Array.isArray(fmt.drawings)) ? fmt.drawings : [];
+      return list.map((s, idx) => {
+          const d = veStrokeToPathD(s.points);
+          if (!d) return '';
+          const col = s.color || 'ink';
+          const w = s.width || 3.5;
+          const hex = veGetDrawColorHex(col, isDarkMode);
+          return `<path class="ve-stroke ve-stroke-${col}" data-stroke-idx="${idx}" d="${d}" fill="none" stroke="${hex}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" />`;
+      }).join('');
+  }
+
+  function veRenderDrawingsLayerHtml(fmt) {
+      return `<svg class="ve-draw-layer" viewBox="0 0 ${A4_WIDTH_PX} ${A4_HEIGHT_PX}" preserveAspectRatio="none">${veRenderDrawingsPathsHtml(fmt)}</svg>`;
+  }
+
+  function veSyncDrawStrokeAttrs() {
+      document.querySelectorAll('#a4-wrapper .ve-draw-layer .ve-stroke').forEach(pathEl => {
+          const cls = Array.from(pathEl.classList).find(c => c.startsWith('ve-stroke-') && c !== 've-stroke');
+          const colorId = cls ? cls.replace('ve-stroke-', '') : 'ink';
+          pathEl.setAttribute('stroke', veGetDrawColorHex(colorId, isDarkMode));
+      });
+  }
+
+  function veSetDrawColor(colorId) {
+      if (!VE_DRAW_COLORS.some(c => c.id === colorId)) return;
+      veState.drawColor = colorId;
+      safeStorageSet('jrCifras_veDrawColor', colorId);
+      veUpdateToolbarUI();
+  }
+
+  function veSetDrawWidth(widthVal) {
+      veState.drawWidth = Number(widthVal) || 3.5;
+      safeStorageSet('jrCifras_veDrawWidth', String(veState.drawWidth));
+      veUpdateToolbarUI();
+  }
+
+  function veTogglePenOnly() {
+      veState.penOnly = !veState.penOnly;
+      safeStorageSet('jrCifras_vePenOnly', veState.penOnly ? '1' : '0');
+      veApplyPageClasses();
+      veUpdateToolbarUI();
+  }
+
+  async function veClearDrawingsOnly() {
+      const song = veGetCurrentSong();
+      if (!song || !song.formatting || !song.formatting.drawings || !song.formatting.drawings.length) return;
+      const ok = await customConfirm('Apagar todas as anotações à caneta desta música? (Negritos, marca-textos, linhas e colunas serão mantidos.)');
+      if (!ok) return;
+      veCommitFormatting((fmt) => {
+          fmt.drawings = [];
+      });
+  }
+
+  function veEventToSvgPoint(page, clientX, clientY) {
+      if (!page) return null;
+      const rect = page.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+      const rawX = ((clientX - rect.left) / rect.width) * A4_WIDTH_PX;
+      const rawY = ((clientY - rect.top) / rect.height) * A4_HEIGHT_PX;
+      const x = Math.max(0, Math.min(A4_WIDTH_PX, Math.round(rawX * 10) / 10));
+      const y = Math.max(0, Math.min(A4_HEIGHT_PX, Math.round(rawY * 10) / 10));
+      return [x, y];
+  }
+
+  function veDistToSegment(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function veStrokeHitTest(stroke, px, py) {
+      if (!stroke || !Array.isArray(stroke.points) || !stroke.points.length) return false;
+      const tol = Math.max(12, (stroke.width || 3.5) * 1.9);
+      const pts = stroke.points;
+      if (pts.length === 1) {
+          return Math.hypot(px - pts[0][0], py - pts[0][1]) <= tol;
+      }
+      for (let i = 0; i < pts.length - 1; i++) {
+          if (veDistToSegment(px, py, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) <= tol) {
+              return true;
+          }
+      }
+      return false;
+  }
+
+  function veFindStrokeIndexAtPoint(drawings, px, py) {
+      if (!Array.isArray(drawings)) return -1;
+      for (let i = drawings.length - 1; i >= 0; i--) {
+          if (veStrokeHitTest(drawings[i], px, py)) return i;
+      }
+      return -1;
+  }
+
+  function veEraseSingleTapStroke(e) {
+      const page = veGetActivePage();
+      const song = veGetCurrentSong();
+      if (!page || !song || !song.formatting || !Array.isArray(song.formatting.drawings) || !song.formatting.drawings.length) {
+          return false;
+      }
+      const pt = veEventToSvgPoint(page, e.clientX, e.clientY);
+      if (!pt) return false;
+      const hitIdx = veFindStrokeIndexAtPoint(song.formatting.drawings, pt[0], pt[1]);
+      if (hitIdx === -1) return false;
+      veCommitFormatting((fmt) => {
+          fmt.drawings.splice(hitIdx, 1);
+      });
+      return true;
+  }
+
+  function veEraseAlongSegment(session, x2, y2) {
+      const drawings = session.song.formatting.drawings || [];
+      if (!drawings.length) return;
+      const x1 = (session.lastX !== null) ? session.lastX : x2;
+      const y1 = (session.lastY !== null) ? session.lastY : y2;
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(1, Math.ceil(dist / 8));
+
+      for (let s = 1; s <= steps; s++) {
+          const sx = x1 + ((x2 - x1) * s) / steps;
+          const sy = y1 + ((y2 - y1) * s) / steps;
+          for (let i = 0; i < drawings.length; i++) {
+              if (session.erasedIndices.has(i)) continue;
+              if (veStrokeHitTest(drawings[i], sx, sy)) {
+                  session.erasedIndices.add(i);
+                  session.changed = true;
+                  const pathEl = session.svg ? session.svg.querySelector(`path[data-stroke-idx="${i}"]`) : null;
+                  if (pathEl) pathEl.remove();
+              }
+          }
+      }
+      session.lastX = x2;
+      session.lastY = y2;
+  }
+
+  function veBindDrawAndEraseEvents(wrapper) {
+      if (!wrapper) return;
+
+      // Bloqueia rolagem do iPad apenas quando a ponta da Apple Pencil toca a folha
+      const onStylusTouch = (e) => {
+          if (!veState.enabled) return;
+          if (veState.tool !== 'draw' && veState.tool !== 'eraser') return;
+          if (!e.touches || !e.touches.length) return;
+          const t = e.touches[0];
+          if (t && t.touchType === 'stylus') {
+              if (veState.tool === 'draw' || (veState.tool === 'eraser' && e.target.closest('.a4-page.ve-has-drawings'))) {
+                  e.preventDefault();
+              }
+          }
+      };
+      wrapper.addEventListener('touchstart', onStylusTouch, { passive: false });
+      wrapper.addEventListener('touchmove', onStylusTouch, { passive: false });
+
+      wrapper.addEventListener('pointerdown', (e) => {
+          if (!veState.enabled) return;
+          if (e.button && e.button !== 0) return;
+          if (e.target.closest('[data-ve-action]')) return;
+
+          const page = veGetActivePage();
+          if (!page || !page.contains(e.target)) return;
+          const song = veGetCurrentSong();
+          if (!song) return;
+
+          // MODO ANOTAR (CANETA)
+          if (veState.tool === 'draw') {
+              if (veState.penOnly && e.pointerType === 'touch') return;
+              const svg = page.querySelector('.ve-draw-layer');
+              if (!svg) return;
+              const pt = veEventToSvgPoint(page, e.clientX, e.clientY);
+              if (!pt) return;
+
+              e.preventDefault();
+              try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+
+              const stroke = {
+                  color: veState.drawColor,
+                  width: veState.drawWidth,
+                  points: [pt]
+              };
+              const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              pathEl.setAttribute('class', `ve-stroke ve-stroke-${stroke.color}`);
+              pathEl.setAttribute('fill', 'none');
+              pathEl.setAttribute('stroke', veGetDrawColorHex(stroke.color, isDarkMode));
+              pathEl.setAttribute('stroke-width', String(stroke.width));
+              pathEl.setAttribute('stroke-linecap', 'round');
+              pathEl.setAttribute('stroke-linejoin', 'round');
+              pathEl.setAttribute('d', veStrokeToPathD(stroke.points));
+              svg.appendChild(pathEl);
+
+              veDrawStroke = {
+                  song,
+                  page,
+                  svg,
+                  pathEl,
+                  pointerId: e.pointerId,
+                  before: veCloneFormatting(song.formatting),
+                  stroke
+              };
+              return;
+          }
+
+          // MODO BORRACHA POR ARRASTO SOBRE OS TRAÇOS
+          if (veState.tool === 'eraser') {
+              if (!song.formatting || !Array.isArray(song.formatting.drawings) || !song.formatting.drawings.length) return;
+              if (veState.penOnly && e.pointerType === 'touch') return;
+              const svg = page.querySelector('.ve-draw-layer');
+              const pt = veEventToSvgPoint(page, e.clientX, e.clientY);
+              if (!svg || !pt) return;
+
+              veEraseSession = {
+                  song,
+                  page,
+                  svg,
+                  pointerId: e.pointerId,
+                  before: veCloneFormatting(song.formatting),
+                  erasedIndices: new Set(),
+                  changed: false,
+                  lastX: pt[0],
+                  lastY: pt[1]
+              };
+              veEraseAlongSegment(veEraseSession, pt[0], pt[1]);
+              if (veEraseSession.changed) e.preventDefault();
+          }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+          if (veDrawStroke && e.pointerId === veDrawStroke.pointerId) {
+              e.preventDefault();
+              const rawList = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
+              const list = (rawList && rawList.length) ? rawList : [e];
+              const pts = veDrawStroke.stroke.points;
+              let added = false;
+
+              for (const ev of list) {
+                  const pt = veEventToSvgPoint(veDrawStroke.page, ev.clientX, ev.clientY);
+                  if (!pt) continue;
+                  const prev = pts[pts.length - 1];
+                  if (!prev || Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) >= 1.8) {
+                      pts.push(pt);
+                      added = true;
+                  }
+              }
+              if (added) {
+                  veDrawStroke.pathEl.setAttribute('d', veStrokeToPathD(pts));
+              }
+              return;
+          }
+
+          if (veEraseSession && e.pointerId === veEraseSession.pointerId) {
+              const pt = veEventToSvgPoint(veEraseSession.page, e.clientX, e.clientY);
+              if (!pt) return;
+              veEraseAlongSegment(veEraseSession, pt[0], pt[1]);
+          }
+      }, { passive: false });
+
+      const finishDrawOrErase = (e) => {
+          if (veDrawStroke && (!e || e.pointerId === veDrawStroke.pointerId)) {
+              const st = veDrawStroke;
+              veDrawStroke = null;
+              if (!Array.isArray(st.song.formatting.drawings)) st.song.formatting.drawings = [];
+              const newIdx = st.song.formatting.drawings.length;
+              st.song.formatting.drawings.push(st.stroke);
+              st.pathEl.setAttribute('data-stroke-idx', String(newIdx));
+              vePushUndo({ content: st.song.content || '', formatting: st.before });
+              autoSaveToMemory(true);
+              veApplyPageClasses();
+              veUpdateToolbarUI();
+          }
+
+          if (veEraseSession && (!e || e.pointerId === veEraseSession.pointerId)) {
+              const st = veEraseSession;
+              veEraseSession = null;
+              if (st.changed) {
+                  st.song.formatting.drawings = (st.song.formatting.drawings || [])
+                      .filter((_, idx) => !st.erasedIndices.has(idx));
+                  if (st.svg) st.svg.innerHTML = veRenderDrawingsPathsHtml(st.song.formatting);
+                  vePushUndo({ content: st.song.content || '', formatting: st.before });
+                  veEraseSuppressClickUntil = Date.now() + 350;
+                  autoSaveToMemory(true);
+                  veApplyPageClasses();
+                  veUpdateToolbarUI();
+              }
+          }
+      };
+
+      window.addEventListener('pointerup', finishDrawOrErase);
+      window.addEventListener('pointercancel', finishDrawOrErase);
+  }
+
   /* ---------- INICIALIZAÇÃO E EVENTOS ---------- */
   function veInit() {
       if (veInitialized) return;
@@ -5647,6 +6104,16 @@ body.palco-ativo {
 
       const savedMode = safeStorageGet('jrCifras_veHlMode');
       if (savedMode === 'brush' || savedMode === 'select') veState.hlMode = savedMode;
+
+      const savedDrawColor = safeStorageGet('jrCifras_veDrawColor');
+      if (savedDrawColor && VE_DRAW_COLORS.some(c => c.id === savedDrawColor)) veState.drawColor = savedDrawColor;
+
+      const savedDrawWidth = parseFloat(safeStorageGet('jrCifras_veDrawWidth'));
+      if (Number.isFinite(savedDrawWidth) && savedDrawWidth > 0) veState.drawWidth = savedDrawWidth;
+
+      const savedPenOnly = safeStorageGet('jrCifras_vePenOnly');
+      if (savedPenOnly === '1' || savedPenOnly === '0') veState.penOnly = (savedPenOnly === '1');
+      else veState.penOnly = veIsTabletDevice();
 
       // Popula swatches no popover e no menu flutuante
       const popColors = document.getElementById('ve-popover-colors');
@@ -5663,11 +6130,14 @@ body.palco-ativo {
           ).join('');
       }
 
-      const wrapper = document.getElementById('a4-wrapper');
+            const wrapper = document.getElementById('a4-wrapper');
       if (wrapper) {
+          veBindDrawAndEraseEvents(wrapper);
+
           // Cliques na folha A4 (controles, guias, linhas)
           wrapper.addEventListener('click', (e) => {
               if (!veState.enabled) return;
+              if (Date.now() < veEraseSuppressClickUntil) return;
 
               const ctrlBtn = e.target.closest('[data-ve-action]');
               if (ctrlBtn) {
@@ -5698,7 +6168,8 @@ body.palco-ativo {
                   }
               }
 
-              if (veState.tool === 'eraser') {
+                            if (veState.tool === 'eraser') {
+                  if (veEraseSingleTapStroke(e)) return;
                   const divWrap = e.target.closest('.ve-divider-wrap');
                   if (divWrap) {
                       e.preventDefault();
