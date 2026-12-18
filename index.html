@@ -2800,9 +2800,8 @@ body.palco-ativo {
           const clonePage = page.cloneNode(true);
           clonePage.classList.remove('hidden-preview');
           clonePage.classList.add('autofit-measure');
-          classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap', 've-tool-draw', 've-pen-only', 've-has-drawings');
+                clonePage.classList.remove('ve-active', 've-tool-line', 've-tool-paint', 've-tool-eraser', 've-tool-gap', 've-tool-divider', 've-div-scope-col', 've-div-scope-full', 've-tool-text', 've-tool-col-auto', 've-tool-col-gap', 've-tool-draw', 've-pen-only', 've-has-drawings');
           clonePage.querySelectorAll('.ve-ui-only').forEach(el => el.remove());
-
           clonePage.style.position = 'fixed';
           clonePage.style.top = '0';
           clonePage.style.left = '-9999px';
