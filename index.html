@@ -652,6 +652,25 @@
   /* Linhas, Intro e estrutura limpa da folha */
   .ve-intro { margin-bottom: 1.22em; }
   .ve-intro.ve-intro-tight { margin-bottom: 0.25em; }
+  .ve-guidance-wrap { margin-bottom: 0.55em; }
+  .ve-guidance-wrap.ve-guidance-no-intro { margin-bottom: 1.22em; }
+  .ve-guidance-wrap.ve-guidance-tight { margin-bottom: 0.25em; }
+  .ve-guidance-row {
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+      white-space: pre;
+  }
+  .ve-guidance-prefix {
+      flex-shrink: 0;
+      white-space: pre;
+      user-select: none;
+      -webkit-user-select: none;
+  }
+  .ve-guidance-line {
+      flex: 1 0 auto;
+      min-width: 0;
+  }
   .ve-line {
       min-height: 1.22em;
       white-space: pre;
@@ -1207,6 +1226,10 @@
           <label>Capotraste</label>
           <input type="number" id="i-capo" min="0" max="12" placeholder="Ex: 3" oninput="saveCurrentSong()">
         </div>
+      </div>
+      <div class="form-group">
+        <label>Orientação (Aparece antes da Intro)</label>
+        <textarea id="i-guidance" placeholder="Ex: Somente teclado..." oninput="saveCurrentSong()" style="height: 55px; font-family: 'Roboto Mono', monospace; resize: vertical;"></textarea>
       </div>
 
       <div class="form-group">
@@ -2992,6 +3015,9 @@ body.palco-ativo {
           const introHtml = introBlockHtml
               ? `<div class="ve-intro${startsWithDivider ? ' ve-intro-tight' : ''}">${introBlockHtml}</div>`
               : '';
+                const guidanceHtml = typeof veRenderGuidanceBlockHtml === 'function'
+              ? veRenderGuidanceBlockHtml(song.guidance, song.formatting, !!introHtml, startsWithDivider, idx === currentIndex)
+              : '';
           
           page.innerHTML = `
             <div class="a4-content-area">
@@ -3022,7 +3048,7 @@ body.palco-ativo {
                 </div>
                 
                          <div class="doc-body">
-                    <div class="cifra-content">${introHtml}${bodyHtml}</div>
+                                  <div class="cifra-content">${guidanceHtml}${introHtml}${bodyHtml}</div>
                 </div>
             </div>
             ${typeof veRenderDrawingsLayerHtml === 'function' ? veRenderDrawingsLayerHtml(song.formatting) : ''}
@@ -3051,6 +3077,7 @@ body.palco-ativo {
       document.getElementById('i-artist').value = song.artist || '';
       document.getElementById('i-tone').value = song.tone || '';
       document.getElementById('i-capo').value = song.capo || '';
+         if (document.getElementById('i-guidance')) document.getElementById('i-guidance').value = song.guidance || '';
       document.getElementById('i-intro').value = song.intro || '';
       document.getElementById('i-cifra').value = song.cifra || '';
       document.getElementById('i-video').value = song.video || ''; 
@@ -3068,15 +3095,21 @@ body.palco-ativo {
       renderPreview();
   }
 
-  function saveCurrentSong() {
+    function saveCurrentSong() {
       if (songs.length === 0) return;
       const prevSong = songs[currentIndex] || {};
       const oldContent = prevSong.content || '';
       const newContent = document.getElementById('i-content').value.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
-      let fmt = veNormalizeFormatting(prevSong.formatting, oldContent.split('\n').length);
+      const oldGuidance = prevSong.guidance || '';
+      const guidanceEl = document.getElementById('i-guidance');
+      const newGuidance = (guidanceEl ? guidanceEl.value : '').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+      let fmt = veNormalizeFormatting(prevSong.formatting, oldContent.split('\n').length, oldGuidance.split('\n').length);
 
       if (oldContent !== newContent) {
           fmt = veSyncFormattingOnContentChange(oldContent, newContent, fmt);
+      }
+      if (oldGuidance !== newGuidance) {
+          fmt = veSyncGuidanceFormattingOnChange(oldGuidance, newGuidance, fmt);
       }
 
       songs[currentIndex] = {
@@ -3084,6 +3117,7 @@ body.palco-ativo {
           artist: document.getElementById('i-artist').value,
           tone: document.getElementById('i-tone').value, 
           capo: document.getElementById('i-capo').value,
+          guidance: newGuidance,
           intro: document.getElementById('i-intro').value, 
           cifra: document.getElementById('i-cifra').value,
           video: document.getElementById('i-video').value, 
@@ -3232,6 +3266,7 @@ body.palco-ativo {
       if (tomFinal !== null) campo('i-tone').value = tomFinal;
       const capoFinal = capoStr !== null ? capoStr : (web ? '' : null);
       if (capoFinal !== null) campo('i-capo').value = capoFinal;
+              if (web && campo('i-guidance')) campo('i-guidance').value = '';
       if (web || introHasChords) campo('i-intro').value = introChords.join('\n').trim();
 
       songs[currentIndex].transposeSteps = 0;
@@ -4266,6 +4301,19 @@ body.palco-ativo {
       return { bold: {}, highlights: {}, dividers: [], splits: [], colEnds: [], drawings: [] };
   }
 
+  function veParseLineKey(raw) {
+      if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0) return raw;
+      if (typeof raw === 'string') {
+          if (/^g\d+$/.test(raw)) return raw;
+          if (/^\d+$/.test(raw)) return parseInt(raw, 10);
+      }
+      return null;
+  }
+
+  function veIsGuidanceKey(key) {
+      return typeof key === 'string' && /^g\d+$/.test(key);
+  }
+
 
   function veCloneFormatting(fmt) {
       return JSON.parse(JSON.stringify(veNormalizeFormatting(fmt)));
@@ -4302,41 +4350,48 @@ body.palco-ativo {
       return out;
   }
 
-  function veNormalizeFormatting(fmt, totalLines = Infinity) {
+    function veNormalizeFormatting(fmt, totalLines = Infinity, totalGuidanceLines = Infinity) {
       const base = veCreateEmptyFormatting();
       if (!fmt || typeof fmt !== 'object') return base;
 
       if (fmt.bold && typeof fmt.bold === 'object') {
           Object.keys(fmt.bold).forEach(k => {
-              const idx = parseInt(k, 10);
-              if (Number.isInteger(idx) && idx >= 0 && idx < totalLines) {
+              const key = veParseLineKey(k);
+              if (key === null) return;
+              const valid = veIsGuidanceKey(key)
+                  ? parseInt(key.slice(1), 10) < totalGuidanceLines
+                  : key < totalLines;
+              if (valid) {
                   const m = veMergeIntervals(fmt.bold[k]);
-                  if (m.length > 0) base.bold[idx] = m;
+                  if (m.length > 0) base.bold[key] = m;
               }
           });
       }
 
       if (fmt.highlights && typeof fmt.highlights === 'object') {
           Object.keys(fmt.highlights).forEach(k => {
-              const idx = parseInt(k, 10);
-              if (Number.isInteger(idx) && idx >= 0 && idx < totalLines && Array.isArray(fmt.highlights[k])) {
+              const key = veParseLineKey(k);
+              if (key === null || !Array.isArray(fmt.highlights[k])) return;
+              const valid = veIsGuidanceKey(key)
+                  ? parseInt(key.slice(1), 10) < totalGuidanceLines
+                  : key < totalLines;
+              if (valid) {
                   const cleaned = fmt.highlights[k]
                       .filter(h => h && typeof h.start === 'number' && typeof h.end === 'number' && h.end > h.start && h.color)
                       .map(h => ({ start: Math.max(0, h.start), end: h.end, color: h.color }))
                       .sort((a, b) => a.start - b.start);
-                  if (cleaned.length > 0) base.highlights[idx] = cleaned;
+                  if (cleaned.length > 0) base.highlights[key] = cleaned;
               }
           });
       }
 
       if (Array.isArray(fmt.dividers)) {
           const map = new Map();
-                    fmt.dividers.forEach(d => {
-                                       if (d && Number.isInteger(d.before) && d.before >= 0 && d.before <= totalLines) {
-                                          map.set(d.before, d.scope === 'full' ? 'full' : 'col');
+          fmt.dividers.forEach(d => {
+              if (d && Number.isInteger(d.before) && d.before >= 0 && d.before <= totalLines) {
+                  map.set(d.before, d.scope === 'full' ? 'full' : 'col');
               }
-                         });
-
+          });
           base.dividers = Array.from(map.entries())
               .sort((a, b) => a[0] - b[0])
               .map(([before, scope]) => ({ before, scope }));
@@ -4514,7 +4569,11 @@ body.palco-ativo {
 
       const next = veCreateEmptyFormatting();
 
-      Object.keys(fmt.bold || {}).forEach(k => {
+            Object.keys(fmt.bold || {}).forEach(k => {
+          if (veIsGuidanceKey(k)) {
+              next.bold[k] = JSON.parse(JSON.stringify(fmt.bold[k]));
+              return;
+          }
           const oldIdx = parseInt(k, 10);
           const newIdx = mapLineIndex(oldIdx);
           if (newIdx >= 0 && newIdx < newLen) {
@@ -4524,6 +4583,10 @@ body.palco-ativo {
       });
 
       Object.keys(fmt.highlights || {}).forEach(k => {
+          if (veIsGuidanceKey(k)) {
+              next.highlights[k] = JSON.parse(JSON.stringify(fmt.highlights[k]));
+              return;
+          }
           const oldIdx = parseInt(k, 10);
           const newIdx = mapLineIndex(oldIdx);
           if (newIdx >= 0 && newIdx < newLen) {
@@ -4531,6 +4594,7 @@ body.palco-ativo {
               if (shifted.length > 0) next.highlights[newIdx] = shifted;
           }
       });
+
 
             (fmt.dividers || []).forEach(d => {
                           const nb = mapBoundaryIndex(d.before);
@@ -4553,12 +4617,98 @@ body.palco-ativo {
       return veNormalizeFormatting(next, newLen);
   }
 
+  function veSyncGuidanceFormattingOnChange(oldText, newText, fmt) {
+      const oldLines = (oldText || '').split('\n');
+      const newLines = (newText || '').split('\n');
+      const oldLen = oldLines.length;
+      const newLen = newLines.length;
+
+      let prefix = 0;
+      while (prefix < oldLen && prefix < newLen && oldLines[prefix] === newLines[prefix]) prefix++;
+
+      let suffix = 0;
+      while (
+          suffix < (oldLen - prefix) &&
+          suffix < (newLen - prefix) &&
+          oldLines[oldLen - 1 - suffix] === newLines[newLen - 1 - suffix]
+      ) suffix++;
+
+      const oldEnd = oldLen - suffix;
+      const newEnd = newLen - suffix;
+      const delta = newLen - oldLen;
+
+      function mapLineIndex(idx) {
+          if (idx < prefix) return idx;
+          if (idx >= oldEnd) return idx + delta;
+          const rel = idx - prefix;
+          if (rel < (newEnd - prefix)) return prefix + rel;
+          return -1;
+      }
+
+      function shiftCharRanges(oldLine, newLine, ranges, isObj) {
+          if (oldLine === newLine) return ranges;
+          let cp = 0;
+          while (cp < oldLine.length && cp < newLine.length && oldLine[cp] === newLine[cp]) cp++;
+          let cs = 0;
+          while (
+              cs < (oldLine.length - cp) &&
+              cs < (newLine.length - cp) &&
+              oldLine[oldLine.length - 1 - cs] === newLine[newLine.length - 1 - cs]
+          ) cs++;
+          const oEnd = oldLine.length - cs;
+          const cDelta = newLine.length - oldLine.length;
+
+          const mapPos = (p) => {
+              if (p >= 999999) return 999999;
+              if (p <= cp) return p;
+              if (p >= oEnd) return Math.max(cp, p + cDelta);
+              return Math.max(cp, Math.min(newLine.length, p + Math.min(0, cDelta)));
+          };
+
+          return ranges.map(r => {
+              if (isObj) {
+                  const ns = mapPos(r.start), ne = mapPos(r.end);
+                  return ne > ns ? { start: ns, end: ne, color: r.color } : null;
+              } else {
+                  const ns = mapPos(r[0]), ne = mapPos(r[1]);
+                  return ne > ns ? [ns, ne] : null;
+              }
+          }).filter(Boolean);
+      }
+
+      const next = veCloneFormatting(fmt);
+      Object.keys(next.bold).forEach(k => { if (veIsGuidanceKey(k)) delete next.bold[k]; });
+      Object.keys(next.highlights).forEach(k => { if (veIsGuidanceKey(k)) delete next.highlights[k]; });
+
+      Object.keys(fmt.bold || {}).forEach(k => {
+          if (!veIsGuidanceKey(k)) return;
+          const oldIdx = parseInt(k.slice(1), 10);
+          const newIdx = mapLineIndex(oldIdx);
+          if (newIdx >= 0 && newIdx < newLen) {
+              const shifted = shiftCharRanges(oldLines[oldIdx] || '', newLines[newIdx] || '', fmt.bold[k], false);
+              if (shifted.length > 0) next.bold['g' + newIdx] = shifted;
+          }
+      });
+
+      Object.keys(fmt.highlights || {}).forEach(k => {
+          if (!veIsGuidanceKey(k)) return;
+          const oldIdx = parseInt(k.slice(1), 10);
+          const newIdx = mapLineIndex(oldIdx);
+          if (newIdx >= 0 && newIdx < newLen) {
+              const shifted = shiftCharRanges(oldLines[oldIdx] || '', newLines[newIdx] || '', fmt.highlights[k], true);
+              if (shifted.length > 0) next.highlights['g' + newIdx] = shifted;
+          }
+      });
+
+      return veNormalizeFormatting(next, Infinity, newLen);
+  }
+
   // Renderiza uma única linha combinando transposição de acordes + negrito + marca-texto por caractere
-  function veRenderLineHtml(rawLine, lineIdx, steps, fmt) {
+    function veRenderLineHtml(rawLine, lineIdx, steps, fmt, forcePlain = false) {
       const cleanLine = (rawLine || '').replace(/\s+$/, '');
       if (cleanLine.trim() === '') return '';
 
-      const isChordL = isChordLineStr(cleanLine);
+      const isChordL = forcePlain ? false : isChordLineStr(cleanLine);
       const displayLine = isChordL ? transposeLineText(cleanLine, steps).replace(/\s+$/, '') : cleanLine;
       const L = displayLine.length;
 
@@ -4608,6 +4758,44 @@ body.palco-ativo {
       });
       return out;
   }
+
+  function veRenderGuidanceBlockHtml(guidanceText, formatting, hasIntro, startsWithDivider, isInteractive) {
+      const raw = String(guidanceText || '').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '').replace(/\t/g, '    ');
+      const isEditingGuidance = isInteractive && veIsGuidanceKey(veActiveEditLine);
+      if (raw.trim() === '' && !isEditingGuidance) return '';
+
+      const gLines = raw.split('\n');
+      const fmt = veNormalizeFormatting(formatting, Infinity, gLines.length);
+
+      let firstVis = 0;
+      while (firstVis < gLines.length && gLines[firstVis].trim() === '' && (!isEditingGuidance || veActiveEditLine !== ('g' + firstVis))) firstVis++;
+      let lastVis = gLines.length - 1;
+      while (lastVis >= firstVis && gLines[lastVis].trim() === '' && (!isEditingGuidance || veActiveEditLine !== ('g' + lastVis))) lastVis--;
+      if (lastVis < firstVis) {
+          if (!isEditingGuidance) return '';
+          firstVis = 0;
+          lastVis = 0;
+      }
+
+      let rowsHtml = '';
+      let shownCount = 0;
+      for (let i = firstVis; i <= lastVis; i++) {
+          const gKey = 'g' + i;
+          const prefix = (shownCount === 0) ? 'Orientação: ' : '            ';
+          const inner = veRenderLineHtml(gLines[i], gKey, 0, fmt, true);
+          rowsHtml += `<div class="ve-guidance-row">` +
+              `<span class="ve-guidance-prefix">${prefix}</span>` +
+              `<div class="ve-line ve-guidance-line" data-line="${gKey}">${inner}</div>` +
+              `</div>`;
+          shownCount++;
+      }
+
+      let cls = 've-guidance-wrap';
+      if (!hasIntro) cls += startsWithDivider ? ' ve-guidance-tight' : ' ve-guidance-no-intro';
+      return `<div class="${cls}">${rowsHtml}</div>`;
+  }
+
+
   /* ==============================================================
      EDITOR VISUAL NA FOLHA A4 — PARTE 2: BARRA, MENU E INTERAÇÕES
      ============================================================== */
@@ -4641,19 +4829,20 @@ body.palco-ativo {
       if (veUndoStack.length > 50) veUndoStack.shift();
   }
 
-    function veCommitFormatting(mutator) {
+      function veCommitFormatting(mutator) {
       const song = veGetCurrentSong();
       if (!song) return false;
       const lines = (song.content || '').split('\n');
+      const gLen = (song.guidance || '').split('\n').length;
       const before = veCloneFormatting(song.formatting);
       const draft = veCloneFormatting(song.formatting);
 
       mutator(draft, lines);
-      const after = veNormalizeFormatting(draft, lines.length);
+      const after = veNormalizeFormatting(draft, lines.length, gLen);
 
       if (JSON.stringify(before) === JSON.stringify(after)) return false;
 
-      vePushUndo({ content: song.content || '', formatting: before });
+      vePushUndo({ content: song.content || '', guidance: song.guidance || '', formatting: before });
       song.formatting = after;
       autoSaveToMemory(true);
       veUpdateToolbarUI();
@@ -4673,11 +4862,18 @@ body.palco-ativo {
               const ta = document.getElementById('i-content');
               if (ta) ta.value = song.content;
           }
+          if (typeof prev.guidance === 'string') {
+              song.guidance = prev.guidance;
+              const gTa = document.getElementById('i-guidance');
+              if (gTa) gTa.value = song.guidance;
+          }
           const totalLines = (song.content || '').split('\n').length;
-          song.formatting = veNormalizeFormatting(prev.formatting, totalLines);
+          const totalGLines = (song.guidance || '').split('\n').length;
+          song.formatting = veNormalizeFormatting(prev.formatting, totalLines, totalGLines);
       } else {
           const totalLines = (song.content || '').split('\n').length;
-          song.formatting = veNormalizeFormatting(prev, totalLines);
+          const totalGLines = (song.guidance || '').split('\n').length;
+          song.formatting = veNormalizeFormatting(prev, totalLines, totalGLines);
       }
       veHideFloatMenu();
       autoSaveToMemory(true);
@@ -4804,8 +5000,9 @@ body.palco-ativo {
 
       lineEls.forEach(lineEl => {
           if (!range.intersectsNode(lineEl)) return;
-          const lineIdx = parseInt(lineEl.dataset.line, 10);
-          if (!Number.isInteger(lineIdx)) return;
+                const lineIdx = veParseLineKey(lineEl.dataset.line);
+                         if (lineIdx === null) return;
+
 
           const fullLen = (lineEl.textContent || '').length;
           if (fullLen === 0) return;
@@ -5288,8 +5485,9 @@ body.palco-ativo {
   }
 
   function veApplySelectionColumns() {
-      const ranges = veGetSelectionLineRanges();
-      const target = ranges.length ? ranges : veLastSelectionRanges;
+            const ranges = veGetSelectionLineRanges();
+      const rawTarget = ranges.length ? ranges : veLastSelectionRanges;
+      const target = rawTarget.filter(r => typeof r.line === 'number');
       if (!target.length) return;
 
       veCommitFormatting((fmt, lines) => {
@@ -5473,32 +5671,39 @@ body.palco-ativo {
   }
 
   /* ---------- MODO PINCEL (CLICAR OU PASSAR NAS LINHAS) ---------- */
-  function vePaintSingleLineLive(lineEl, song, action, colorId) {
+    function vePaintSingleLineLive(lineEl, song, action, colorId) {
       if (!lineEl) return false;
-      const lineIdx = parseInt(lineEl.dataset.line, 10);
-      if (!Number.isInteger(lineIdx)) return false;
+      const lineKey = veParseLineKey(lineEl.dataset.line);
+      if (lineKey === null) return false;
 
-      const lines = (song.content || '').split('\n');
-      const rawLine = lines[lineIdx] || '';
-               if (rawLine.trim() === '' || isChordLineStr(rawLine)) return false;
-
+      const isG = veIsGuidanceKey(lineKey);
+      let rawLine = '';
+      if (isG) {
+          const gLines = (song.guidance || '').split('\n');
+          rawLine = gLines[parseInt(lineKey.slice(1), 10)] || '';
+          if (rawLine.trim() === '') return false;
+      } else {
+          const lines = (song.content || '').split('\n');
+          rawLine = lines[lineKey] || '';
+          if (rawLine.trim() === '' || isChordLineStr(rawLine)) return false;
+      }
 
       const len = (lineEl.textContent || '').length;
       if (len === 0) return false;
 
       const fmt = song.formatting;
-      const beforeStr = JSON.stringify(fmt.highlights[lineIdx] || []);
+      const beforeStr = JSON.stringify(fmt.highlights[lineKey] || []);
 
       if (action === 'erase') {
-          delete fmt.highlights[lineIdx];
+          delete fmt.highlights[lineKey];
       } else {
-          fmt.highlights[lineIdx] = [{ start: 0, end: 999999, color: colorId }];
+          fmt.highlights[lineKey] = [{ start: 0, end: 999999, color: colorId }];
       }
 
-      const afterStr = JSON.stringify(fmt.highlights[lineIdx] || []);
+      const afterStr = JSON.stringify(fmt.highlights[lineKey] || []);
       if (beforeStr === afterStr) return false;
 
-      lineEl.innerHTML = veRenderLineHtml(rawLine, lineIdx, song.transposeSteps || 0, fmt);
+      lineEl.innerHTML = veRenderLineHtml(rawLine, lineKey, isG ? 0 : (song.transposeSteps || 0), fmt, isG);
       return true;
   }
 
@@ -5513,7 +5718,7 @@ body.palco-ativo {
       return clean;
   }
 
-  function veCommitContentChange(newLines) {
+    function veCommitContentChange(newLines) {
       const song = veGetCurrentSong();
       if (!song) return false;
       const oldContent = song.content || '';
@@ -5521,13 +5726,34 @@ body.palco-ativo {
       if (oldContent === newContent) return false;
 
       const beforeFmt = veCloneFormatting(song.formatting);
-      vePushUndo({ content: oldContent, formatting: beforeFmt });
+      vePushUndo({ content: oldContent, guidance: song.guidance || '', formatting: beforeFmt });
 
       song.content = newContent;
       song.formatting = veSyncFormattingOnContentChange(oldContent, newContent, beforeFmt);
 
       const ta = document.getElementById('i-content');
       if (ta) ta.value = newContent;
+
+      autoSaveToMemory(true);
+      veUpdateToolbarUI();
+      return true;
+  }
+
+  function veCommitGuidanceChange(newLines) {
+      const song = veGetCurrentSong();
+      if (!song) return false;
+      const oldGuidance = song.guidance || '';
+      const newGuidance = newLines.join('\n').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+      if (oldGuidance === newGuidance) return false;
+
+      const beforeFmt = veCloneFormatting(song.formatting);
+      vePushUndo({ content: song.content || '', guidance: oldGuidance, formatting: beforeFmt });
+
+      song.guidance = newGuidance;
+      song.formatting = veSyncGuidanceFormattingOnChange(oldGuidance, newGuidance, beforeFmt);
+
+      const ta = document.getElementById('i-guidance');
+      if (ta) ta.value = newGuidance;
 
       autoSaveToMemory(true);
       veUpdateToolbarUI();
@@ -5567,60 +5793,81 @@ body.palco-ativo {
       const song = veGetCurrentSong();
       let changed = false;
       if (song) {
-          const steps = song.transposeSteps || 0;
+          const isG = veIsGuidanceKey(session.lineIdx);
+          const steps = isG ? 0 : (song.transposeSteps || 0);
           const curVal = session.input.value;
+
           if (curVal !== session.initialDisplay) {
-              const curLines = (song.content || '').split('\n');
-              curLines[session.lineIdx] = veDisplayToRawLine(curVal, steps);
-              changed = veCommitContentChange(curLines);
+              if (isG) {
+                  const gIdx = parseInt(session.lineIdx.slice(1), 10);
+                  const curLines = (song.guidance || '').split('\n');
+                  curLines[gIdx] = veDisplayToRawLine(curVal, 0);
+                  changed = veCommitGuidanceChange(curLines);
+              } else {
+                  const curLines = (song.content || '').split('\n');
+                  curLines[session.lineIdx] = veDisplayToRawLine(curVal, steps);
+                  changed = veCommitContentChange(curLines);
+              }
           }
 
           if (rerender && session.lineEl && session.lineEl.isConnected) {
-              const lines = (song.content || '').split('\n');
-              const rawLine = lines[session.lineIdx] || '';
-              const isChordL = isChordLineStr(rawLine);
+              if (isG && (song.guidance || '').trim() === '') {
+                  const wrap = session.lineEl.closest('.ve-guidance-wrap');
+                  if (wrap) wrap.remove();
+                  autoFitText();
+                  return changed;
+              }
+              const rawLine = isG
+                  ? ((song.guidance || '').split('\n')[parseInt(session.lineIdx.slice(1), 10)] || '')
+                  : ((song.content || '').split('\n')[session.lineIdx] || '');
+              const isChordL = isG ? false : isChordLineStr(rawLine);
               session.lineEl.classList.remove('ve-editing-line');
               session.lineEl.classList.toggle('ve-chord-line', isChordL);
-              session.lineEl.innerHTML = veRenderLineHtml(rawLine, session.lineIdx, steps, song.formatting);
+              session.lineEl.innerHTML = veRenderLineHtml(rawLine, session.lineIdx, steps, song.formatting, isG);
               if (changed) autoFitText();
           }
       }
       return changed;
   }
 
-  function veOpenLineEditor(lineIdx, caretPos = null) {
+  function veOpenLineEditor(lineKey, caretPos = null) {
       const song = veGetCurrentSong();
       if (!song) return;
 
+      const parsed = veParseLineKey(lineKey);
+      if (parsed === null) return;
+      const isG = veIsGuidanceKey(parsed);
+      const lines = isG ? (song.guidance || '').split('\n') : (song.content || '').split('\n');
+      let numIdx = isG ? parseInt(parsed.slice(1), 10) : parsed;
+      if (numIdx < 0) numIdx = 0;
+      if (numIdx >= lines.length) numIdx = lines.length - 1;
+      const finalKey = isG ? ('g' + numIdx) : numIdx;
+
       if (veEditSession) {
-          if (veEditSession.lineIdx === lineIdx) {
+          if (veEditSession.lineIdx === finalKey) {
               veEditSession.input.focus();
               return;
           }
           veFinishLineEdit(true);
       }
 
-      const lines = (song.content || '').split('\n');
-      if (lineIdx < 0) lineIdx = 0;
-      if (lineIdx >= lines.length) lineIdx = lines.length - 1;
-
-      veActiveEditLine = lineIdx;
+      veActiveEditLine = finalKey;
 
       let activePage = veGetActivePage();
-      let lineEl = activePage ? activePage.querySelector(`.ve-line[data-line="${lineIdx}"]`) : null;
+      let lineEl = activePage ? activePage.querySelector(`.ve-line[data-line="${finalKey}"]`) : null;
       if (!lineEl || lineEl.classList.contains('ve-trim-empty')) {
           renderPreview(true);
           activePage = veGetActivePage();
-          lineEl = activePage ? activePage.querySelector(`.ve-line[data-line="${lineIdx}"]`) : null;
+          lineEl = activePage ? activePage.querySelector(`.ve-line[data-line="${finalKey}"]`) : null;
       }
       if (!lineEl) {
           veActiveEditLine = -1;
           return;
       }
 
-      const steps = song.transposeSteps || 0;
-      const rawLine = lines[lineIdx] || '';
-      const isChordL = isChordLineStr(rawLine);
+      const steps = isG ? 0 : (song.transposeSteps || 0);
+      const rawLine = lines[numIdx] || '';
+      const isChordL = isG ? false : isChordLineStr(rawLine);
       const displayLine = (isChordL && steps !== 0) ? transposeLineText(rawLine, steps) : rawLine;
 
       const input = document.createElement('input');
@@ -5638,7 +5885,7 @@ body.palco-ativo {
       lineEl.appendChild(input);
 
       const session = {
-          lineIdx,
+          lineIdx: finalKey,
           input,
           lineEl,
           initialDisplay: displayLine,
@@ -5647,7 +5894,7 @@ body.palco-ativo {
       veEditSession = session;
 
       input.addEventListener('input', () => {
-          lineEl.classList.toggle('ve-chord-line', isChordLineStr(input.value));
+          if (!isG) lineEl.classList.toggle('ve-chord-line', isChordLineStr(input.value));
       });
 
       input.addEventListener('keydown', (e) => {
@@ -5671,86 +5918,92 @@ body.palco-ativo {
               const afterText = val.slice(selEnd);
 
               const curSong = veGetCurrentSong();
-              const st = curSong ? (curSong.transposeSteps || 0) : 0;
-              const curLines = (curSong ? curSong.content || '' : '').split('\n');
-              curLines[lineIdx] = veDisplayToRawLine(beforeText, st);
-              curLines.splice(lineIdx + 1, 0, veDisplayToRawLine(afterText, st));
+              const st = isG ? 0 : (curSong ? (curSong.transposeSteps || 0) : 0);
+              const curLines = (isG ? (curSong ? curSong.guidance || '' : '') : (curSong ? curSong.content || '' : '')).split('\n');
+              curLines[numIdx] = veDisplayToRawLine(beforeText, st);
+              curLines.splice(numIdx + 1, 0, veDisplayToRawLine(afterText, st));
 
+              const nextKey = isG ? ('g' + (numIdx + 1)) : (numIdx + 1);
               session.closing = true;
               veEditSession = null;
-              veActiveEditLine = lineIdx + 1;
-              veCommitContentChange(curLines);
+              veActiveEditLine = nextKey;
+              if (isG) veCommitGuidanceChange(curLines);
+              else veCommitContentChange(curLines);
               renderPreview(true);
-              veOpenLineEditor(lineIdx + 1, 0);
+              veOpenLineEditor(nextKey, 0);
               return;
           }
 
           if (e.key === 'Backspace' && input.selectionStart === 0 && input.selectionEnd === 0) {
-              if (lineIdx === 0) return;
+              if (numIdx === 0) return;
               e.preventDefault();
               const curSong = veGetCurrentSong();
-              const st = curSong ? (curSong.transposeSteps || 0) : 0;
-              const curLines = (curSong ? curSong.content || '' : '').split('\n');
+              const st = isG ? 0 : (curSong ? (curSong.transposeSteps || 0) : 0);
+              const curLines = (isG ? (curSong ? curSong.guidance || '' : '') : (curSong ? curSong.content || '' : '')).split('\n');
 
-              const prevRaw = curLines[lineIdx - 1] || '';
-              const prevDisplay = (isChordLineStr(prevRaw) && st !== 0) ? transposeLineText(prevRaw, st) : prevRaw;
+              const prevRaw = curLines[numIdx - 1] || '';
+              const prevDisplay = (!isG && isChordLineStr(prevRaw) && st !== 0) ? transposeLineText(prevRaw, st) : prevRaw;
               const curDisplay = input.value;
               const newCaret = prevDisplay.length;
 
               if (curDisplay === '') {
-                  curLines.splice(lineIdx, 1);
+                  curLines.splice(numIdx, 1);
               } else {
-                  curLines[lineIdx - 1] = veDisplayToRawLine(prevDisplay + curDisplay, st);
-                  curLines.splice(lineIdx, 1);
+                  curLines[numIdx - 1] = veDisplayToRawLine(prevDisplay + curDisplay, st);
+                  curLines.splice(numIdx, 1);
               }
 
+              const prevKey = isG ? ('g' + (numIdx - 1)) : (numIdx - 1);
               session.closing = true;
               veEditSession = null;
-              veActiveEditLine = lineIdx - 1;
-              veCommitContentChange(curLines);
+              veActiveEditLine = prevKey;
+              if (isG) veCommitGuidanceChange(curLines);
+              else veCommitContentChange(curLines);
               renderPreview(true);
-              veOpenLineEditor(lineIdx - 1, newCaret);
+              veOpenLineEditor(prevKey, newCaret);
               return;
           }
 
           if (e.key === 'Delete' && input.selectionStart === input.value.length && input.selectionEnd === input.value.length) {
               const curSong = veGetCurrentSong();
-              const st = curSong ? (curSong.transposeSteps || 0) : 0;
-              const curLines = (curSong ? curSong.content || '' : '').split('\n');
-              if (lineIdx >= curLines.length - 1) return;
+              const st = isG ? 0 : (curSong ? (curSong.transposeSteps || 0) : 0);
+              const curLines = (isG ? (curSong ? curSong.guidance || '' : '') : (curSong ? curSong.content || '' : '')).split('\n');
+              if (numIdx >= curLines.length - 1) return;
               e.preventDefault();
 
-              const nextRaw = curLines[lineIdx + 1] || '';
-              const nextDisplay = (isChordLineStr(nextRaw) && st !== 0) ? transposeLineText(nextRaw, st) : nextRaw;
+              const nextRaw = curLines[numIdx + 1] || '';
+              const nextDisplay = (!isG && isChordLineStr(nextRaw) && st !== 0) ? transposeLineText(nextRaw, st) : nextRaw;
               const curDisplay = input.value;
               const newCaret = curDisplay.length;
 
               if (nextDisplay === '') {
-                  curLines[lineIdx] = veDisplayToRawLine(curDisplay, st);
-                  curLines.splice(lineIdx + 1, 1);
+                  curLines[numIdx] = veDisplayToRawLine(curDisplay, st);
+                  curLines.splice(numIdx + 1, 1);
               } else {
-                  curLines[lineIdx] = veDisplayToRawLine(curDisplay + nextDisplay, st);
-                  curLines.splice(lineIdx + 1, 1);
+                  curLines[numIdx] = veDisplayToRawLine(curDisplay + nextDisplay, st);
+                  curLines.splice(numIdx + 1, 1);
               }
 
               session.closing = true;
               veEditSession = null;
-              veActiveEditLine = lineIdx;
-              veCommitContentChange(curLines);
+              veActiveEditLine = finalKey;
+              if (isG) veCommitGuidanceChange(curLines);
+              else veCommitContentChange(curLines);
               renderPreview(true);
-              veOpenLineEditor(lineIdx, newCaret);
+              veOpenLineEditor(finalKey, newCaret);
               return;
           }
 
           if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
               const curSong = veGetCurrentSong();
-              const curLines = (curSong ? curSong.content || '' : '').split('\n');
-              const targetIdx = lineIdx + (e.key === 'ArrowUp' ? -1 : 1);
+              const curLines = (isG ? (curSong ? curSong.guidance || '' : '') : (curSong ? curSong.content || '' : '')).split('\n');
+              const targetIdx = numIdx + (e.key === 'ArrowUp' ? -1 : 1);
               if (targetIdx < 0 || targetIdx >= curLines.length) return;
               e.preventDefault();
               const desiredCol = input.selectionStart ?? 0;
+              const targetKey = isG ? ('g' + targetIdx) : targetIdx;
               veFinishLineEdit(true);
-              veOpenLineEditor(targetIdx, desiredCol);
+              veOpenLineEditor(targetKey, desiredCol);
               return;
           }
       });
@@ -6067,7 +6320,7 @@ body.palco-ativo {
               const newIdx = st.song.formatting.drawings.length;
               st.song.formatting.drawings.push(st.stroke);
               st.pathEl.setAttribute('data-stroke-idx', String(newIdx));
-              vePushUndo({ content: st.song.content || '', formatting: st.before });
+              vePushUndo({ content: st.song.content || '', guidance: st.song.guidance || '', formatting: st.before });
               autoSaveToMemory(true);
               veApplyPageClasses();
               veUpdateToolbarUI();
@@ -6080,7 +6333,7 @@ body.palco-ativo {
                   st.song.formatting.drawings = (st.song.formatting.drawings || [])
                       .filter((_, idx) => !st.erasedIndices.has(idx));
                   if (st.svg) st.svg.innerHTML = veRenderDrawingsPathsHtml(st.song.formatting);
-                  vePushUndo({ content: st.song.content || '', formatting: st.before });
+                  vePushUndo({ content: st.song.content || '', guidance: st.song.guidance || '', formatting: st.before });
                   veEraseSuppressClickUntil = Date.now() + 350;
                   autoSaveToMemory(true);
                   veApplyPageClasses();
@@ -6183,32 +6436,32 @@ body.palco-ativo {
                             const lineEl = e.target.closest('.ve-line:not(.ve-trim-empty)');
               if (!lineEl) return;
 
-              if (veState.tool === 'text') {
+                            if (veState.tool === 'text') {
                   if (e.target.closest('.ve-inline-input')) return;
-                  const textLineIdx = parseInt(lineEl.dataset.line, 10);
-                  if (!Number.isInteger(textLineIdx)) return;
+                  const textLineKey = veParseLineKey(lineEl.dataset.line);
+                  if (textLineKey === null) return;
                   const clickedPos = veGetClickedCharOffset(lineEl, e.clientX, e.clientY);
-                  veOpenLineEditor(textLineIdx, clickedPos);
+                  veOpenLineEditor(textLineKey, clickedPos);
                   return;
               }
 
               const sel = window.getSelection();
               if (sel && !sel.isCollapsed) return;
 
-
-              const lineIdx = parseInt(lineEl.dataset.line, 10);
+              const lineKey = veParseLineKey(lineEl.dataset.line);
               const len = (lineEl.textContent || '').length;
-              if (!Number.isInteger(lineIdx) || len === 0) return;
+              if (lineKey === null || len === 0) return;
 
-                            const isChordLine = lineEl.classList.contains('ve-chord-line');
+              const isChordLine = lineEl.classList.contains('ve-chord-line');
 
               if (veState.tool === 'bold' && !isChordLine) {
-                  veApplyBoldOnRanges([{ line: lineIdx, start: 0, end: 999999, len }]);
+                  veApplyBoldOnRanges([{ line: lineKey, start: 0, end: 999999, len }]);
               } else if (veState.tool === 'hl-select' && !isChordLine) {
-                  veApplyHighlightOnRanges([{ line: lineIdx, start: 0, end: 999999, len }], veState.hlColor);
+                  veApplyHighlightOnRanges([{ line: lineKey, start: 0, end: 999999, len }], veState.hlColor);
               } else if (veState.tool === 'eraser') {
-                  veRemoveFormattingOnRanges([{ line: lineIdx, start: 0, end: 999999, len }]);
+                  veRemoveFormattingOnRanges([{ line: lineKey, start: 0, end: 999999, len }]);
               }
+
 
           });
 
@@ -6224,11 +6477,12 @@ body.palco-ativo {
               const song = veGetCurrentSong();
               if (!song) return;
 
-                            e.preventDefault();
+                                          e.preventDefault();
               const isChordLine = lineEl.classList.contains('ve-chord-line');
-              const lineIdx = parseInt(lineEl.dataset.line, 10);
+              const lineKey = veParseLineKey(lineEl.dataset.line);
+              if (lineKey === null) return;
               const len = (lineEl.textContent || '').length;
-              const already = !isChordLine && veIsHlCovered(song.formatting.highlights[lineIdx], 0, len, veState.hlColor);
+              const already = !isChordLine && veIsHlCovered(song.formatting.highlights[lineKey], 0, len, veState.hlColor);
               const action = already ? 'erase' : 'paint';
 
               veBrushStroke = {
@@ -6236,28 +6490,27 @@ body.palco-ativo {
                   before: veCloneFormatting(song.formatting),
                   action,
                   color: veState.hlColor,
-                  visited: new Set(isChordLine ? [] : [lineIdx]),
+                  visited: new Set(isChordLine ? [] : [lineKey]),
                   changed: false
               };
 
               if (!isChordLine && vePaintSingleLineLive(lineEl, song, action, veState.hlColor)) {
                   veBrushStroke.changed = true;
               }
-
           });
 
           window.addEventListener('pointermove', (e) => {
               if (!veBrushStroke) return;
               const el = document.elementFromPoint(e.clientX, e.clientY);
-                       const lineEl = el && el.closest ? el.closest('.ve-line:not(.ve-trim-empty):not(.ve-chord-line)') : null;
+              const lineEl = el && el.closest ? el.closest('.ve-line:not(.ve-trim-empty):not(.ve-chord-line)') : null;
               if (!lineEl) return;
 
               const activePage = veGetActivePage();
               if (!activePage || !activePage.contains(lineEl)) return;
 
-              const lineIdx = parseInt(lineEl.dataset.line, 10);
-              if (veBrushStroke.visited.has(lineIdx)) return;
-              veBrushStroke.visited.add(lineIdx);
+              const lineKey = veParseLineKey(lineEl.dataset.line);
+              if (lineKey === null || veBrushStroke.visited.has(lineKey)) return;
+              veBrushStroke.visited.add(lineKey);
 
               if (vePaintSingleLineLive(lineEl, veBrushStroke.song, veBrushStroke.action, veBrushStroke.color)) {
                   veBrushStroke.changed = true;
@@ -6270,12 +6523,14 @@ body.palco-ativo {
               veBrushStroke = null;
               if (st.changed) {
                   const totalLines = (st.song.content || '').split('\n').length;
-                  st.song.formatting = veNormalizeFormatting(st.song.formatting, totalLines);
-                             vePushUndo({ content: st.song.content || '', formatting: st.before });
+                  const totalGLines = (st.song.guidance || '').split('\n').length;
+                  st.song.formatting = veNormalizeFormatting(st.song.formatting, totalLines, totalGLines);
+                  vePushUndo({ content: st.song.content || '', guidance: st.song.guidance || '', formatting: st.before });
                   autoSaveToMemory(true);
                   veUpdateToolbarUI();
               }
           };
+
           window.addEventListener('pointerup', finishBrush);
           window.addEventListener('pointercancel', finishBrush);
 
